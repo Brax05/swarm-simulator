@@ -192,7 +192,7 @@ class SeguimientoRumores:
         recibidos: Mapping[str, Mapping[str, Sequence[str]]],
         creencias: Mapping[str, Sequence[CreenciaRumor]],
         clasificadas: Mapping[tuple[str, str], ActitudPublicacion],
-        guionadas: Mapping[str, str],
+        guionadas: Mapping[str, tuple[str, ActitudPublicacion]],
     ) -> list[RumorUpdate]:
         """Actualiza estados, etiquetas y cascada. `recibidos`: agente → rumor → autores que se
         lo contaron; `clasificadas`: (autor, rumor) → actitud según el juez; `guionadas`:
@@ -210,8 +210,9 @@ class SeguimientoRumores:
                     if c.rumor_id == rid and estados.get(agente) is not EstadoRumor.DIFUSOR:
                         estados[agente] = _DESDE_CREENCIA[c.actitud]
             for autor in sorted({a for a, r in clasificadas if r == rid} | _de(guionadas, rid)):
-                guionada = guionadas.get(autor) == rid
-                actitud = ActitudPublicacion.AFIRMA if guionada else clasificadas[(autor, rid)]
+                guion = guionadas.get(autor)
+                guionada = guion is not None and guion[0] == rid
+                actitud = guion[1] if guion and guionada else clasificadas[(autor, rid)]
                 self.etiquetas.setdefault((ronda, autor), {})[rid] = actitud
                 estados[autor] = _DESDE_PUBLICACION[actitud]
                 publicaciones.append(
@@ -261,8 +262,8 @@ _DESDE_PUBLICACION = {
 }
 
 
-def _de(guionadas: Mapping[str, str], rid: str) -> set[str]:
-    return {autor for autor, r in guionadas.items() if r == rid}
+def _de(guionadas: Mapping[str, tuple[str, ActitudPublicacion]], rid: str) -> set[str]:
+    return {autor for autor, (r, _) in guionadas.items() if r == rid}
 
 
 async def juzgar(

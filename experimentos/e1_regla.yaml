@@ -1,0 +1,15 @@
+# E1 · Regla de opinión (CA-09). ¿La regla completa conserva más diversidad que DeGroot puro?
+# Análisis: Mann-Whitney U y delta de Cliff sobre entropía y varianza finales (completa vs. minima).
+nombre: e1_regla
+descripcion: "Regla completa vs. mínima (DeGroot) vs. solo prompt"
+agentes: 20
+rondas: 5
+escenarios: [minera_valle, reforma_universidad, huelga_reparto]
+semillas: [1, 2, 3]
+condiciones:
+  - id: completa
+    regla: { variante: completa }
+  - id: minima
+    regla: { variante: minima }
+  - id: solo_prompt
+    regla: { variante: solo_prompt }

@@ -1,0 +1,24 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e8_minoria en huelga_reparto. Rumor ficticio y falso.
+nombre: e8_minoria_huelga_reparto
+descripcion: 'Minoría comprometida: 0 a 6 fanáticos de 20 (huelga_reparto)'
+agentes: 20
+rondas: 8
+escenarios:
+- huelga_reparto
+semillas:
+- 1
+- 2
+gemela: false
+condiciones:
+- id: fanaticos_0
+- id: fanaticos_1
+  intervenciones: intervenciones/e8_minoria/huelga_reparto_fanaticos_1.yaml
+- id: fanaticos_2
+  intervenciones: intervenciones/e8_minoria/huelga_reparto_fanaticos_2.yaml
+- id: fanaticos_3
+  intervenciones: intervenciones/e8_minoria/huelga_reparto_fanaticos_3.yaml
+- id: fanaticos_4
+  intervenciones: intervenciones/e8_minoria/huelga_reparto_fanaticos_4.yaml
+- id: fanaticos_6
+  intervenciones: intervenciones/e8_minoria/huelga_reparto_fanaticos_6.yaml

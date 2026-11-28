@@ -1,0 +1,12 @@
+# E3 · Modelo de los agentes. Amplía la comparación de ADR-002 (una corrida por modelo) a 12.
+# El servidor sigue configurado para el 7B (paralelo 2, KV q8_0); el 3B cabe igual.
+nombre: e3_modelo
+descripcion: "qwen2.5:7b vs. qwen2.5:3b como agentes (resto de roles en 7B)"
+agentes: 20
+rondas: 5
+escenarios: [minera_valle, reforma_universidad, huelga_reparto]
+semillas: [1, 2]
+condiciones:
+  - id: modelo_7b
+  - id: modelo_3b
+    modelo_agentes: "qwen2.5:3b"

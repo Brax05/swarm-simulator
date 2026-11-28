@@ -65,7 +65,7 @@ def test_transiciones_de_una_ronda() -> None:
         recibidos={"a02": {"r1": ["a01"]}, "a03": {"r1": ["a01"]}, "a04": {"r1": ["a01"]}},
         creencias={"a02": cree(), "a03": cree(ActitudCreencia.DUDA)},
         clasificadas={("a04", "r1"): ActitudPublicacion.DESMIENTE},
-        guionadas={"a01": "r1"},
+        guionadas={"a01": ("r1", ActitudPublicacion.AFIRMA)},
     )
     assert s.estados["r1"] == {"a01": E.DIFUSOR, "a02": E.CREYENTE, "a03": E.DUDOSO,
                                "a04": E.RECHAZA}  # fmt: skip
@@ -80,7 +80,7 @@ def test_transiciones_de_una_ronda() -> None:
 
 def test_expuesto_sin_pronunciarse_y_difusor_no_retrocede() -> None:
     s = seguimiento()
-    s.cerrar_ronda(1, {}, {}, {}, {"a01": "r1"})
+    s.cerrar_ronda(1, {}, {}, {}, {"a01": ("r1", ActitudPublicacion.AFIRMA)})
     s.cerrar_ronda(2, {"a02": {"r1": ["a01"]}}, {"a01": cree(ActitudCreencia.DUDA)}, {}, {})
     assert s.estados["r1"]["a02"] is E.EXPUESTO
     assert s.estados["r1"]["a01"] is E.DIFUSOR  # una creencia no deshace haberlo difundido
@@ -106,7 +106,9 @@ def test_creidos_combina_lo_declarado_con_lo_previo() -> None:
 
 def test_candidatas_por_cada_motivo() -> None:
     s = seguimiento()
-    s.cerrar_ronda(1, {}, {}, {}, {"a01": "r1"})  # a01 publica el rumor en la ronda 1
+    s.cerrar_ronda(
+        1, {}, {}, {}, {"a01": ("r1", ActitudPublicacion.AFIRMA)}
+    )  # a01 publica el rumor en la ronda 1
     publicaciones = [
         Publicacion("a02", 2, Accion.PUBLICAR, "Dicen que la minera ocultó un informe del agua"),
         Publicacion("a03", 2, Accion.RESPONDER, "No te creo nada.", "a01"),
@@ -233,3 +235,15 @@ async def test_sin_rumores_no_hay_juez_ni_actualizaciones(tmp_path: Path) -> Non
     _, eventos, mock = await _correr(tmp_path, [])
     assert not [e for e in eventos if e.type == "RUMOR_UPDATE"]
     assert mock.prompts_de("juez") == []
+
+
+def test_verificador_guionado_desmiente_sin_juez() -> None:
+    s = seguimiento()
+    [update] = s.cerrar_ronda(
+        3, {}, {}, {},
+        {"a01": ("r1", ActitudPublicacion.AFIRMA), "a04": ("r1", ActitudPublicacion.DESMIENTE)},
+    )  # fmt: skip
+    assert s.estados["r1"]["a01"] is E.DIFUSOR and s.estados["r1"]["a04"] is E.RECHAZA
+    assert [(p.agent_id, p.actitud) for p in update.publicaciones] == [
+        ("a01", "afirma"), ("a04", "desmiente")
+    ]  # fmt: skip

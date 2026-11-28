@@ -333,12 +333,14 @@ class Extraccion(_Estricto):
 # ---------------------------------------------------------------------------
 
 SELECTOR_AGENTE = (
-    r"^(a\d{2,5}|(mas_central|menos_central|mas_influyente)(:(a_favor|en_contra|neutral))?"
-    r"|rol:[^\n]{1,60})$"
+    r"^(a\d{2,5}|(mas_central|menos_central|mas_influyente|menos_influyente)"
+    r"(:(a_favor|en_contra|neutral))?|institucional|rol:[^\n]{1,60})$"
 )
 """Un id (`a07`) o un selector que se resuelve contra el grafo de la corrida. Los selectores
 de posición aceptan un filtro por postura inicial: `mas_central:en_contra` es el más central
-entre los que empiezan en contra (útil para elegir un difusor compatible con el rumor)."""
+entre los que empiezan en contra (útil para elegir un difusor compatible con el rumor).
+`institucional` es el más central entre los actores institucionales (empresa, gobierno,
+municipio…), sin depender de cómo se llame su rol en cada escenario."""
 
 
 class ModoControl(StrEnum):
@@ -403,12 +405,16 @@ class PublicacionGuionada(_IntervencionBase):
     objetivo: str | None = Field(default=None, pattern=SELECTOR_AGENTE)
     contenido: str = Field(min_length=1, max_length=600)
     rumor_id: str | None = Field(default=None, pattern=ID_RUMOR)
-    """Si la publicación difunde un rumor, se etiqueta directamente (sin juez)."""
+    """Si la publicación trata de un rumor, se etiqueta directamente (sin juez)."""
+    actitud_rumor: Literal["afirma", "duda", "desmiente"] = "afirma"
+    """Qué hace la publicación con `rumor_id`: un verificador guionado lo desmiente (E10)."""
 
     @model_validator(mode="after")
     def _objetivo(self) -> PublicacionGuionada:
         if (self.accion is Accion.RESPONDER) != (self.objetivo is not None):
             raise ValueError("RESPONDER requiere `objetivo`, y PUBLICAR no lo admite")
+        if self.actitud_rumor != "afirma" and self.rumor_id is None:
+            raise ValueError("`actitud_rumor` requiere `rumor_id`")
         return self
 
 

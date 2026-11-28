@@ -1,0 +1,20 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e10_correccion en minera_valle. Rumor ficticio y falso.
+nombre: e10_correccion_minera_valle
+descripcion: Corrección temprana vs. tardía vs. ninguna (minera_valle)
+agentes: 20
+rondas: 8
+escenarios:
+- minera_valle
+semillas:
+- 1
+- 2
+- 3
+gemela: false
+condiciones:
+- id: correccion_temprana
+  intervenciones: intervenciones/e10_correccion/minera_valle_correccion_temprana.yaml
+- id: correccion_tardia
+  intervenciones: intervenciones/e10_correccion/minera_valle_correccion_tardia.yaml
+- id: sin_correccion
+  intervenciones: intervenciones/e10_correccion/minera_valle_sin_correccion.yaml

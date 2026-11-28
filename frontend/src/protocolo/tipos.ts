@@ -21,6 +21,7 @@ export type Origen1 = "programada" | "en_vivo";
 export type Ronda1 = number;
 export type Tipo1 = "LIBERAR";
 export type AccionGuionada = "PUBLICAR" | "RESPONDER";
+export type ActitudRumor = "afirma" | "duda" | "desmiente";
 export type Agente2 = string;
 export type Contenido = string;
 export type Id2 = string | null;
@@ -301,6 +302,7 @@ export interface LiberarAgente {
  */
 export interface PublicacionGuionada {
   accion?: AccionGuionada;
+  actitud_rumor?: ActitudRumor;
   agente: Agente2;
   contenido: Contenido;
   id?: Id2;

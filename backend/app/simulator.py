@@ -497,9 +497,9 @@ class Simulacion:
             return 0
         recibidos = {r.agente_id: r.rumores_recibidos for r in resultados if r.rumores_recibidos}
         guionadas = {
-            agente: rid
-            for agente, rid in self.intervenciones.rumores_guionados(ronda).items()
-            if rid in self.rumores.rumores
+            agente: guion
+            for agente, guion in self.intervenciones.rumores_guionados(ronda).items()
+            if guion[0] in self.rumores.rumores
         }
         publicaciones = [p for p in self.publicaciones[ronda] if p.autor_id not in guionadas]
         candidatas = self.rumores.candidatas(

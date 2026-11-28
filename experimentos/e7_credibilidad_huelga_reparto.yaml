@@ -1,0 +1,18 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e7_credibilidad en huelga_reparto. Rumor ficticio y falso.
+nombre: e7_credibilidad_huelga_reparto
+descripcion: 'Credibilidad del emisor: institucional vs. baja influencia (huelga_reparto)'
+agentes: 20
+rondas: 8
+escenarios:
+- huelga_reparto
+semillas:
+- 1
+- 2
+- 3
+gemela: true
+condiciones:
+- id: emisor_institucional
+  intervenciones: intervenciones/e7_credibilidad/huelga_reparto_emisor_institucional.yaml
+- id: emisor_baja_influencia
+  intervenciones: intervenciones/e7_credibilidad/huelga_reparto_emisor_baja_influencia.yaml

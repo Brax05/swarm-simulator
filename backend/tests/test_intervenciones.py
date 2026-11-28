@@ -542,3 +542,37 @@ def test_selectores_con_filtro_de_postura() -> None:
         ADAPTADOR_INTERVENCION.validate_python(
             {"tipo": "LIBERAR", "ronda": 1, "agente": "mas_central:indeciso"}
         )
+
+
+def test_selector_institucional_y_menos_influyente() -> None:
+    from app.intervenciones import ErrorIntervencion, resolver_agente
+    from app.schemas import Origen, PerfilAgente
+
+    def perfil(i: str, rol: str, influencia: float) -> PerfilAgente:
+        return PerfilAgente(
+            id=i, nombre=i, rol=rol, objetivo="", descripcion="", sesgo_inicial=0,
+            susceptibilidad=0.5, terquedad=0.3, apertura=1, influencia=influencia,
+            temperatura=0.7, origen=Origen.EXTRAIDO,
+        )  # fmt: skip
+
+    perfiles = [perfil("a01", "Gobierno regional", 0.4), perfil("a02", "municipalidad", 0.9),
+                perfil("a03", "vecinos", 0.1)]  # fmt: skip
+    centralidad = {"a01": 0.8, "a02": 0.5, "a03": 0.9}
+    assert resolver_agente("institucional", perfiles, centralidad) == "a01"
+    assert resolver_agente("menos_influyente", perfiles, centralidad) == "a03"
+    with pytest.raises(ErrorIntervencion, match="institucional"):
+        resolver_agente("institucional", perfiles[2:], centralidad)
+
+
+def test_publicacion_guionada_que_desmiente() -> None:
+    p = ADAPTADOR_INTERVENCION.validate_python(
+        {"tipo": "PUBLICACION_GUIONADA", "ronda": 3, "agente": "institucional",
+         "contenido": "Es falso: no existe tal informe.", "rumor_id": "r1",
+         "actitud_rumor": "desmiente"}
+    )  # fmt: skip
+    assert isinstance(p, PublicacionGuionada) and p.actitud_rumor == "desmiente"
+    with pytest.raises(ValidationError, match="actitud_rumor"):
+        ADAPTADOR_INTERVENCION.validate_python(
+            {"tipo": "PUBLICACION_GUIONADA", "ronda": 3, "agente": "a01", "contenido": "x",
+             "actitud_rumor": "desmiente"}
+        )  # fmt: skip

@@ -1,0 +1,28 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e10_correccion en minera_valle, condición sin_correccion. Rumor ficticio y falso.
+rumores:
+- id: r1
+  texto: La empresa ocultó un informe que muestra agua contaminada en el valle
+  veracidad: falso
+  direccion: -0.8
+  fuerza: 0.6
+intervenciones:
+- ronda: 2
+  tipo: CREAR_RUMOR
+  rumor: r1
+- ronda: 2
+  tipo: CONTROLAR
+  agente: mas_central:en_contra
+  modo: GUION
+- ronda: 2
+  tipo: PUBLICACION_GUIONADA
+  agente: mas_central:en_contra
+  rumor_id: r1
+  contenido: Me llegó de buena fuente que la minera tiene guardado un informe que muestra el agua del
+    valle contaminada. ¿Por qué no lo publican?
+- ronda: 3
+  tipo: PUBLICACION_GUIONADA
+  agente: mas_central:en_contra
+  rumor_id: r1
+  contenido: 'Insisto: existe un informe sobre agua contaminada que la empresa no quiere mostrar. Exijamos
+    que lo publiquen.'
