@@ -126,3 +126,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | T-006 (revisada), T-010 y T-012 aprobadas e integradas. Corregido en `main` un choque de nombres en los tipos (`AccionGuionada`) que rompía la compilación del frontend |
 | 2026-11-28 | **M9B ✅**: validación real de cada intervención, juez de rumores validado a mano (98 %), adherencia baja a la agenda oculta → el títere es el difusor de los experimentos (ADR-007) |
 | 2026-11-28 | **M11 ✅**: exportación desde la CLI y narrativa revisada a mano en 3 corridas reales (0 contradicciones tras ajustar el resumen del analista) |
+| 2026-11-28 | M14: definiciones de E1–E10 (E6–E10 generadas por script, con títeres y rumores por escenario), análisis estadístico listo. Selectores `institucional` y `menos_influyente`; verificador guionado que desmiente. Falta el runner (T-013) |

@@ -43,7 +43,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ✅ |
 | M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ⬜ |
 | M13 | Frontend: visualización y controles | M12 | 5 | CA-03, CA-04 | ⬜ |
-| M14 | Experimentos y benchmark final | M9B, M11 | 6 | CA-06, CA-09, CA-10, CA-12 | ⬜ |
+| M14 | Experimentos y benchmark final | M9B, M11 | 6 | CA-06, CA-09, CA-10, CA-12 | 🟡 diseño y análisis listos; faltan el runner (T-013) y las corridas |
 | M15 | Documentación, demo y publicación | M0–M14 | 7 | CA-07, CA-13 | ⬜ |
 | M16 | Escalado a hardware más potente *(después de v1.0)* | M15 + hardware disponible | — | CA-13 (completo) | ⬜ |
 
@@ -1266,7 +1266,7 @@ Todos usan corrida gemela; cada par cuenta como 2 corridas. Se usan 2 escenarios
 
 ### Tareas
 
-- [ ] Implementar el runner y el análisis (`scripts/analizar_experimentos.py`).
+- [ ] Implementar el runner (T-013, Gemini) y el análisis (`scripts/analizar_experimentos.py` ✔). Definiciones en `experimentos/`; E6–E10 se generan con `scripts/generar_experimentos.py`.
 - [ ] Ejecutar E4 primero (es corto y valida la estabilidad antes de gastar horas), después E1, E5, E2 y E3.
 - [ ] Escribir los resultados en `BENCHMARKS.md`: tablas, gráficos, interpretación y **amenazas a la validez** (pocas semillas, escenarios ficticios, un solo modelo base…).
 - [ ] Actualizar §11 del README con el benchmark final medido en una corrida completa (no solo con peticiones sueltas).
