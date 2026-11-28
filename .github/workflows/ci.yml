@@ -22,7 +22,7 @@ jobs:
       - name: Formato
         run: uv run ruff format --check .
       - name: Tipos
-        run: uv run mypy app tests
+        run: uv run mypy app tests scripts
       - name: Pruebas
         run: uv run pytest --cov --cov-report=term-missing
       - name: Esquema del protocolo al día
