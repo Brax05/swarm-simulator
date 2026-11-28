@@ -30,7 +30,7 @@ export function AreaGrafo({
   return (
     <section
       aria-labelledby="titulo-area-grafo"
-      className="flex min-h-[420px] flex-1 flex-col gap-3 rounded-xl border border-[var(--borde-suave)] bg-[var(--bg-superficie)] p-4 lg:min-h-[540px]"
+      className="flex flex-col gap-3 rounded-xl border border-[var(--borde-suave)] bg-[var(--bg-superficie)] p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--borde-suave)] pb-3">
         <div className="flex items-center gap-2">

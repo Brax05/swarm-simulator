@@ -29,7 +29,7 @@ describe('SentimentBar', () => {
   it('muestra los 4 porcentajes como texto de la última ronda y anuncia en aria-live', () => {
     const { container } = render(<SentimentBar rondas={RONDAS} />);
 
-    expect(screen.getByText(/Distribución · Ronda 2/i)).toBeInTheDocument();
+    expect(screen.getByText(/Al cierre de la ronda 2/i)).toBeInTheDocument();
     expect(screen.getByText('25 %')).toBeInTheDocument();
     expect(screen.getByText('15 %')).toBeInTheDocument();
     expect(screen.getByText('20 %')).toBeInTheDocument();

@@ -42,7 +42,7 @@ export function SentimentBar({ rondas }: PropsSentimentBar) {
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[var(--texto-principal)]">
-              Distribución · Ronda {ultima.round}
+              Al cierre de la ronda {ultima.round}
             </span>
             <span className="text-[var(--texto-secundario)]">
               Entropía {ultima.entropia.toFixed(2)} · Varianza {ultima.varianza.toFixed(2)}

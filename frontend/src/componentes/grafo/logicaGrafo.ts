@@ -2,6 +2,7 @@ import type { NodoVista } from '../../estado/vista';
 import type { Postura } from '../../protocolo/tipos';
 
 export const DURACION_HALO_MS = 800;
+export const MAX_LARGO_ETIQUETA = 22;
 
 export interface EstiloPosturaCanvas {
   relleno: string;
@@ -9,6 +10,19 @@ export interface EstiloPosturaCanvas {
   dash: number[];
   doble: boolean;
   etiqueta: string;
+}
+
+export interface Rectangulo {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export interface CandidataEtiqueta {
+  id: string;
+  influencia: number;
+  forzada: boolean;
 }
 
 const ESTILOS_POSTURA: Record<Postura, EstiloPosturaCanvas> = {
@@ -74,4 +88,61 @@ export function etiquetasVisibles(
     visibles.add(hover);
   }
   return visibles;
+}
+
+export function truncarEtiqueta(nombre: string, maxCaracteres: number = MAX_LARGO_ETIQUETA): string {
+  const limpio = nombre.trim();
+  if (limpio.length <= maxCaracteres) {
+    return limpio;
+  }
+  return `${limpio.slice(0, Math.max(1, maxCaracteres - 1)).trimEnd()}…`;
+}
+
+export function seSuperponen(a: Rectangulo, b: Rectangulo): boolean {
+  return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+}
+
+export function etiquetasSinColision<T extends CandidataEtiqueta>(
+  candidatas: readonly T[],
+  medir: (candidata: T) => Rectangulo,
+  obstaculosIniciales: readonly Rectangulo[] = [],
+  limitesVisibles?: Rectangulo,
+): Set<string> {
+  const ordenadas = [...candidatas].sort((a, b) => {
+    if (a.forzada !== b.forzada) {
+      return a.forzada ? -1 : 1;
+    }
+    return b.influencia - a.influencia || a.id.localeCompare(b.id);
+  });
+
+  const ocupados: Rectangulo[] = [...obstaculosIniciales];
+  const elegidas = new Set<string>();
+
+  for (const cand of ordenadas) {
+    const rect = medir(cand);
+    if (cand.forzada) {
+      elegidas.add(cand.id);
+      ocupados.push(rect);
+      continue;
+    }
+
+    if (
+      limitesVisibles &&
+      (rect.x1 < limitesVisibles.x1 ||
+        rect.x2 > limitesVisibles.x2 ||
+        rect.y1 < limitesVisibles.y1 ||
+        rect.y2 > limitesVisibles.y2)
+    ) {
+      continue;
+    }
+
+    if (ocupados.some((otro) => seSuperponen(rect, otro))) {
+      continue;
+    }
+
+    elegidas.add(cand.id);
+    ocupados.push(rect);
+  }
+
+  return elegidas;
 }
