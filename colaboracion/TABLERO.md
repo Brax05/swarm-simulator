@@ -1,0 +1,70 @@
+# Tablero de tareas — Claude + Gemini
+
+Lo mantiene **solo Claude**. Gemini comunica su avance en `entregas/T-NNN.md`, y Claude actualiza este tablero al revisar.
+
+**Estados:** `PENDIENTE` (aún no asignada) · `ASIGNADA · Gemini` / `ASIGNADA · Claude` · `EN REVISIÓN` (Gemini entregó, Claude revisa) · `CAMBIOS` (hay una sección "Revisión" en la tarea) · `BLOQUEADA` · `✅ INTEGRADA`
+
+---
+
+## Flujo de trabajo
+
+```mermaid
+flowchart LR
+    A[Claude escribe<br/>tareas/T-NNN.md] --> B[Brandon abre Gemini:<br/>'Realiza la tarea T-NNN']
+    B --> C[Gemini implementa y<br/>escribe entregas/T-NNN.md]
+    C --> D[Brandon avisa a Claude:<br/>'Gemini entregó T-NNN']
+    D --> E{Claude revisa}
+    E -- cambios --> F[Claude agrega 'Revisión'<br/>en tareas/T-NNN.md] --> B
+    E -- aprobada --> G[Claude integra<br/>y marca ✅]
+```
+
+Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos que tiene asignados.
+
+---
+
+## Tareas activas
+
+| ID | Tarea | Módulo | Responsable | Depende de | Estado |
+|---|---|---|---|---|---|
+| T-001 | Escenarios ficticios + actores esperados | M5 | Gemini | — | `ASIGNADA · Gemini` |
+| T-002 | Prompts representativos para el benchmark | M3 | Gemini | T-001 | `ASIGNADA · Gemini` |
+| T-003 | Stopwords en español + textos de prueba para métricas y rumores | M8, M9B | Gemini | T-001 | `ASIGNADA · Gemini` |
+| T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 | `BLOQUEADA` (espera M0) |
+| — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `PENDIENTE` |
+
+**Orden sugerido para Gemini:** T-001 → T-002 → T-003. La T-004 se desbloquea cuando Claude termine M0.
+
+---
+
+## Reparto propuesto por módulo
+
+Es una propuesta que se ajusta según cómo resulten las primeras tareas. El criterio: **Claude** se queda con el núcleo científico y los contratos (regla de opinión, motor, protocolo, intervenciones); **Gemini** toma piezas bien delimitadas, con especificación cerrada y verificables por separado.
+
+| Módulo | Responsable principal | Apoyo de Gemini |
+|---|---|---|
+| M0 Entorno | Claude | — |
+| M1 Configuración y esquemas | Claude | — |
+| M2 Cliente LLM | Claude | — |
+| M3 Benchmark | Claude | T-002 (prompts de carga) |
+| M4 Regla de opinión | Claude | — |
+| M5 Graph Builder | Claude | T-001 (escenarios y actores esperados) |
+| M6 Agent Factory | Claude | — |
+| M7 Persistencia y bus | **Gemini** | Claude revisa (especificación cerrada en el plan) |
+| M8 Métricas | Claude | T-003 (stopwords y textos de prueba) |
+| M9 Motor de simulación | Claude | — |
+| M9B Intervenciones | Claude | Archivos YAML de experimentos, fixtures de rumores |
+| M10 API WebSocket | Claude | — |
+| M11 Analista e informe | Claude | — |
+| M12 Frontend base | Claude (tipos, estado, hook WebSocket) | T-004 (esqueleto, layout, tema) |
+| M13 Frontend visualización | **Gemini** (componentes) | Claude entrega eventos de ejemplo y revisa |
+| M14 Experimentos | Claude | Configuración YAML de experimentos |
+| M15 Documentación | Gemini (borradores) + Brandon (GIF) | Claude revisa y cierra |
+| M16 Escalado | Claude | `OpenAICompatCliente` podría ser de Gemini |
+
+---
+
+## Historial
+
+| Fecha | Evento |
+|---|---|
+| 2026-11-28 | Se crea el tablero. T-001, T-002 y T-003 asignadas a Gemini; T-004 bloqueada hasta M0 |
