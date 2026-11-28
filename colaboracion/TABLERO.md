@@ -31,7 +31,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-003 | Stopwords en español + textos de prueba para métricas y rumores | M8, M9B | Gemini | T-001 | `✅ INTEGRADA` |
 | T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 ✅ | `✅ INTEGRADA` |
 | T-005 | Persistencia y bus de eventos (es el módulo M7) | M7 | Gemini | M1 ✅ | `✅ INTEGRADA` |
-| T-006 | Componentes de visualización: grafo, feed y termómetro (M13, parte 1) | M13 | Gemini | T-004 ✅, tipos ✅ | `ASIGNADA · Gemini` |
+| T-006 | Componentes de visualización: grafo, feed y termómetro (M13, parte 1) | M13 | Gemini | T-004 ✅, tipos ✅ | `CAMBIOS` (zoom, altura y etiquetas del grafo) |
 | T-007 | Piezas puras del motor: memoria y selección de mensajes (M9) | M9 | Gemini | M1 ✅ | `ASIGNADA · Gemini` |
 | T-008 | Constructor de prompts de turno con presupuesto de tokens (M9) | M9 | Gemini | M1 ✅, T-002 ✅ | `ASIGNADA · Gemini` |
 | T-009 | CI del frontend y control de esquemas al día | M12 | Gemini | T-004 ✅ | `ASIGNADA · Gemini` |
@@ -106,3 +106,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | M4 y M8 integrados. T-005 (M7) aprobada e integrada, con una corrección de rollback. M5 y M6 programados, a la espera de la prueba real cuando termine el benchmark |
 | 2026-11-28 | Tipos TypeScript del protocolo en main (adelanto de M12). T-006 asignada a Gemini |
 | 2026-11-28 | Cola de Gemini ampliada: T-007, T-008 (piezas del motor M9), T-009 (CI) y T-010 (resto de M13) |
+| 2026-11-28 | T-006 revisada: código y pruebas aprobados; cambios visuales pedidos en el grafo (zoom, altura, colisión de etiquetas) |
