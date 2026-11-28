@@ -37,8 +37,8 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M6 | Agent Factory | M4, M5 | 2 | CA-01 | ✅ |
 | M7 | Persistencia y bus de eventos | M1 · *paralelizable con M4–M6* | 3 | — | ✅ |
 | M8 | Métricas por ronda | M4 | 3 | — | ✅ |
-| M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | 🟡 motor listo; faltan componentes reales, CLI y corridas CA-02 |
-| M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ⬜ |
+| M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | ✅ |
+| M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ✅ |
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ⬜ |
 | M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ⬜ |
@@ -796,10 +796,10 @@ Muestra el progreso en la terminal (ronda, agente, acción, cambio de postura) y
 
 ### Terminado cuando…
 
-- [ ] Todas las pruebas con mock pasan y la cobertura de `simulator.py` es ≥ 80 %.
-- [ ] **CA-02 (backend):** 10 corridas reales consecutivas (20 agentes × 5 rondas) con el modelo de M3, con 0 fallos de esquema tras reintentos y la tasa de reintento reportada. Se ejecutan con un script nocturno.
-- [ ] **CA-04 (backend):** una corrida real con evento en la ronda 3 cumple el criterio de contexto.
-- [ ] Tiempo real de una ronda de 20 agentes medido y anotado en `BENCHMARKS.md`.
+- [x] Todas las pruebas con mock pasan y la cobertura de `simulator.py` es ≥ 80 % (98 %).
+- [x] **CA-02 (backend):** 10 corridas reales consecutivas (20 agentes × 5 rondas) con el modelo de M3, con 0 fallos de esquema tras reintentos y la tasa de reintento reportada (0,3 %). Script `scripts/ca02.py`.
+- [x] **CA-04 (backend):** en las 10 corridas, el evento de la ronda 3 está en el contexto del 100 % de los turnos de la ronda 4; el cambio de posturas se reporta en BENCHMARKS.md.
+- [x] Tiempo real de una ronda de 20 agentes medido y anotado en `BENCHMARKS.md` (38,9 s de media).
 
 **Estimación:** 4 días. Es el módulo más grande.
 
@@ -812,6 +812,14 @@ Muestra el progreso en la terminal (ronda, agente, acción, cambio de postura) y
 ### Archivos
 
 `app/intervenciones.py`, `app/rumores.py`, extensiones en `app/schemas.py`, `app/stance.py`, `app/evaluation.py`, `app/simulator.py` y `app/cli.py`, `experimentos/intervenciones/*.yaml`, `tests/test_intervenciones.py`, `tests/test_rumores.py`.
+
+### Cambios respecto de este plan (al implementarlo)
+
+- **Un solo comando en vivo, `INTERVENE`,** en lugar de cinco (`CONTROL_AGENT`, `RELEASE_AGENT`, `SCRIPT_POST`, `IMPLANT`, `CREATE_RUMOR`). Lleva la misma intervención que las programadas, así que hay un solo esquema, una sola validación y un solo camino en el motor.
+- **`AGENT_ACTION` no lleva `rumores`:** el juez clasifica al **cierre** de la ronda, después de emitidas las acciones. Esa clasificación viaja en `RUMOR_UPDATE.publicaciones`. `AGENT_ACTION` lleva en cambio `creencias`, lo que el agente declaró en su turno.
+- **Sin tabla `pairs`:** la gemela guarda `gemela_de` en su configuración, que alcanza para los experimentos de M14.
+- **Prefiltro de rumores con una cuarta condición:** el autor tiene una directiva que nombra el rumor. Así el agente con agenda, que todavía no lo "recibió", se etiqueta desde su primera publicación.
+- **El informe final lista las intervenciones** (`FinalReport.intervenciones`), para CA-11.
 
 ### Esquemas nuevos
 
@@ -924,11 +932,11 @@ El campo `agente` acepta un id (`a07`) o un **selector** (`mas_central`, `menos_
 
 ### Terminado cuando…
 
-- [ ] Todas las pruebas pasan; cobertura ≥ 85 % en `intervenciones.py` y `rumores.py`.
-- [ ] **CA-11:** verificado por prueba automática (auditoría completa y directiva sin filtraciones).
-- [ ] Una corrida real de cada tipo de intervención (guion, directiva, fanático, implante) termina sin errores, y se revisa a mano que el comportamiento tenga sentido.
-- [ ] **Juez validado:** se etiquetan a mano 50 publicaciones de corridas reales y se compara con el juez. La tasa de acierto se reporta en `BENCHMARKS.md`; si baja del 80 %, se ajusta el prompt antes de seguir.
-- [ ] **Adherencia medida:** se registra cuánto cumple el modelo de M3 las directivas. Si se niega o las ignora con frecuencia, se documenta y el modo guion queda como alternativa en los experimentos.
+- [x] Todas las pruebas pasan; cobertura ≥ 85 % en `intervenciones.py` y `rumores.py` (98 % y 100 %).
+- [x] **CA-11:** verificado por prueba automática (auditoría completa y directiva sin filtraciones): `test_ca11_auditoria_en_log_replay_e_informe` y `test_directiva_solo_aparece_en_el_prompt_de_su_agente`.
+- [x] Una corrida real de cada tipo de intervención (guion, directiva, fanático, implante) termina sin errores, y se revisa a mano que el comportamiento tenga sentido (BENCHMARKS.md, "Intervenciones (M9B)").
+- [x] **Juez validado:** 95 publicaciones reales etiquetadas a mano. Con el prompt corregido, 98 % de acierto en las 50 de ajuste y 98 % en 45 nuevas.
+- [x] **Adherencia medida:** baja (0/4 con agenda incompatible; 2 de 4 a medias con una compatible). Documentado; el títere es el difusor principal de los experimentos (ADR-007).
 
 **Estimación:** 3,5 días.
 

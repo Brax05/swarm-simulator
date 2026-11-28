@@ -182,7 +182,7 @@ def seccion_markdown(resultados: Sequence[ResultadoCorrida], modelo: str, fecha:
         f"**CA-04:** {'✔ cumple' if ca04 else '✘ no cumple'}: el evento de la ronda "
         f"{RONDA_EVENTO} está en el contexto del "
         f"{min((r.evento_en_contexto_r4 or 0) for r in resultados):.0%} (mínimo) de los turnos "
-        "de la ronda siguiente.",
+        "de la ronda siguiente. " + cambio_posturas(resultados),
         f"**Ronda de 20 agentes:** media {statistics.mean(medias):.1f} s "
         f"(objetivo < 120 s). **Coherencia LLM–motor:** media "
         f"{statistics.mean(coherencias):.0%} contra la postura calculada tras la regla y "
@@ -197,6 +197,24 @@ def seccion_markdown(resultados: Sequence[ResultadoCorrida], modelo: str, fecha:
         "corrida en `docs/benchmarks/ca02/`."
     )
     return "\n".join([MARCA_INICIO, encabezado, "", *filas, *resumen, MARCA_FIN])
+
+
+def cambio_posturas(resultados: Sequence[ResultadoCorrida]) -> str:
+    """Cambio medio de cada postura entre la ronda anterior al evento y la siguiente (CA-04)."""
+    validos = [r for r in resultados if r.distribucion_r2 and r.distribucion_r4]
+    if not validos:
+        return ""
+    partes = []
+    for postura in Postura:
+        delta = statistics.mean(
+            r.distribucion_r4[postura.value] - r.distribucion_r2[postura.value] for r in validos
+        )
+        partes.append(f"{postura.value} {delta * 100:+.0f} pp")
+    return (
+        f"Cambio medio de posturas entre las rondas {RONDA_EVENTO - 1} y {RONDA_EVENTO + 1}: "
+        + ", ".join(partes)
+        + "."
+    )
 
 
 def reemplazar_seccion(texto: str, seccion: str) -> str:

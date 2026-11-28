@@ -1,4 +1,14 @@
-export function BarraSuperior() {
+export interface PropsBarraSuperior {
+  rondaActual?: number;
+  totalRondas?: number;
+  estadoConexion?: string;
+}
+
+export function BarraSuperior({
+  rondaActual = 0,
+  totalRondas = 5,
+  estadoConexion = 'Demo local',
+}: PropsBarraSuperior) {
   return (
     <header className="border-b border-[var(--borde-suave)] bg-[var(--bg-superficie)]">
       <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -17,17 +27,17 @@ export function BarraSuperior() {
             aria-label="Estado de conexión"
           >
             <span
-              className="h-2 w-2 rounded-full bg-[var(--postura-neutral)]"
+              className="h-2 w-2 rounded-full bg-[var(--postura-a-favor)]"
               aria-hidden="true"
             />
-            Desconectado (ejemplo)
+            {estadoConexion}
           </span>
 
           <span
             className="inline-flex items-center rounded-full border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-3 py-1 text-[var(--texto-principal)]"
             aria-label="Ronda actual"
           >
-            Ronda 0 / 5
+            Ronda {rondaActual} / {totalRondas}
           </span>
         </div>
       </div>

@@ -257,7 +257,7 @@ def test_extraccion_valida_y_tipos_de_relacion() -> None:
                     "origen": "Minera Andalí",
                     "destino": "Sindicato",
                     "tipo": "dependencia",
-                    "peso": 1,
+                    "intensidad": "fuerte",
                 }
             ],
         }

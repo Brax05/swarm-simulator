@@ -13,11 +13,13 @@ from app.stance import (
     CENTRO_DE_ZONA,
     EventoActivo,
     MensajeRecibido,
+    RumorCreido,
     actualizar_confianza,
     actualizar_puntaje,
     aplicar_regla,
     aplicar_regla_minima,
     aplicar_solo_prompt,
+    calcular_efecto_rumores,
     calcular_externo,
     calcular_presion,
     discretizar,
@@ -319,3 +321,36 @@ def test_regla_completa_con_apertura_baja_mantiene_los_bandos() -> None:
 
 def test_simulacion_es_determinista() -> None:
     assert simular("completa", 1.0, semilla=3) == simular("completa", 1.0, semilla=3)
+
+
+# --- Término de rumores (M9B) ---------------------------------------------------------------
+
+
+def test_rumor_empuja_hacia_su_direccion_proporcional_a_fuerza_y_susceptibilidad() -> None:
+    debil = calcular_efecto_rumores(0.0, 0.5, [RumorCreido(-0.8, 0.25)])
+    fuerte = calcular_efecto_rumores(0.0, 0.5, [RumorCreido(-0.8, 0.5)])
+    assert debil == pytest.approx(0.5 * 0.25 * -0.8)
+    assert fuerte == pytest.approx(2 * debil)
+    assert calcular_efecto_rumores(0.0, 0.0, [RumorCreido(-0.8, 1.0)]) == 0.0
+
+
+def test_rumor_alineado_no_mueve_y_varios_se_suman() -> None:
+    assert calcular_efecto_rumores(0.6, 0.7, [RumorCreido(0.6, 1.0)]) == pytest.approx(0.0)
+    dos = calcular_efecto_rumores(0.0, 1.0, [RumorCreido(1.0, 0.5), RumorCreido(-1.0, 0.25)])
+    assert dos == pytest.approx(0.5 - 0.25)
+    assert calcular_efecto_rumores(0.3, 0.9, []) == 0.0
+
+
+@given(
+    x=st.floats(-1, 1),
+    s=st.floats(0, 1),
+    rumores=st.lists(st.tuples(st.floats(-1, 1), st.floats(0, 1)), max_size=5),
+)
+def test_rumor_nunca_empuja_mas_alla_de_su_direccion(
+    x: float, s: float, rumores: list[tuple[float, float]]
+) -> None:
+    """Con un solo rumor, el efecto apunta hacia su dirección y no la sobrepasa."""
+    for d, f in rumores:
+        efecto = calcular_efecto_rumores(x, s, [RumorCreido(d, f)])
+        assert abs(efecto) <= abs(d - x) + 1e-12
+        assert efecto == 0 or (efecto > 0) == (d > x)

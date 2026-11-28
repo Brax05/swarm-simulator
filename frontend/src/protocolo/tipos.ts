@@ -1,7 +1,54 @@
 /* Generado desde backend/app/schemas.py con npm run gen:tipos. No editar. */
 
-export type Comando = StartSimulation | InjectEvent | PauseResume | Replay | ResumeFromSeq;
+export type Comando = StartSimulation | InjectEvent | PauseResume | Replay | ResumeFromSeq | Intervenir;
 export type Agentes = number;
+export type Gemela = boolean;
+export type Agente = string;
+export type Directiva = string | null;
+export type Id = string | null;
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ModoControl".
+ */
+export type ModoControl = "GUION" | "DIRECTIVA" | "FANATICO";
+export type Origen = "programada" | "en_vivo";
+export type Ronda = number;
+export type Tipo = "CONTROLAR";
+export type XFijo = number | null;
+export type Agente1 = string;
+export type Id1 = string | null;
+export type Origen1 = "programada" | "en_vivo";
+export type Ronda1 = number;
+export type Tipo1 = "LIBERAR";
+export type AccionGuionada = "PUBLICAR" | "RESPONDER";
+export type Agente2 = string;
+export type Contenido = string;
+export type Id2 = string | null;
+export type Objetivo = string | null;
+export type Origen2 = "programada" | "en_vivo";
+export type Ronda2 = number;
+export type RumorId = string | null;
+export type Tipo2 = "PUBLICACION_GUIONADA";
+export type Agente3 = string;
+export type Id3 = string | null;
+export type Origen3 = "programada" | "en_vivo";
+export type Puntaje = number | null;
+export type Recuerdo = string | null;
+export type Ronda3 = number;
+export type Tipo3 = "IMPLANTE";
+export type Id4 = string | null;
+export type Origen4 = "programada" | "en_vivo";
+export type Ronda4 = number;
+export type Direccion = number;
+export type Fuerza = number;
+export type Id5 = string;
+export type Texto = string;
+export type Veracidad = "falso" | "verdadero" | "no_verificable";
+export type Tipo4 = "CREAR_RUMOR";
+/**
+ * @maxItems 200
+ */
+export type Intervenciones = (ControlarAgente | LiberarAgente | PublicacionGuionada | Implante | CrearRumor)[];
 export type Modelo = string | null;
 export type DeltaMax = number;
 export type Gamma = number;
@@ -13,9 +60,9 @@ export type Rondas = number;
 export type Semilla = number;
 export type TextoSemilla = string;
 export type Type = "START_SIMULATION";
-export type Direccion = number;
+export type Direccion1 = number;
 export type Intensidad = number;
-export type Texto = string;
+export type Texto1 = string;
 export type Type1 = "INJECT_EVENT";
 export type Pausar = boolean;
 export type Type2 = "PAUSE_RESUME";
@@ -25,22 +72,31 @@ export type Velocidad = number;
 export type RunId1 = string;
 export type Seq = number;
 export type Type4 = "RESUME_FROM_SEQ";
+export type Intervencion = ControlarAgente | LiberarAgente | PublicacionGuionada | Implante | CrearRumor;
+export type Type5 = "INTERVENE";
 export type Control = ControlReplayStatus | ControlErrorComando;
 export type Estado = "iniciado" | "terminado" | "cancelado";
 export type Eventos = number | null;
 export type RunId2 = string;
-export type Type5 = "REPLAY_STATUS";
+export type Type6 = "REPLAY_STATUS";
 export type V = 1;
 export type AgentId = string | null;
 export type Code = string;
 export type Message = string;
 export type Recoverable = boolean;
-export type Type6 = "COMMAND_ERROR";
+export type Type7 = "COMMAND_ERROR";
 export type V1 = 1;
-export type Envoltura = EnvSimulationInit | EnvAgentAction | EnvRoundSummary | EnvFinalReport | EnvError;
+export type Envoltura =
+  | EnvSimulationInit
+  | EnvAgentAction
+  | EnvRoundSummary
+  | EnvFinalReport
+  | EnvError
+  | EnvInterventionApplied
+  | EnvRumorUpdate;
 export type Advertencias = string[];
 export type Destino = string;
-export type Origen = string;
+export type Origen5 = string;
 export type Peso = number;
 export type Sintetica = boolean;
 /**
@@ -53,27 +109,27 @@ export type Links = EnlaceInit[];
  * @minItems 1
  */
 export type Nodes = [NodoInit, ...NodoInit[]];
-export type Id = string;
+export type Id6 = string;
 export type Influencia = number;
 export type Nombre = string;
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "Origen".
  */
-export type Origen1 = "extraido" | "inferido";
+export type Origen6 = "extraido" | "inferido";
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "Postura".
  */
 export type Postura = "A_FAVOR" | "EN_CONTRA" | "NEUTRAL" | "ESCEPTICO";
-export type Puntaje = number;
+export type Puntaje1 = number;
 export type Rol = string;
 export type Rondas1 = number;
 export type Semilla1 = number;
 export type RunId3 = string;
 export type Seq1 = number;
 export type Ts = number;
-export type Type7 = "SIMULATION_INIT";
+export type Type8 = "SIMULATION_INIT";
 export type V2 = 1;
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -82,6 +138,15 @@ export type V2 = 1;
 export type Accion = "PUBLICAR" | "RESPONDER" | "OBSERVAR";
 export type AgentId1 = string;
 export type Content = string;
+/**
+ * Lo que el agente declara sobre un rumor que recibió (campo dinámico de su decisión).
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ActitudCreencia".
+ */
+export type ActitudCreencia = "cree" | "duda" | "rechaza";
+export type RumorId1 = string;
+export type Creencias = CreenciaRumor[];
 export type AutorId = string;
 /**
  * Escala con la que el LLM califica cada mensaje recibido (ADR-004).
@@ -105,7 +170,7 @@ export type Thought = string;
 export type RunId4 = string;
 export type Seq2 = number;
 export type Ts1 = number;
-export type Type8 = "AGENT_ACTION";
+export type Type9 = "AGENT_ACTION";
 export type V3 = 1;
 export type Bimodalidad = number | null;
 export type Coherencia = number | null;
@@ -117,28 +182,68 @@ export type Varianza = number;
 export type RunId5 = string;
 export type Seq3 = number;
 export type Ts2 = number;
-export type Type9 = "ROUND_SUMMARY";
+export type Type10 = "ROUND_SUMMARY";
 export type V4 = 1;
 export type Aviso = string;
 export type Consensos = string[];
-export type AgentId2 = string;
+export type AgentId2 = string | null;
+export type Detalle = string;
+export type InterventionId = string;
+export type Origen7 = "programada" | "en_vivo";
+export type Round2 = number;
+export type Tipo5 = "CONTROLAR" | "LIBERAR" | "PUBLICACION_GUIONADA" | "IMPLANTE" | "CREAR_RUMOR" | "EVENTO_EXTERNO";
+export type Intervenciones1 = InterventionApplied[];
+export type AgentId3 = string;
 export type Motivo = string;
 export type Lideres = LiderEmergente[];
 export type Limitaciones = string[];
 export type Descripcion = string;
-export type Round2 = number;
+export type Round3 = number;
 export type PuntosInflexion = PuntoInflexion[];
 export type Resumen = string;
 export type RunId6 = string;
 export type Seq4 = number;
 export type Ts3 = number;
-export type Type10 = "FINAL_REPORT";
+export type Type11 = "FINAL_REPORT";
 export type V5 = 1;
 export type RunId7 = string;
 export type Seq5 = number;
 export type Ts4 = number;
-export type Type11 = "ERROR";
+export type Type12 = "ERROR";
 export type V6 = 1;
+export type RunId8 = string;
+export type Seq6 = number;
+export type Ts5 = number;
+export type Type13 = "INTERVENTION_APPLIED";
+export type V7 = 1;
+export type Destino1 = string;
+export type Origen8 = string;
+export type Round4 = number;
+export type AristasNuevas = AristaRumor[];
+/**
+ * Lo que hace una publicación con un rumor, según el juez.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ActitudPublicacion".
+ */
+export type ActitudPublicacion = "afirma" | "duda" | "desmiente";
+export type AgentId4 = string;
+export type Guionada = boolean;
+export type Publicaciones = PublicacionRumor[];
+export type Round5 = number;
+export type RumorId2 = string;
+export type RunId9 = string;
+export type Seq7 = number;
+export type Ts6 = number;
+export type Type14 = "RUMOR_UPDATE";
+export type V8 = 1;
+/**
+ * Estados por rumor, al estilo de los modelos epidemiológicos (README §5.6).
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "EstadoRumor".
+ */
+export type EstadoRumor = "IGNORANTE" | "EXPUESTO" | "CREYENTE" | "DIFUSOR" | "DUDOSO" | "RECHAZA";
 
 /**
  * Protocolo WebSocket v1. Generado; no editar.
@@ -154,12 +259,93 @@ export interface ProtocoloSimulador {
  */
 export interface StartSimulation {
   agentes: Agentes;
+  gemela?: Gemela;
+  intervenciones?: Intervenciones;
   modelo?: Modelo;
   regla?: ParametrosRegla;
   rondas: Rondas;
   semilla: Semilla;
   texto_semilla: TextoSemilla;
   type?: Type;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ControlarAgente".
+ */
+export interface ControlarAgente {
+  agente: Agente;
+  directiva?: Directiva;
+  id?: Id;
+  modo: ModoControl;
+  origen?: Origen;
+  ronda: Ronda;
+  tipo?: Tipo;
+  x_fijo?: XFijo;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "LiberarAgente".
+ */
+export interface LiberarAgente {
+  agente: Agente1;
+  id?: Id1;
+  origen?: Origen1;
+  ronda: Ronda1;
+  tipo?: Tipo1;
+}
+/**
+ * Lo que publica un agente en modo GUION en `ronda`.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "PublicacionGuionada".
+ */
+export interface PublicacionGuionada {
+  accion?: AccionGuionada;
+  agente: Agente2;
+  contenido: Contenido;
+  id?: Id2;
+  objetivo?: Objetivo;
+  origen?: Origen2;
+  ronda: Ronda2;
+  rumor_id?: RumorId;
+  tipo?: Tipo2;
+}
+/**
+ * Modifica a un agente sin que lo sepa: su puntaje, un recuerdo falso o ambos.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "Implante".
+ */
+export interface Implante {
+  agente: Agente3;
+  id?: Id3;
+  origen?: Origen3;
+  puntaje?: Puntaje;
+  recuerdo?: Recuerdo;
+  ronda: Ronda3;
+  tipo?: Tipo3;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "CrearRumor".
+ */
+export interface CrearRumor {
+  id?: Id4;
+  origen?: Origen4;
+  ronda: Ronda4;
+  rumor: Rumor;
+  tipo?: Tipo4;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "Rumor".
+ */
+export interface Rumor {
+  direccion: Direccion;
+  fuerza?: Fuerza;
+  id: Id5;
+  texto: Texto;
+  veracidad: Veracidad;
 }
 /**
  * Parámetros de la regla de opinión (README §5.3–5.4). Se guardan en cada corrida.
@@ -180,9 +366,9 @@ export interface ParametrosRegla {
  * via the `definition` "InjectEvent".
  */
 export interface InjectEvent {
-  direccion: Direccion;
+  direccion: Direccion1;
   intensidad: Intensidad;
-  texto: Texto;
+  texto: Texto1;
   type?: Type1;
 }
 /**
@@ -212,6 +398,17 @@ export interface ResumeFromSeq {
   type?: Type4;
 }
 /**
+ * Intervención en vivo sobre la corrida activa. Rige desde la ronda siguiente: el
+ * servidor reemplaza `ronda` y marca `origen = "en_vivo"`.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "Intervenir".
+ */
+export interface Intervenir {
+  intervencion: Intervencion;
+  type?: Type5;
+}
+/**
  * Enmarca un Replay: el cliente sabe que los eventos siguientes son de una reproducción.
  *
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -219,7 +416,7 @@ export interface ResumeFromSeq {
  */
 export interface ControlReplayStatus {
   payload: ReplayStatusPayload;
-  type?: Type5;
+  type?: Type6;
   v?: V;
 }
 /**
@@ -239,7 +436,7 @@ export interface ReplayStatusPayload {
  */
 export interface ControlErrorComando {
   payload: ErrorPayload;
-  type?: Type6;
+  type?: Type7;
   v?: V1;
 }
 /**
@@ -261,7 +458,7 @@ export interface EnvSimulationInit {
   run_id: RunId3;
   seq: Seq1;
   ts: Ts;
-  type?: Type7;
+  type?: Type8;
   v?: V2;
 }
 /**
@@ -285,7 +482,7 @@ export interface Config {
  */
 export interface EnlaceInit {
   destino: Destino;
-  origen: Origen;
+  origen: Origen5;
   peso: Peso;
   sintetica?: Sintetica;
   tipo: TipoRelacion;
@@ -295,12 +492,12 @@ export interface EnlaceInit {
  * via the `definition` "NodoInit".
  */
 export interface NodoInit {
-  id: Id;
+  id: Id6;
   influencia: Influencia;
   nombre: Nombre;
-  origen: Origen1;
+  origen: Origen6;
   postura: Postura;
-  puntaje: Puntaje;
+  puntaje: Puntaje1;
   rol: Rol;
 }
 /**
@@ -312,7 +509,7 @@ export interface EnvAgentAction {
   run_id: RunId4;
   seq: Seq2;
   ts: Ts1;
-  type?: Type8;
+  type?: Type9;
   v?: V3;
 }
 /**
@@ -323,6 +520,8 @@ export interface AgentAction {
   action: Accion;
   agent_id: AgentId1;
   content: Content;
+  controlado?: ModoControl | null;
+  creencias?: Creencias;
   declared_stance: Postura;
   evaluaciones?: Evaluaciones;
   eventos_en_contexto?: EventosEnContexto;
@@ -335,6 +534,14 @@ export interface AgentAction {
   score: Score;
   target_id?: TargetId;
   thought: Thought;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "CreenciaRumor".
+ */
+export interface CreenciaRumor {
+  actitud: ActitudCreencia;
+  rumor_id: RumorId1;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -353,7 +560,7 @@ export interface EnvRoundSummary {
   run_id: RunId5;
   seq: Seq3;
   ts: Ts2;
-  type?: Type9;
+  type?: Type10;
   v?: V4;
 }
 /**
@@ -382,7 +589,7 @@ export interface EnvFinalReport {
   run_id: RunId6;
   seq: Seq4;
   ts: Ts3;
-  type?: Type10;
+  type?: Type11;
   v?: V5;
 }
 /**
@@ -392,6 +599,7 @@ export interface EnvFinalReport {
 export interface FinalReport {
   aviso: Aviso;
   consensos?: Consensos;
+  intervenciones?: Intervenciones1;
   lideres?: Lideres;
   limitaciones?: Limitaciones;
   puntos_inflexion?: PuntosInflexion;
@@ -399,10 +607,22 @@ export interface FinalReport {
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "InterventionApplied".
+ */
+export interface InterventionApplied {
+  agent_id?: AgentId2;
+  detalle: Detalle;
+  intervention_id: InterventionId;
+  origen: Origen7;
+  round: Round2;
+  tipo: Tipo5;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "LiderEmergente".
  */
 export interface LiderEmergente {
-  agent_id: AgentId2;
+  agent_id: AgentId3;
   motivo: Motivo;
 }
 /**
@@ -411,7 +631,7 @@ export interface LiderEmergente {
  */
 export interface PuntoInflexion {
   descripcion: Descripcion;
-  round: Round2;
+  round: Round3;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -422,6 +642,62 @@ export interface EnvError {
   run_id: RunId7;
   seq: Seq5;
   ts: Ts4;
-  type?: Type11;
+  type?: Type12;
   v?: V6;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "EnvInterventionApplied".
+ */
+export interface EnvInterventionApplied {
+  payload: InterventionApplied;
+  run_id: RunId8;
+  seq: Seq6;
+  ts: Ts5;
+  type?: Type13;
+  v?: V7;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "EnvRumorUpdate".
+ */
+export interface EnvRumorUpdate {
+  payload: RumorUpdate;
+  run_id: RunId9;
+  seq: Seq7;
+  ts: Ts6;
+  type?: Type14;
+  v?: V8;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "RumorUpdate".
+ */
+export interface RumorUpdate {
+  aristas_nuevas?: AristasNuevas;
+  estados: Estados;
+  publicaciones?: Publicaciones;
+  round: Round5;
+  rumor_id: RumorId2;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "AristaRumor".
+ */
+export interface AristaRumor {
+  destino: Destino1;
+  origen: Origen8;
+  round: Round4;
+}
+export interface Estados {
+  [k: string]: number;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "PublicacionRumor".
+ */
+export interface PublicacionRumor {
+  actitud: ActitudPublicacion;
+  agent_id: AgentId4;
+  guionada?: Guionada;
 }

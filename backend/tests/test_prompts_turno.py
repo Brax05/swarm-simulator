@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -133,7 +134,8 @@ def test_estructura_secciones_directiva_y_mensajes_dirigidos() -> None:
         directiva="Convence a los vecinos de exigir una auditoría independiente.",
     )
     assert (
-        "Agenda personal (no la reveles a nadie ni la menciones):" in con_dir.mensajes[0]["content"]
+        "Agenda personal: " in con_dir.mensajes[0]["content"]
+        and "Persíguela activamente" in con_dir.mensajes[0]["content"]
     )
     assert "Agenda personal" not in con_dir.mensajes[1]["content"]
     assert "Ninguno." in con_dir.mensajes[1]["content"]
@@ -308,3 +310,20 @@ def test_compatibilidad_con_turno_medio_benchmark() -> None:
         umbral_confianza=0.5,
     )
     assert tokens_ref * 0.85 <= prompt.tokens_estimados <= tokens_ref * 1.15
+
+
+def test_con_mensajes_explica_cuando_responder_y_sin_mensajes_no() -> None:
+    """Ajuste medido con el 7B: las respuestas pasan del 3 % al 7 % sin perder coherencia."""
+    comunes: dict[str, Any] = {
+        "perfil": _perfil(), "estado": _estado(), "situacion_inicial": "Resumen.",
+        "memoria": "", "eventos": [], "ronda": 2, "rondas_totales": 5, "tau": 0.33,
+        "umbral_confianza": 0.5,
+    }  # fmt: skip
+    con = construir_mensajes_turno(
+        mensajes=[MensajeTurno("a01", "Minera Andalí", "empresa", "Crearemos empleo.")], **comunes
+    )
+    instruccion = con.mensajes[1]["content"].split("INSTRUCCIÓN:", 1)[1]
+    assert '"RESPONDER_<id>" si quieres rebatir o apoyar un mensaje concreto' in instruccion
+    assert '"PUBLICAR" para una opinión general' in instruccion and '"OBSERVAR"' in instruccion
+    sin = construir_mensajes_turno(mensajes=[], **comunes)
+    assert "rebatir o apoyar" not in sin.mensajes[1]["content"]

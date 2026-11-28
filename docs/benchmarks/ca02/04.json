@@ -1,0 +1,31 @@
+{
+  "numero": 4,
+  "escenario": "minera_valle",
+  "semilla": 104,
+  "run_id": "2026-11-28T19-01-16_1567",
+  "estado": "completada",
+  "turnos": 100,
+  "llamadas_llm": 101,
+  "reintentos_llm": 0,
+  "fallos_llm": 0,
+  "respaldos": 0,
+  "repetidas": 0,
+  "duracion_ronda_media_s": 37.13,
+  "duracion_ronda_max_s": 38.26,
+  "duracion_total_s": 234.4,
+  "coherencia": 0.78,
+  "coherencia_prompt": 0.84,
+  "evento_en_contexto_r4": 1.0,
+  "distribucion_r2": {
+    "A_FAVOR": 0.4,
+    "EN_CONTRA": 0.35,
+    "NEUTRAL": 0.25,
+    "ESCEPTICO": 0.0
+  },
+  "distribucion_r4": {
+    "A_FAVOR": 0.1,
+    "EN_CONTRA": 0.35,
+    "NEUTRAL": 0.5,
+    "ESCEPTICO": 0.05
+  }
+}

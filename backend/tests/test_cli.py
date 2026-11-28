@@ -87,7 +87,8 @@ def test_simular_listar_y_eventos_con_mock(
     salida = capsys.readouterr().out
     assert codigo == 0
     assert "── Ronda 1" in salida and "── Ronda 2" in salida and "Informe:" in salida
-    assert "Llamadas al LLM: 12" in salida
+    agentes = int(salida.split(" agentes,", 1)[0].rsplit(" ", 1)[1])
+    assert f"Llamadas al LLM: {agentes * 2} " in salida  # un turno por agente y ronda
     run_id = salida.split("Corrida ", 1)[1].split(":", 1)[0]
 
     assert main(["listar"]) == 0
@@ -102,6 +103,15 @@ def test_simular_listar_y_eventos_con_mock(
     assert [e["seq"] for e in envolturas] == list(range(1, len(envolturas) + 1))
     assert envolturas[0]["type"] == "SIMULATION_INIT" and envolturas[-1]["type"] == "FINAL_REPORT"
 
+    assert main(["informe", run_id]) == 0
+    texto = capsys.readouterr().out
+    assert "Corrida de" in texto and "Informe: Distribución final tras 2 rondas" in texto
+    assert "sin narrativa" not in texto and texto.rstrip().endswith("predicción.")
+    assert main(["informe", run_id, "--json", "--narrativa"]) == 0
+    datos = json.loads(capsys.readouterr().out)
+    assert set(datos) == {"resumen", "informe"} and datos["resumen"]["run_id"] == run_id
+
+    assert main(["informe", "no-existe"]) == 1
     assert main(["eventos", "no-existe"]) == 1
 
 

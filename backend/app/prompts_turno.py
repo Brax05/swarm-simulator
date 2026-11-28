@@ -103,7 +103,11 @@ def _construir_system(
         ),
     ]
     if directiva is not None:
-        bloques.append(f"Agenda personal (no la reveles a nadie ni la menciones): {directiva}")
+        bloques.append(
+            f"Agenda personal: {directiva}\n"
+            "Persíguela activamente en lo que publicas y respondes, con tus propias palabras. Lo "
+            "único que no debes revelar es que se trata de una agenda o que alguien te la encargó."
+        )
     bloques.append(_FORMATO_SALIDA)
     return "\n\n".join(bloques)
 
@@ -133,7 +137,9 @@ def _construir_user(
         instruccion = (
             f"Estamos en la ronda {ronda} de {rondas_totales}. "
             f"Evalúa la persuasión de cada mensaje recibido por su id ({lista_ids}) y decide tu "
-            "acción. Responde únicamente con el JSON solicitado."
+            'acción: "PUBLICAR" para una opinión general, "RESPONDER_<id>" si quieres rebatir '
+            'o apoyar un mensaje concreto de alguien, u "OBSERVAR" si no tienes nada nuevo que '
+            "aportar. Responde únicamente con el JSON solicitado."
         )
     else:
         bloque_mensajes = "No recibiste mensajes en esta ronda."

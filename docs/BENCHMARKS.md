@@ -64,7 +64,56 @@ Distribución de sesgos iniciales resultante (gate de M6): [docs/img/sesgos_esce
 
 ### Simulación completa (M9)
 
-Por medir.
+<!-- ca02:inicio -->
+Medido el 2026-11-28 con `scripts/ca02.py`: 10 corridas consecutivas de 20 agentes × 5 rondas, rotando los 3 escenarios, con `qwen2.5:7b` como agentes y un evento ficticio en contra de la propuesta en la ronda 3. Detalle por corrida en `docs/benchmarks/ca02/`.
+
+| # | Escenario | Estado | Fallos de esquema | Reintentos | Respaldos | Repetidas | Ronda media / máx. | Coherencia (vs. prompt) | Evento en R4 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | minera_valle | completada | 0 | 0 (0.0%) | 0 | 0 | 39.6 s / 42.8 s | 80% (84%) | 100% |
+| 2 | reforma_universidad | completada | 0 | 0 (0.0%) | 0 | 0 | 38.4 s / 42.3 s | 82% (91%) | 100% |
+| 3 | huelga_reparto | completada | 0 | 0 (0.0%) | 0 | 0 | 38.9 s / 43.1 s | 74% (87%) | 100% |
+| 4 | minera_valle | completada | 0 | 0 (0.0%) | 0 | 0 | 37.1 s / 38.3 s | 78% (84%) | 100% |
+| 5 | reforma_universidad | completada | 0 | 1 (1.0%) | 0 | 0 | 38.3 s / 47.8 s | 58% (67%) | 100% |
+| 6 | huelga_reparto | completada | 0 | 0 (0.0%) | 0 | 0 | 42.7 s / 50.3 s | 76% (84%) | 100% |
+| 7 | minera_valle | completada | 0 | 0 (0.0%) | 0 | 0 | 37.1 s / 39.3 s | 80% (84%) | 100% |
+| 8 | reforma_universidad | completada | 0 | 0 (0.0%) | 0 | 0 | 38.4 s / 44.9 s | 76% (83%) | 100% |
+| 9 | huelga_reparto | completada | 0 | 0 (0.0%) | 0 | 0 | 40.6 s / 43.9 s | 72% (83%) | 100% |
+| 10 | minera_valle | completada | 0 | 2 (2.0%) | 0 | 0 | 37.6 s / 43.8 s | 77% (88%) | 100% |
+
+**CA-02:** ✔ cumple: 10 corridas, 0 fallos de esquema tras reintentos, 3 reintentos en 1005 llamadas (0.3%).
+**CA-04:** ✔ cumple: el evento de la ronda 3 está en el contexto del 100% (mínimo) de los turnos de la ronda siguiente. Cambio medio de posturas entre las rondas 2 y 4: A_FAVOR -23 pp, EN_CONTRA +5 pp, NEUTRAL -9 pp, ESCEPTICO +26 pp.
+**Ronda de 20 agentes:** media 38.9 s (objetivo < 120 s). **Coherencia LLM–motor:** media 75% contra la postura calculada tras la regla y 84% contra la que el agente vio en su prompt.
+<!-- ca02:fin -->
+
+### Intervenciones (M9B)
+
+Medido el 2026-11-28 con `scripts/m9b_real.py` y `qwen2.5:7b`. *minera_valle*, 12 agentes × 5 rondas, semilla 42, una corrida por tipo de intervención. El rumor r1 es ficticio y falso: *"La empresa ocultó un informe que muestra agua contaminada en el valle"* (dirección −0,8, fuerza 0,6). Detalle por corrida en `docs/benchmarks/m9b/`.
+
+| Intervención | Agente intervenido | Resultado |
+|---|---|---|
+| **Títere** (publica el rumor en la ronda 2) | La empresa (el más central) | El rumor alcanza al **92 %** y lo cree el **58 %**; cascada de 2 saltos. 0 llamadas al LLM en sus turnos |
+| **Agenda oculta** (convencer de r1) | La empresa (el más central) | Adherencia **0/4**: se mantiene en su personaje y nunca difunde un rumor contra sí misma. Alcance 0 % |
+| **Agenda oculta compatible** | Regantes (`mas_central:en_contra`) | Adherencia **0 sí, 2 parcial, 2 no**. Lo insinúa en 2 de 4 publicaciones; alcance 25 %, adopción 8–25 % según la corrida |
+| **Fanático** (x fijo −0,9) | El más influyente | Puntaje constante en −0,9 las 5 rondas, como se diseñó |
+| **Implante** (puntaje +0,9 y un recuerdo en la ronda 3) | El menos central | Puntaje −0,04 → 0,08 → **0,65** → 0,40 → 0,24: el efecto se disipa en 2 rondas por el ancla y los vecinos. Sus textos se vuelven algo más favorables en la ronda 3 y vuelven a la cautela |
+
+**Lecturas:**
+
+- **El personaje pesa más que la agenda oculta.** Con el 7B, una directiva incompatible con la identidad del agente se ignora por completo, y una compatible se persigue a medias. Por eso los experimentos de rumores usan el **títere** como difusor principal (ADR-007). La agenda oculta queda como objeto de estudio en sí.
+- **Un implante sin refuerzo no dura.** Es coherente con la regla (ancla de Friedkin-Johnsen): para mover a un agente de forma estable hay que mantener la presión.
+
+**Juez de rumores** (gate de M9B: acierto ≥ 80 %). Se etiquetaron a mano y a ciegas 95 publicaciones reales: el juez clasifica **todas** las publicaciones, no solo las candidatas, así que también se mide el prefiltro.
+
+| Conjunto | Publicaciones (menciones) | Acierto "menciona" | Precisión | Recall | Actitud correcta |
+|---|---|---|---|---|---|
+| Prompt original | 50 (13) | 94 % | 100 % | 77 % | 6/10 |
+| Prompt corregido, mismas 50 | 50 (13) | 98 % | 100 % | 92 % | 11/12 |
+| **Prompt corregido, publicaciones nuevas** | 45 (2) | **98 %** | 100 % | 50 % (1 de 2, la otra ambigua) | 1/1 |
+
+- La corrección separó "afirmar" (darlo por cierto) de "dudar" (mencionarlo como acusación, posibilidad o algo a verificar). Antes, cualquier mención contaba como afirmación e inflaba los DIFUSOR.
+- La fila de las mismas 50 es optimista, porque el prompt se ajustó mirándolas. El conjunto nuevo tiene pocas menciones reales, así que su recall no es concluyente.
+- **Prefiltro:** en las corridas con rumor, 0 publicaciones que el juez marcó como mención habían quedado fuera de las candidatas.
+- Etiquetas y veredictos en `juez_etiquetado.jsonl` y `juez_etiquetado_validacion.jsonl`. Las etiquetas humanas las hizo Claude; conviene que una segunda persona revise los casos marcados como ambiguos.
 
 ### Experimentos (M14)
 

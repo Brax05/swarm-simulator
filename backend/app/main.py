@@ -33,6 +33,7 @@ from app.bus import BusEventos, Suscripcion
 from app.componentes import componentes_por_defecto
 from app.config import PerfilHardware, Settings
 from app.database import Repositorio
+from app.intervenciones import ErrorIntervencion
 from app.llm_client import ClienteLLM, crear_cliente
 from app.replay import reproducir
 from app.schemas import (
@@ -41,6 +42,7 @@ from app.schemas import (
     Envoltura,
     ErrorPayload,
     InjectEvent,
+    Intervenir,
     PauseResume,
     Replay,
     ResumeFromSeq,
@@ -279,6 +281,14 @@ class Conexion:
             )
         elif isinstance(comando, ResumeFromSeq):
             await self._reanudar(comando)
+        elif isinstance(comando, Intervenir):
+            if not self.estado.en_curso or self.estado.simulacion is None:
+                await self.error_comando("SIN_SIMULACION", "No hay una simulación en curso.")
+                return
+            try:
+                self.estado.simulacion.intervenir(comando.intervencion)
+            except ErrorIntervencion as error:
+                await self.error_comando("INTERVENCION_INVALIDA", str(error))
 
     async def _iniciar(self, comando: StartSimulation) -> None:
         e = self.estado
@@ -295,8 +305,9 @@ class Conexion:
             perfil = perfil.model_copy(update={"modelos": modelos})
         componentes = e.fabrica_componentes()
         config = ConfigCorrida(
-            comando.texto_semilla, comando.agentes, comando.rondas, comando.semilla, comando.regla
-        )
+            comando.texto_semilla, comando.agentes, comando.rondas, comando.semilla, comando.regla,
+            intervenciones=list(comando.intervenciones),
+        )  # fmt: skip
         e.simulacion = Simulacion(
             config,
             cliente=e.cliente,
@@ -307,7 +318,17 @@ class Conexion:
             componentes=componentes,
         )
         self.unido = True
-        e.tarea = asyncio.create_task(e.simulacion.ejecutar())
+        e.tarea = asyncio.create_task(self._correr(e.simulacion, gemela=comando.gemela))
+
+    async def _correr(self, simulacion: Simulacion, *, gemela: bool) -> str:
+        """Ejecuta la corrida y, si se pidió, su gemela a continuación (README §5.7). Mientras
+        corre la gemela, es la simulación activa (pausa, eventos y RESUME apuntan a ella)."""
+        run_id = await simulacion.ejecutar()
+        estado = await self.estado.repo.obtener_simulacion(run_id)
+        if gemela and estado is not None and estado["estado"] == "completada":
+            self.estado.simulacion = simulacion.gemela()
+            await self.estado.simulacion.ejecutar()
+        return run_id
 
     async def _reanudar(self, comando: ResumeFromSeq) -> None:
         """Reenvía lo guardado después de `seq` sin perder ni duplicar eventos en vivo."""

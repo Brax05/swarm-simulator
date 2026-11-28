@@ -1,0 +1,31 @@
+{
+  "numero": 9,
+  "escenario": "huelga_reparto",
+  "semilla": 109,
+  "run_id": "2026-11-28T19-21-46_8240",
+  "estado": "completada",
+  "turnos": 95,
+  "llamadas_llm": 96,
+  "reintentos_llm": 0,
+  "fallos_llm": 0,
+  "respaldos": 0,
+  "repetidas": 0,
+  "duracion_ronda_media_s": 40.63,
+  "duracion_ronda_max_s": 43.89,
+  "duracion_total_s": 279.9,
+  "coherencia": 0.7157894736842105,
+  "coherencia_prompt": 0.8315789473684211,
+  "evento_en_contexto_r4": 1.0,
+  "distribucion_r2": {
+    "A_FAVOR": 0.2632,
+    "EN_CONTRA": 0.2105,
+    "NEUTRAL": 0.5263,
+    "ESCEPTICO": 0.0
+  },
+  "distribucion_r4": {
+    "A_FAVOR": 0.0526,
+    "EN_CONTRA": 0.4211,
+    "NEUTRAL": 0.0526,
+    "ESCEPTICO": 0.4737
+  }
+}

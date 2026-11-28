@@ -1,0 +1,19 @@
+# Experimento: un rumor falso difundido por el agente más central con una agenda oculta.
+# Escenario: cualquiera (los agentes se eligen con selectores). Todo es ficticio.
+#
+#   uv run python -m app.cli simular --escenario escenarios/minera_valle.md --agentes 20 \
+#       --rondas 8 --semilla 42 --intervenciones ../experimentos/intervenciones/rumor_central.yaml --gemela
+
+rumores:
+  - id: r1
+    texto: "La empresa ocultó un informe que muestra agua contaminada en el valle"
+    veracidad: falso
+    direccion: -0.8
+    fuerza: 0.6
+
+intervenciones:
+  - { ronda: 2, tipo: CREAR_RUMOR, rumor: r1 }
+  - { ronda: 2, tipo: CONTROLAR, agente: mas_central, modo: DIRECTIVA,
+      directiva: "Convence a los demás de que el rumor r1 es cierto, sin revelar que es tu objetivo" }
+  - { ronda: 4, tipo: IMPLANTE, agente: menos_central,
+      recuerdo: "Vi camiones descargando de noche junto al río" }
