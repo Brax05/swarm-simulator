@@ -6,7 +6,7 @@ Uso (desde backend/):
         --agentes 20 --rondas 5 --semilla 42 [--variante completa|minima|solo_prompt] \\
         [--evento "3:Se filtra una auditoría ambiental:-0.6:0.8"] [--mock]
     uv run python -m app.cli listar
-    uv run python -m app.cli eventos RUN_ID [--desde 0]
+    uv run python -m app.cli eventos RUN_ID [--desde 0] [--json]
 
 `--evento` es `ronda:texto:dirección:intensidad` (dirección en [-1, 1], intensidad en [0, 1]) y
 se puede repetir. Sin `--mock` hace falta `ollama serve` con el perfil activo (`SIM_PERFIL`).
@@ -195,7 +195,7 @@ async def listar(settings: Settings) -> int:
     return 0
 
 
-async def eventos(settings: Settings, run_id: str, desde: int) -> int:
+async def eventos(settings: Settings, run_id: str, desde: int, como_json: bool = False) -> int:
     repo = await Repositorio.abrir(settings.db_path)
     nombres: dict[str, str] = {}
     try:
@@ -203,6 +203,9 @@ async def eventos(settings: Settings, run_id: str, desde: int) -> int:
             print(f"No existe la simulación {run_id}.", file=sys.stderr)
             return 1
         async for evento in repo.eventos_desde(run_id, desde):
+            if como_json:  # una envoltura por línea, tal como la envía el WebSocket
+                print(evento.model_dump_json())
+                continue
             linea = formatear(evento, nombres)
             if linea:
                 print(f"#{evento.seq} {linea}")
@@ -229,6 +232,7 @@ def construir_parser() -> argparse.ArgumentParser:
     e = sub.add_parser("eventos", help="muestra los eventos guardados de una corrida (sin LLM)")
     e.add_argument("run_id")
     e.add_argument("--desde", type=int, default=0, help="mostrar solo eventos con seq mayor")
+    e.add_argument("--json", action="store_true", help="una envoltura JSON por línea (JSONL)")
     return parser
 
 
@@ -240,7 +244,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return asyncio.run(simular(args, texto))
         if args.comando == "listar":
             return asyncio.run(listar(Settings()))
-        return asyncio.run(eventos(Settings(), args.run_id, args.desde))
+        return asyncio.run(eventos(Settings(), args.run_id, args.desde, args.json))
     except ErrorArgumento as error:
         print(error, file=sys.stderr)
         return 2

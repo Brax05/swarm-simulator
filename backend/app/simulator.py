@@ -29,13 +29,21 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from pydantic import BaseModel, ValidationError
+
 from app.agent_factory import OpcionesPoblacion, Poblacion, construir_payload_init, crear_poblacion
 from app.bus import BusEventos
 from app.config import ParametrosRegla, PerfilHardware, Settings, configuracion_corrida
 from app.database import Repositorio, nuevo_run_id
-from app.evaluation import a_filas, distribucion_posturas, resumen_ronda, similitud_maxima
+from app.evaluation import (
+    a_filas,
+    coherencia,
+    distribucion_posturas,
+    resumen_ronda,
+    similitud_maxima,
+)
 from app.graph_builder import ErrorExtraccion, ResultadoGrafo, construir_grafo
-from app.llm_client import ClienteLLM, LLMNoDisponible
+from app.llm_client import ClienteLLM, LLMNoDisponible, resumir_errores
 from app.prompts_turno import EventoTurno, MensajeTurno
 from app.schemas import (
     Accion,
@@ -171,6 +179,19 @@ class ResultadoTurno:
     repetida: bool
     intentos_llm: list[int]
     validas_llm: list[bool]
+
+
+def validar_turno(valor: BaseModel) -> list[str]:
+    """Reglas que la gramática no puede expresar (p. ej., responder exige texto).
+
+    Se pasa como `validar` al cliente para que un incumplimiento sea un reintento con
+    corrección, y no una excepción que detenga la corrida.
+    """
+    try:
+        decision_desde_turno(valor)
+    except ValidationError as error:
+        return resumir_errores(error)
+    return []
 
 
 def semilla_derivada(*partes: object) -> int:
@@ -326,6 +347,13 @@ class Simulacion:
         )
         intentos = [i for r in resultados for i in r.intentos_llm]
         validas = [v for r in resultados for v in r.validas_llm]
+        # La coherencia del resumen compara con la postura *después* de la regla, que el modelo
+        # no puede conocer al escribir. Esta compara con la que vio en su prompt: la diferencia
+        # entre ambas separa "el modelo ignora su postura" de "la regla lo movió en este turno".
+        coherencia_prompt = coherencia(
+            [r.decision.postura_declarada for r in resultados],
+            [instantanea[r.agente_id].postura for r in resultados],
+        )
         filas = a_filas(resumen) + [
             (None, "llamadas_llm", float(len(intentos))),
             (None, "reintentos_llm", float(sum(i - 1 for i in intentos))),
@@ -333,6 +361,8 @@ class Simulacion:
             (None, "fallbacks", float(sum(r.fallback for r in resultados))),
             (None, "repetidas", float(sum(r.repetida for r in resultados))),
         ]
+        if coherencia_prompt is not None:
+            filas.append((None, "coherencia_prompt", coherencia_prompt))
         filas += [(r.agente_id, "puntaje", r.x_nuevo) for r in resultados]
         await self.repo.guardar_metricas(self.run_id, ronda, filas)
         await self.bus.publicar(self.run_id, resumen)
@@ -420,8 +450,9 @@ class Simulacion:
         validas: list[bool] = []
 
         resultado = await self.cliente.generar(
-            prompt.mensajes, esquema, rol="agentes", temperatura=perfil.temperatura, semilla=semilla
-        )
+            prompt.mensajes, esquema, rol="agentes", temperatura=perfil.temperatura,
+            semilla=semilla, validar=validar_turno,
+        )  # fmt: skip
         intentos.append(resultado.intentos)
         validas.append(resultado.valido)
         repetida = False
@@ -436,7 +467,7 @@ class Simulacion:
                 ]
                 segundo = await self.cliente.generar(
                     mensajes_extra, esquema, rol="agentes",
-                    temperatura=perfil.temperatura, semilla=semilla + 1,
+                    temperatura=perfil.temperatura, semilla=semilla + 1, validar=validar_turno,
                 )  # fmt: skip
                 intentos.append(segundo.intentos)
                 validas.append(segundo.valido)
@@ -498,7 +529,13 @@ class Simulacion:
 
     @staticmethod
     def _decision(valor: Any) -> Decision | None:
-        return decision_desde_turno(valor) if valor is not None else None
+        """`None` (y el turno cae en el respaldo) si no hay salida o no se puede convertir."""
+        if valor is None:
+            return None
+        try:
+            return decision_desde_turno(valor)
+        except ValidationError:
+            return None
 
     def _situacion_inicial(self) -> str:
         texto = self.config.texto_semilla.strip()

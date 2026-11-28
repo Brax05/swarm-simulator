@@ -366,6 +366,33 @@ async def test_memorias_y_metricas(tmp_path: Path) -> None:
     await repo.cerrar()
 
 
+async def test_coherencia_con_la_postura_vista_en_el_prompt(tmp_path: Path) -> None:
+    """Si el modelo declara siempre la postura que vio, `coherencia_prompt` es 1 aunque la
+    regla mueva a algunos agentes en el turno (y la coherencia del resumen quede bajo 1)."""
+    vistas: dict[tuple[int, str], str] = {}
+
+    class Registro(RegistroPrompts):
+        def __call__(self, **kw: Any) -> PromptSimple:
+            vistas[(kw["ronda"], kw["perfil"].id)] = kw["estado"].postura.value
+            return super().__call__(**kw)
+
+    def declarar_la_vista(llamada: LlamadaMock) -> dict[str, Any]:
+        ronda = int(llamada.texto_prompt.split("Ronda ", 1)[1].split()[0])
+        agente = llamada.mensajes[0]["content"].removeprefix("Agente ")
+        return {"pensamiento": "p", **_evaluaciones_todas(llamada, "mucho"), "accion": "PUBLICAR",
+                "contenido": f"texto {llamada.semilla}",
+                "postura_declarada": vistas[(ronda, agente)]}  # fmt: skip
+
+    mock = MockLLM(PERFIL, guion=guion_base(declarar_la_vista))
+    sim, repo, _ = await correr(tmp_path, mock=mock, registro=Registro(), n=10, rondas=3)
+    metricas = await repo.metricas(sim.run_id)
+    await repo.cerrar()
+    por_ronda = {m["ronda"]: m["valor"] for m in metricas if m["nombre"] == "coherencia_prompt"}
+    assert por_ronda == {1: 1.0, 2: 1.0, 3: 1.0}
+    resumen = [m["valor"] for m in metricas if m["nombre"] == "coherencia"]
+    assert min(resumen) < 1.0  # con persuasión "mucho", la regla mueve a alguien
+
+
 async def test_extraccion_fallida_marca_la_corrida(tmp_path: Path) -> None:
     mock = MockLLM(PERFIL, tasa_invalida=1.0)
     sim, repo, _ = await correr(tmp_path, mock=mock)
@@ -427,3 +454,46 @@ def test_semilla_derivada_es_estable() -> None:
     assert semilla_derivada(42, 1, "a01") == semilla_derivada(42, 1, "a01")
     assert semilla_derivada(42, 1, "a01") != semilla_derivada(42, 1, "a02")
     assert 0 <= semilla_derivada("x") < 2**31
+
+
+def _responder_vacio(desde_intento: int | None) -> Any:
+    """Responde con RESPONDER y texto vacío (lo que hizo el 7B real). Si `desde_intento` se
+    indica, a partir de ese intento corrige y publica."""
+
+    def turno(llamada: LlamadaMock) -> dict[str, Any] | None:
+        acciones = llamada.esquema_json["properties"]["accion"]["enum"]
+        responder = [a for a in acciones if a.startswith("RESPONDER_")]
+        if not responder:
+            return None  # ronda 1: sin mensajes, respuesta generada por el mock
+        corrige = desde_intento is not None and llamada.intento >= desde_intento
+        return {"pensamiento": "p", **_evaluaciones_todas(llamada, "algo"),
+                "accion": "PUBLICAR" if corrige else responder[0],
+                "contenido": f"Corrijo {llamada.semilla}." if corrige else "",
+                "postura_declarada": "NEUTRAL"}  # fmt: skip
+
+    return turno
+
+
+async def test_responder_sin_texto_se_reintenta_con_correccion(tmp_path: Path) -> None:
+    mock = MockLLM(PERFIL, guion=guion_base(_responder_vacio(desde_intento=2)))
+    sim, repo, _ = await correr(tmp_path, mock=mock, n=8, rondas=2)
+    acciones = [e.payload for e in await eventos_de(repo, sim.run_id) if e.type == "AGENT_ACTION"]
+    await repo.cerrar()
+    ronda2 = [a for a in acciones if a.round == 2]
+    assert ronda2 and all(a.reintentos == 1 and not a.fallback for a in ronda2)
+    correcciones = [p for p in mock.prompts_de("agentes") if "RESPONDER requiere contenido" in p]
+    assert len(correcciones) == len(ronda2)
+
+
+async def test_responder_sin_texto_persistente_cae_en_respaldo_sin_detener_la_corrida(
+    tmp_path: Path,
+) -> None:
+    mock = MockLLM(PERFIL, guion=guion_base(_responder_vacio(desde_intento=None)))
+    sim, repo, _ = await correr(tmp_path, mock=mock, n=8, rondas=2)
+    eventos = await eventos_de(repo, sim.run_id)
+    estado = await repo.obtener_simulacion(sim.run_id)
+    await repo.cerrar()
+    assert estado is not None and estado["estado"] == "completada"
+    assert eventos[-1].type == "FINAL_REPORT"
+    ronda2 = [e.payload for e in eventos if e.type == "AGENT_ACTION" and e.payload.round == 2]
+    assert ronda2 and all(a.fallback and a.action is Accion.OBSERVAR for a in ronda2)
