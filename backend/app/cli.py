@@ -8,6 +8,7 @@ Uso (desde backend/):
         [--intervenciones ../experimentos/intervenciones/rumor_central.yaml] [--gemela]
     uv run python -m app.cli listar
     uv run python -m app.cli eventos RUN_ID [--desde 0] [--json]
+    uv run python -m app.cli informe RUN_ID [--narrativa] [--json]
 
 `--evento` es `ronda:texto:dirección:intensidad` (dirección en [-1, 1], intensidad en [0, 1]) y
 se puede repetir. Sin `--mock` hace falta `ollama serve` con el perfil activo (`SIM_PERFIL`).
@@ -17,12 +18,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import sys
 from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from app.analyst import informe_final, narrar, resumir, texto_resumen
 from app.bus import BusEventos
 from app.componentes import componentes_por_defecto
 from app.config import ParametrosRegla, Settings
@@ -239,6 +242,47 @@ async def eventos(settings: Settings, run_id: str, desde: int, como_json: bool =
     return 0
 
 
+async def informe(settings: Settings, run_id: str, con_narrativa: bool, como_json: bool) -> int:
+    """Rehace el resumen calculado de una corrida guardada y, si se pide, la narrativa."""
+    repo = await Repositorio.abrir(settings.db_path)
+    try:
+        if await repo.obtener_simulacion(run_id) is None:
+            print(f"No existe la simulación {run_id}.", file=sys.stderr)
+            return 1
+        eventos = [e async for e in repo.eventos_desde(run_id) if e.type != "FINAL_REPORT"]
+    finally:
+        await repo.cerrar()
+    if not any(e.type == "SIMULATION_INIT" for e in eventos):
+        print(f"La simulación {run_id} no llegó a crear su población.", file=sys.stderr)
+        return 1
+    resumen = resumir(eventos)
+    narrativa = None
+    if con_narrativa:
+        cliente = crear_cliente(settings, settings.cargar_perfil())
+        try:
+            narrativa = await narrar(cliente, resumen, semilla=resumen.semilla)
+        finally:
+            await cliente.cerrar()
+    final = informe_final(resumen, narrativa, narrativa_pedida=con_narrativa)
+    if como_json:
+        datos = {
+            "resumen": resumen.model_dump(mode="json"),
+            "informe": final.model_dump(mode="json"),
+        }
+        print(json.dumps(datos, ensure_ascii=False))
+        return 0
+    print(texto_resumen(resumen))
+    print(f"\nInforme: {final.resumen}")
+    for lider in final.lideres:
+        print(f"  Líder {lider.agent_id}: {lider.motivo}")
+    for punto in final.puntos_inflexion:
+        print(f"  Ronda {punto.round}: {punto.descripcion}")
+    for limitacion in final.limitaciones:
+        print(f"  Limitación: {limitacion}")
+    print(final.aviso)
+    return 0
+
+
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m app.cli", description=__doc__,
@@ -262,6 +306,10 @@ def construir_parser() -> argparse.ArgumentParser:
     e.add_argument("run_id")
     e.add_argument("--desde", type=int, default=0, help="mostrar solo eventos con seq mayor")
     e.add_argument("--json", action="store_true", help="una envoltura JSON por línea (JSONL)")
+    i = sub.add_parser("informe", help="resumen calculado de una corrida guardada (M11)")
+    i.add_argument("run_id")
+    i.add_argument("--narrativa", action="store_true", help="pedir la narrativa al analista (LLM)")
+    i.add_argument("--json", action="store_true", help="resumen e informe en JSON")
     return parser
 
 
@@ -276,6 +324,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return asyncio.run(simular(args, texto, intervenciones))
         if args.comando == "listar":
             return asyncio.run(listar(Settings()))
+        if args.comando == "informe":
+            return asyncio.run(informe(Settings(), args.run_id, args.narrativa, args.json))
         return asyncio.run(eventos(Settings(), args.run_id, args.desde, args.json))
     except (ErrorArgumento, ErrorIntervencion) as error:
         print(error, file=sys.stderr)

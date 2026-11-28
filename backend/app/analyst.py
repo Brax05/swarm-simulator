@@ -349,8 +349,13 @@ async def narrar(cliente: ClienteLLM, resumen: ResumenCorrida, semilla: int) -> 
     return resultado.valor
 
 
-def informe_final(resumen: ResumenCorrida, narrativa: BaseModel | None) -> FinalReport:
-    """El `FINAL_REPORT`. El aviso y las intervenciones los pone el código, nunca el LLM."""
+def informe_final(
+    resumen: ResumenCorrida, narrativa: BaseModel | None, *, narrativa_pedida: bool = True
+) -> FinalReport:
+    """El `FINAL_REPORT`. El aviso y las intervenciones los pone el código, nunca el LLM.
+
+    `narrativa_pedida=False` indica que no se pidió narrativa (no es una falla del analista).
+    """
     datos = narrativa.model_dump() if narrativa is not None else {}
     distribucion = (
         resumen.rondas[-1].distribucion if resumen.rondas else resumen.distribucion_inicial
@@ -377,7 +382,7 @@ def informe_final(resumen: ResumenCorrida, narrativa: BaseModel | None) -> Final
         for p in resumen.puntos_inflexion
     ]
     limitaciones = list(LIMITACIONES_FIJAS) + list(datos.get("limitaciones") or [])
-    if narrativa is None:
+    if narrativa is None and narrativa_pedida:
         limitaciones.append(
             "Informe sin narrativa: el analista no respondió; solo cifras calculadas."
         )

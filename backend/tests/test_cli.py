@@ -103,6 +103,15 @@ def test_simular_listar_y_eventos_con_mock(
     assert [e["seq"] for e in envolturas] == list(range(1, len(envolturas) + 1))
     assert envolturas[0]["type"] == "SIMULATION_INIT" and envolturas[-1]["type"] == "FINAL_REPORT"
 
+    assert main(["informe", run_id]) == 0
+    texto = capsys.readouterr().out
+    assert "Corrida de" in texto and "Informe: Distribución final tras 2 rondas" in texto
+    assert "sin narrativa" not in texto and texto.rstrip().endswith("predicción.")
+    assert main(["informe", run_id, "--json", "--narrativa"]) == 0
+    datos = json.loads(capsys.readouterr().out)
+    assert set(datos) == {"resumen", "informe"} and datos["resumen"]["run_id"] == run_id
+
+    assert main(["informe", "no-existe"]) == 1
     assert main(["eventos", "no-existe"]) == 1
 
 

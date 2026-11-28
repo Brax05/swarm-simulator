@@ -142,3 +142,9 @@ def test_informe_sin_narrativa_usa_lo_calculado() -> None:
     assert informe.aviso == AVISO
     assert [lider.agent_id for lider in informe.lideres] == r.lideres
     assert informe.puntos_inflexion[0].descripcion.startswith("Mayor cambio")
+
+
+def test_sin_narrativa_pedida_no_se_reporta_como_falla() -> None:
+    r = resumir(_real())
+    limitaciones = informe_final(r, None, narrativa_pedida=False).limitaciones
+    assert not any("sin narrativa" in limitacion for limitacion in limitaciones)
