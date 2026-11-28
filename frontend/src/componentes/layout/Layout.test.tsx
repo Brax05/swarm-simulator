@@ -1,7 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Layout } from './Layout';
+
+vi.mock('react-force-graph-2d', () => ({
+  default: () => <div data-testid="force-graph-mock" />,
+}));
 
 describe('Layout base del simulador', () => {
   it('renderiza las 4 zonas principales con landmarks semánticos', () => {
