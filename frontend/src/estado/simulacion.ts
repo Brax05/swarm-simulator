@@ -181,6 +181,9 @@ function aplicarEnvolturaSecuencial(
         ...base,
         ultimoSeq: envoltura.seq,
         huecoDesde: null,
+        // La ronda en curso, no la última cerrada: así "Ronda 3" significa que la 3 está
+        // corriendo, y un evento inyectado entonces rige desde la 4.
+        ronda: Math.max(base.ronda, p.round),
         nodos: nuevosNodos,
         feed: feedAcotado,
         controlados: nuevosControlados,
@@ -193,7 +196,7 @@ function aplicarEnvolturaSecuencial(
         ...base,
         ultimoSeq: envoltura.seq,
         huecoDesde: null,
-        ronda: resumen.round,
+        ronda: Math.max(base.ronda, resumen.round),
         rondas: [...base.rondas, resumen],
       };
     }

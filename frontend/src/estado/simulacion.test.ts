@@ -48,6 +48,19 @@ function aplicarSecuenciaInmutable(
 }
 
 describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
+  it('la ronda actual es la que está en curso, no la última cerrada', () => {
+    const primeraR2 = ENVOLTURAS_FIXTURE.findIndex(
+      (e) => e.type === 'AGENT_ACTION' && e.payload.round === 2,
+    );
+    expect(primeraR2).toBeGreaterThan(0);
+    const hastaR2 = aplicarSecuenciaInmutable(
+      crearEstadoInicial(),
+      ENVOLTURAS_FIXTURE.slice(0, primeraR2 + 1),
+    );
+    expect(hastaR2.ronda).toBe(2);
+    expect(hastaR2.rondas).toHaveLength(1); // la ronda 2 todavía no tiene resumen
+  });
+
   it('1. procesa las 107 envolturas de la fixture real y pasa a inactivo al recibir FINAL_REPORT', () => {
     expect(ENVOLTURAS_FIXTURE).toHaveLength(107);
 
