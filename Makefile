@@ -1,5 +1,5 @@
 # Atajos del simulador. Todos se ejecutan desde la raíz del repositorio.
-.PHONY: iniciar demo pruebas e2e verificar tipos experimentos analizar progreso
+.PHONY: iniciar demo pruebas e2e verificar tipos experimentos analizar bateria progreso
 
 iniciar:            ## Simulación real (GPU + Ollama)
 	./iniciar.sh
@@ -27,6 +27,9 @@ experimentos:       ## Regenera los YAML de los experimentos de intervención (E
 
 analizar:           ## Analiza los resultados de los experimentos (docs/experimentos/RESULTADOS.md)
 	cd backend && uv run python -m scripts.analizar_experimentos
+
+bateria:            ## Lanza o retoma la batería de experimentos de M14 en segundo plano (inicia Ollama si hace falta)
+	./backend/scripts/bateria.sh
 
 progreso:           ## Progreso de la batería de experimentos (se actualiza cada 30 s; Ctrl+C para salir)
 	cd backend && uv run python -m scripts.progreso --seguir
