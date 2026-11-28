@@ -11,11 +11,13 @@ import {
 import { ProveedorSimulacion, useSimulacion } from '../estado/ContextoSimulacion';
 import { crearEstadoInicial, reducir } from '../estado/simulacion';
 import type { Envoltura } from '../protocolo/tipos';
-import fixtureRaw from '../pruebas/fixtures/corrida_real_minera.jsonl?raw';
+import fixtureMineraRaw from '../pruebas/fixtures/corrida_real_minera.jsonl?raw';
+import fixtureRumorRaw from '../pruebas/fixtures/corrida_real_rumor.jsonl?raw';
 import { useSimulacionWS } from './useSimulacionWS';
 
-const LINEAS_FIXTURE = fixtureRaw.trim().split('\n');
+const LINEAS_FIXTURE = fixtureMineraRaw.trim().split('\n');
 const ENVOLTURAS_FIXTURE = LINEAS_FIXTURE.map((l) => JSON.parse(l) as Envoltura);
+const LINEAS_RUMOR = fixtureRumorRaw.trim().split('\n');
 
 class FakeWebSocket {
   static instancias: FakeWebSocket[] = [];
@@ -94,7 +96,6 @@ describe('Hook useSimulacionWS, contexto y cliente REST', () => {
     expect(result.current.conexion).toBe('reconectando');
     expect(result.current.estado.ultimoSeq).toBe(50);
 
-    // Primer reintento tras 500 ms (no antes)
     act(() => {
       vi.advanceTimersByTime(499);
     });
@@ -105,7 +106,6 @@ describe('Hook useSimulacionWS, contexto y cliente REST', () => {
     });
     expect(FakeWebSocket.instancias).toHaveLength(2);
 
-    // El segundo intento falla antes de abrir -> siguiente espera de 1000 ms
     const ws2 = FakeWebSocket.instancias[1]!;
     act(() => {
       ws2.cerrarDesdeServidor();
@@ -134,7 +134,6 @@ describe('Hook useSimulacionWS, contexto y cliente REST', () => {
       seq: 50,
     });
 
-    // Servidor reenvía de la 45 a la 107 (índices 44..106)
     act(() => {
       for (const linea of LINEAS_FIXTURE.slice(44)) {
         ws3.recibirTexto(linea);
@@ -147,6 +146,40 @@ describe('Hook useSimulacionWS, contexto y cliente REST', () => {
     }
 
     expect(result.current.estado).toEqual(esperado);
+
+    // Tras haber recibido FINAL_REPORT (modo === 'inactivo'), si el socket se reconecta NO pide RESUME_FROM_SEQ
+    act(() => {
+      ws3.cerrarDesdeServidor();
+      vi.advanceTimersByTime(500);
+    });
+    const ws4 = FakeWebSocket.instancias[3]!;
+    act(() => {
+      ws4.abrir();
+    });
+    expect(ws4.enviados).toHaveLength(0);
+  });
+
+  it('regresión M9B: una corrida con INTERVENTION_APPLIED y RUMOR_UPDATE no dispara ningún RESUME_FROM_SEQ', () => {
+    const { result } = renderHook(() =>
+      useSimulacionWS({
+        url: 'ws://test/ws',
+        crearSocket: (u) => new FakeWebSocket(u) as unknown as WebSocket,
+      }),
+    );
+
+    const ws = FakeWebSocket.instancias[0]!;
+    act(() => {
+      ws.abrir();
+      for (const linea of LINEAS_RUMOR) {
+        ws.recibirTexto(linea);
+      }
+    });
+
+    expect(ws.enviados).toEqual([]);
+    expect(result.current.estado.ultimoSeq).toBe(74);
+    expect(result.current.estado.huecoDesde).toBeNull();
+    expect(result.current.estado.intervenciones).toHaveLength(3);
+    expect(result.current.estado.rumores['r1']).toHaveLength(4);
   });
 
   it('9. al desmontar cancela temporizadores y no crea sockets nuevos', () => {
@@ -230,7 +263,7 @@ describe('Hook useSimulacionWS, contexto y cliente REST', () => {
     });
 
     expect(ws.enviados).toHaveLength(1);
-    expect(JSON.parse(ws.enviados[0]!)).toEqual({
+    expect(JSON.parse(ws3OrWs(ws))).toEqual({
       type: 'RESUME_FROM_SEQ',
       run_id: '2026-11-28T16-00-00_abcd',
       seq: 0,
@@ -240,11 +273,7 @@ describe('Hook useSimulacionWS, contexto y cliente REST', () => {
   });
 
   it('cliente REST tipado invoca los 4 endpoints correctamente y propaga errores HTTP', async () => {
-    const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
-      const ruta = String(input);
-      if (ruta === '/api/fallo') {
-        return { ok: false, status: 500, json: async () => ({}) } as Response;
-      }
+    const mockFetch = vi.fn(async () => {
       return { ok: true, status: 200, json: async () => [] } as Response;
     }) as unknown as typeof fetch;
 
@@ -264,3 +293,7 @@ describe('Hook useSimulacionWS, contexto y cliente REST', () => {
     await expect(obtenerSalud(undefined, mockFallo)).rejects.toThrow('Error HTTP 503');
   });
 });
+
+function ws3OrWs(ws: FakeWebSocket): string {
+  return ws.enviados[0]!;
+}

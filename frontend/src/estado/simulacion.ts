@@ -6,7 +6,14 @@ import type {
   FinalReport,
   Postura,
 } from '../protocolo/tipos';
-import type { AccionVista, EnlaceVista, NodoVista, ResumenRonda } from './vista';
+import type {
+  AccionVista,
+  ActualizacionRumorVista,
+  EnlaceVista,
+  IntervencionVista,
+  NodoVista,
+  ResumenRonda,
+} from './vista';
 
 export const TOPE_FEED = 500;
 
@@ -25,6 +32,9 @@ export interface EstadoSimulacion {
   errores: ErrorPayload[];
   pausado: boolean;
   advertencias: string[];
+  intervenciones: IntervencionVista[];
+  rumores: Record<string, ActualizacionRumorVista[]>;
+  controlados: Record<string, string>;
 }
 
 export type Accion =
@@ -49,20 +59,22 @@ export function crearEstadoInicial(parcial: Partial<EstadoSimulacion> = {}): Est
     errores: [],
     pausado: false,
     advertencias: [],
+    intervenciones: [],
+    rumores: {},
+    controlados: {},
     ...parcial,
   };
 }
 
-function clonarInforme(informe: FinalReport): FinalReport {
+function assertNever(
+  _nunca: never,
+  base: EstadoSimulacion,
+  seq: number,
+): EstadoSimulacion {
   return {
-    resumen: informe.resumen,
-    aviso: informe.aviso,
-    consensos: informe.consensos ? [...informe.consensos] : [],
-    lideres: informe.lideres ? informe.lideres.map((l) => ({ ...l })) : [],
-    puntos_inflexion: informe.puntos_inflexion
-      ? informe.puntos_inflexion.map((p) => ({ ...p }))
-      : [],
-    limitaciones: informe.limitaciones ? [...informe.limitaciones] : [],
+    ...base,
+    ultimoSeq: seq,
+    huecoDesde: null,
   };
 }
 
@@ -71,17 +83,27 @@ function aplicarEnvolturaSecuencial(
   envoltura: Envoltura,
   ahora: number,
 ): EstadoSimulacion {
-  switch (envoltura.type) {
+  const tipo = envoltura.type;
+  if (!tipo) {
+    return {
+      ...base,
+      ultimoSeq: envoltura.seq,
+      huecoDesde: null,
+    };
+  }
+
+  switch (tipo) {
     case 'SIMULATION_INIT': {
+      const payload = envoltura.payload;
       const nodos: Record<string, NodoVista> = {};
-      for (const n of envoltura.payload.nodes) {
+      for (const n of payload.nodes) {
         nodos[n.id] = {
-          ...n,
+          ...structuredClone(n),
           respuestasRecibidas: 0,
           ultimoCambio: null,
         };
       }
-      const enlaces: EnlaceVista[] = envoltura.payload.links.map((l) => ({ ...l }));
+      const enlaces: EnlaceVista[] = payload.links.map((l) => structuredClone(l));
       return {
         ...base,
         runId: envoltura.run_id,
@@ -89,19 +111,22 @@ function aplicarEnvolturaSecuencial(
         ultimoSeq: envoltura.seq,
         huecoDesde: null,
         ronda: 0,
-        rondasTotales: envoltura.payload.rondas,
+        rondasTotales: payload.rondas,
         nodos,
         enlaces,
         feed: [],
         rondas: [],
         informe: null,
         pausado: false,
-        advertencias: envoltura.payload.advertencias ? [...envoltura.payload.advertencias] : [],
+        advertencias: payload.advertencias ? [...payload.advertencias] : [],
+        intervenciones: [],
+        rumores: {},
+        controlados: {},
       };
     }
 
     case 'AGENT_ACTION': {
-      const p = envoltura.payload;
+      const p = structuredClone(envoltura.payload);
       const autorPrev = base.nodos[p.agent_id];
       const nombreAutor = autorPrev ? autorPrev.nombre : p.agent_id;
       const rolAutor = autorPrev ? autorPrev.rol : '';
@@ -111,8 +136,6 @@ function aplicarEnvolturaSecuencial(
 
       const accionVista: AccionVista = {
         ...p,
-        evaluaciones: p.evaluaciones ? p.evaluaciones.map((e) => ({ ...e })) : undefined,
-        eventos_en_contexto: p.eventos_en_contexto ? [...p.eventos_en_contexto] : undefined,
         seq: envoltura.seq,
         nombreAutor,
         rolAutor,
@@ -140,6 +163,16 @@ function aplicarEnvolturaSecuencial(
         }
       }
 
+      let nuevosControlados = base.controlados;
+      if (p.controlado) {
+        if (base.controlados[p.agent_id] !== p.controlado) {
+          nuevosControlados = { ...base.controlados, [p.agent_id]: p.controlado };
+        }
+      } else if (p.agent_id in base.controlados) {
+        nuevosControlados = { ...base.controlados };
+        delete nuevosControlados[p.agent_id];
+      }
+
       const nuevoFeed = [...base.feed, accionVista];
       const feedAcotado =
         nuevoFeed.length > TOPE_FEED ? nuevoFeed.slice(nuevoFeed.length - TOPE_FEED) : nuevoFeed;
@@ -150,14 +183,12 @@ function aplicarEnvolturaSecuencial(
         huecoDesde: null,
         nodos: nuevosNodos,
         feed: feedAcotado,
+        controlados: nuevosControlados,
       };
     }
 
     case 'ROUND_SUMMARY': {
-      const resumen: ResumenRonda = {
-        ...envoltura.payload,
-        distribucion: { ...envoltura.payload.distribucion },
-      };
+      const resumen: ResumenRonda = structuredClone(envoltura.payload);
       return {
         ...base,
         ultimoSeq: envoltura.seq,
@@ -170,9 +201,10 @@ function aplicarEnvolturaSecuencial(
     case 'FINAL_REPORT': {
       return {
         ...base,
+        modo: base.modo === 'vivo' ? 'inactivo' : base.modo,
         ultimoSeq: envoltura.seq,
         huecoDesde: null,
-        informe: clonarInforme(envoltura.payload),
+        informe: structuredClone(envoltura.payload),
       };
     }
 
@@ -181,12 +213,37 @@ function aplicarEnvolturaSecuencial(
         ...base,
         ultimoSeq: envoltura.seq,
         huecoDesde: null,
-        errores: [...base.errores, { ...envoltura.payload }],
+        errores: [...base.errores, structuredClone(envoltura.payload)],
+      };
+    }
+
+    case 'INTERVENTION_APPLIED': {
+      const intervencion: IntervencionVista = structuredClone(envoltura.payload);
+      return {
+        ...base,
+        ultimoSeq: envoltura.seq,
+        huecoDesde: null,
+        intervenciones: [...base.intervenciones, intervencion],
+      };
+    }
+
+    case 'RUMOR_UPDATE': {
+      const actualizacion: ActualizacionRumorVista = structuredClone(envoltura.payload);
+      const previas = base.rumores[actualizacion.rumor_id] ?? [];
+      const actualizadas = [...previas, actualizacion].sort((a, b) => a.round - b.round);
+      return {
+        ...base,
+        ultimoSeq: envoltura.seq,
+        huecoDesde: null,
+        rumores: {
+          ...base.rumores,
+          [actualizacion.rumor_id]: actualizadas,
+        },
       };
     }
 
     default:
-      return base;
+      return assertNever(tipo, base, envoltura.seq);
   }
 }
 
@@ -235,7 +292,7 @@ export function reducir(estado: EstadoSimulacion, accion: Accion): EstadoSimulac
       if (msg.type === 'COMMAND_ERROR') {
         return {
           ...estado,
-          errores: [...estado.errores, { ...msg.payload }],
+          errores: [...estado.errores, structuredClone(msg.payload)],
         };
       }
       return estado;
@@ -244,7 +301,7 @@ export function reducir(estado: EstadoSimulacion, accion: Accion): EstadoSimulac
     case 'ENVOLTURA': {
       const { envoltura, ahora } = accion;
 
-      // Si pertenece a otro run_id distinto al activo:
+      // Si pertenece a otro run_id distinto al activo (por ejemplo, corrida gemela):
       if (estado.runId !== null && envoltura.run_id !== estado.runId) {
         if (envoltura.seq === 1 && envoltura.type === 'SIMULATION_INIT') {
           const limpio = crearEstadoInicial({
@@ -256,7 +313,6 @@ export function reducir(estado: EstadoSimulacion, accion: Accion): EstadoSimulac
         return estado;
       }
 
-      // Primera envoltura cuando aún no hay runId registrado:
       const base =
         estado.runId === null
           ? {

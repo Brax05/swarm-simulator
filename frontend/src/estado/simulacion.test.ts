@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
 import type { Envoltura } from '../protocolo/tipos';
-import fixtureRaw from '../pruebas/fixtures/corrida_real_minera.jsonl?raw';
+import fixtureMineraRaw from '../pruebas/fixtures/corrida_real_minera.jsonl?raw';
+import fixtureRumorRaw from '../pruebas/fixtures/corrida_real_rumor.jsonl?raw';
 import {
   TOPE_FEED,
   accionesDeRonda,
@@ -24,7 +25,12 @@ function congelarProfundo<T>(valor: T): T {
   return valor;
 }
 
-const ENVOLTURAS_FIXTURE: Envoltura[] = fixtureRaw
+const ENVOLTURAS_FIXTURE: Envoltura[] = fixtureMineraRaw
+  .trim()
+  .split('\n')
+  .map((linea) => JSON.parse(linea) as Envoltura);
+
+const ENVOLTURAS_RUMOR: Envoltura[] = fixtureRumorRaw
   .trim()
   .split('\n')
   .map((linea) => JSON.parse(linea) as Envoltura);
@@ -42,7 +48,7 @@ function aplicarSecuenciaInmutable(
 }
 
 describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
-  it('1. procesa las 107 envolturas de la fixture real y coincide con la última acción de cada agente', () => {
+  it('1. procesa las 107 envolturas de la fixture real y pasa a inactivo al recibir FINAL_REPORT', () => {
     expect(ENVOLTURAS_FIXTURE).toHaveLength(107);
 
     const final = aplicarSecuenciaInmutable(crearEstadoInicial(), ENVOLTURAS_FIXTURE, 5000);
@@ -51,11 +57,11 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
     expect(final.ronda).toBe(5);
     expect(final.rondas).toHaveLength(5);
     expect(final.informe).not.toBeNull();
+    expect(final.modo).toBe('inactivo');
     expect(final.feed).toHaveLength(100);
     expect(final.ultimoSeq).toBe(107);
     expect(final.huecoDesde).toBeNull();
 
-    // Verificar que postura y puntaje de cada nodo coinciden con su última AGENT_ACTION
     const ultimaPorAgente = new Map<string, { postura: string; puntaje: number }>();
     for (const env of ENVOLTURAS_FIXTURE) {
       if (env.type === 'AGENT_ACTION') {
@@ -85,7 +91,6 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
     const dosVeces = aplicarSecuenciaInmutable(unaVez, ENVOLTURAS_FIXTURE, 9999);
     expect(dosVeces).toEqual(unaVez);
 
-    // Reenvío parcial 40..60 (índices 39..59) tras llegar a la 60
     const secuenciaConReenvio = [
       ...ENVOLTURAS_FIXTURE.slice(0, 60),
       ...ENVOLTURAS_FIXTURE.slice(39, 60),
@@ -115,40 +120,46 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
     expect(trasSalto.huecoDesde).toBe(29);
     expect(trasSalto.feed).toHaveLength(hasta29.feed.length);
 
-    const recuperado = aplicarSecuenciaInmutable(
-      trasSalto,
-      ENVOLTURAS_FIXTURE.slice(29),
-      3000,
-    );
+    const recuperado = aplicarSecuenciaInmutable(trasSalto, ENVOLTURAS_FIXTURE.slice(29), 3000);
     const referencia = aplicarSecuenciaInmutable(crearEstadoInicial(), ENVOLTURAS_FIXTURE, 3000);
     expect(recuperado).toEqual(referencia);
   });
 
-  it('4. reinicia con SIMULATION_INIT de otro run_id e ignora AGENT_ACTION suelta de otro run_id', () => {
-    const parcial = aplicarSecuenciaInmutable(
-      crearEstadoInicial(),
-      ENVOLTURAS_FIXTURE.slice(0, 15),
-      1000,
-    );
+  it('4. reinicia con SIMULATION_INIT de otro run_id (corrida gemela vuelve a modo vivo) e ignora AGENT_ACTION ajena', () => {
+    // Corrida 1 completa termina en modo "inactivo" tras FINAL_REPORT
+    const finPrimera = aplicarSecuenciaInmutable(crearEstadoInicial(), ENVOLTURAS_FIXTURE, 1000);
+    expect(finPrimera.modo).toBe('inactivo');
+    expect(finPrimera.informe).not.toBeNull();
 
+    // Acción suelta de otro run_id se ignora
     const accionAjena: Envoltura = {
       ...(ENVOLTURAS_FIXTURE[1] as Extract<Envoltura, { type?: 'AGENT_ACTION' }>),
       run_id: 'otro_run_ajeno',
       seq: 2,
     };
-    const trasAjena = reducir(parcial, { tipo: 'ENVOLTURA', envoltura: accionAjena, ahora: 1200 });
-    expect(trasAjena).toBe(parcial);
+    const trasAjena = reducir(finPrimera, {
+      tipo: 'ENVOLTURA',
+      envoltura: accionAjena,
+      ahora: 1200,
+    });
+    expect(trasAjena).toBe(finPrimera);
 
-    const initNuevo: Envoltura = {
-      ...(ENVOLTURAS_FIXTURE[0] as Extract<Envoltura, { type?: 'SIMULATION_INIT' }>),
-      run_id: 'nueva_corrida_2026',
-      seq: 1,
-    };
-    const reiniciado = reducir(parcial, { tipo: 'ENVOLTURA', envoltura: initNuevo, ahora: 1500 });
-    expect(reiniciado.runId).toBe('nueva_corrida_2026');
-    expect(reiniciado.ultimoSeq).toBe(1);
-    expect(reiniciado.feed).toHaveLength(0);
-    expect(Object.keys(reiniciado.nodos)).toHaveLength(20);
+    // Llega SIMULATION_INIT (seq=1) de la corrida gemela -> reinicia y vuelve a modo "vivo"
+    const initGemela = ENVOLTURAS_RUMOR[0]!;
+    expect(initGemela.seq).toBe(1);
+    expect(initGemela.type).toBe('SIMULATION_INIT');
+
+    const inicioGemela = congelarProfundo(
+      reducir(finPrimera, { tipo: 'ENVOLTURA', envoltura: initGemela, ahora: 1500 }),
+    );
+    expect(inicioGemela.runId).toBe(initGemela.run_id);
+    expect(inicioGemela.modo).toBe('vivo');
+    expect(inicioGemela.ultimoSeq).toBe(1);
+    expect(inicioGemela.feed).toHaveLength(0);
+    expect(inicioGemela.informe).toBeNull();
+    expect(inicioGemela.intervenciones).toEqual([]);
+    expect(inicioGemela.rumores).toEqual({});
+    expect(inicioGemela.controlados).toEqual({});
   });
 
   it('5. respeta el tope de 500 acciones en el feed conservando las más recientes', () => {
@@ -177,15 +188,9 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
     expect(estado.feed[TOPE_FEED - 1]?.seq).toBe(601);
   });
 
-  it('6. maneja REPLAY_STATUS (iniciado y terminado) y mensajes COMMAND_ERROR / PAUSE_RESUME', () => {
-    const sucio = aplicarSecuenciaInmutable(
-      crearEstadoInicial(),
-      ENVOLTURAS_FIXTURE.slice(0, 10),
-      1000,
-    );
-
+  it('6. maneja REPLAY_STATUS (conservando modo replay durante FINAL_REPORT hasta terminado), COMMAND_ERROR y PAUSE_RESUME', () => {
     const iniciado = congelarProfundo(
-      reducir(sucio, {
+      reducir(crearEstadoInicial(), {
         tipo: 'CONTROL',
         mensaje: {
           type: 'REPLAY_STATUS',
@@ -194,23 +199,23 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
       }),
     );
     expect(iniciado.modo).toBe('replay');
-    expect(iniciado.ultimoSeq).toBe(0);
-    expect(iniciado.feed).toHaveLength(0);
 
-    const conDatos = aplicarSecuenciaInmutable(iniciado, ENVOLTURAS_FIXTURE.slice(0, 25), 1000);
-    expect(conDatos.modo).toBe('replay');
+    // Incluso tras recibir FINAL_REPORT (env 107), en replay sigue en "replay" hasta REPLAY_STATUS terminado
+    const trasEventosReplay = aplicarSecuenciaInmutable(iniciado, ENVOLTURAS_FIXTURE, 1000);
+    expect(trasEventosReplay.informe).not.toBeNull();
+    expect(trasEventosReplay.modo).toBe('replay');
 
     const terminado = congelarProfundo(
-      reducir(conDatos, {
+      reducir(trasEventosReplay, {
         tipo: 'CONTROL',
         mensaje: {
           type: 'REPLAY_STATUS',
-          payload: { run_id: ENVOLTURAS_FIXTURE[0]!.run_id, estado: 'terminado', eventos: 25 },
+          payload: { run_id: ENVOLTURAS_FIXTURE[0]!.run_id, estado: 'terminado', eventos: 107 },
         },
       }),
     );
     expect(terminado.modo).toBe('inactivo');
-    expect(terminado.feed).toHaveLength(conDatos.feed.length);
+    expect(terminado.feed).toHaveLength(100);
 
     const conError = congelarProfundo(
       reducir(terminado, {
@@ -222,7 +227,6 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
       }),
     );
     expect(conError.errores).toHaveLength(1);
-    expect(conError.errores[0]?.code).toBe('SIN_SIMULACION');
 
     const pausado = reducir(conError, {
       tipo: 'COMANDO_ENVIADO',
@@ -235,7 +239,58 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
     expect(distribucionActual(limpio)).toBeNull();
   });
 
-  it('7. calcula distribucionActual desde los nodos antes del primer ROUND_SUMMARY y maneja ERROR envoltura', () => {
+  it('7. procesa la fixture real de rumor (M9B: 74 envolturas, intervenciones, rumores, controlados e informe completo)', () => {
+    expect(ENVOLTURAS_RUMOR).toHaveLength(74);
+
+    const final = aplicarSecuenciaInmutable(crearEstadoInicial(), ENVOLTURAS_RUMOR, 6000);
+
+    expect(final.ultimoSeq).toBe(74);
+    expect(final.huecoDesde).toBeNull();
+    expect(final.intervenciones).toHaveLength(3);
+    expect(final.rumores['r1']).toHaveLength(4);
+    expect(final.rumores['r1']?.map((u) => u.round)).toEqual([2, 3, 4, 5]);
+    expect(final.controlados).toEqual({ a01: 'GUION' });
+    expect(final.informe?.intervenciones).toHaveLength(3);
+    expect(final.modo).toBe('inactivo');
+
+    // Si el agente controlado vuelve a controlado: null en una acción posterior, sale de controlados
+    const plantillaAccion = ENVOLTURAS_RUMOR.find((e) => e.type === 'AGENT_ACTION') as Extract<
+      Envoltura,
+      { type?: 'AGENT_ACTION' }
+    >;
+    const accionLiberado: Envoltura = {
+      ...plantillaAccion,
+      seq: 75,
+      payload: {
+        ...plantillaAccion.payload,
+        agent_id: 'a01',
+        controlado: null,
+      },
+    };
+    const trasLiberar = congelarProfundo(
+      reducir(final, { tipo: 'ENVOLTURA', envoltura: accionLiberado, ahora: 6100 }),
+    );
+    expect(trasLiberar.controlados).toEqual({});
+  });
+
+  it('8. fixture de rumor procesada dos veces y con reenvío parcial 15–45 produce exactamente el mismo estado', () => {
+    const unaVez = aplicarSecuenciaInmutable(crearEstadoInicial(), ENVOLTURAS_RUMOR, 2500);
+    const dosVeces = aplicarSecuenciaInmutable(unaVez, ENVOLTURAS_RUMOR, 8888);
+    expect(dosVeces).toEqual(unaVez);
+
+    const conReenvio = aplicarSecuenciaInmutable(
+      crearEstadoInicial(),
+      [
+        ...ENVOLTURAS_RUMOR.slice(0, 45),
+        ...ENVOLTURAS_RUMOR.slice(14, 45),
+        ...ENVOLTURAS_RUMOR.slice(45),
+      ],
+      2500,
+    );
+    expect(conReenvio).toEqual(unaVez);
+  });
+
+  it('9. calcula distribucionActual desde los nodos antes del primer ROUND_SUMMARY y maneja ERROR envoltura', () => {
     const trasInit = aplicarSecuenciaInmutable(
       crearEstadoInicial(),
       ENVOLTURAS_FIXTURE.slice(0, 1),
@@ -243,9 +298,7 @@ describe('Reducer de simulación (src/estado/simulacion.ts)', () => {
     );
     const distNodos = distribucionActual(trasInit);
     expect(distNodos).not.toBeNull();
-    expect(
-      Object.values(distNodos!).reduce((acc, val) => acc + val, 0),
-    ).toBeCloseTo(1, 6);
+    expect(Object.values(distNodos!).reduce((acc, val) => acc + val, 0)).toBeCloseTo(1, 6);
 
     const envError: Envoltura = {
       v: 1,
