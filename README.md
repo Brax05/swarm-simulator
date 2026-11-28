@@ -124,7 +124,7 @@ flowchart TB
 | Capa | Tecnología | Licencia | Justificación |
 |---|---|---|---|
 | Inferencia LLM | Ollama | MIT | Ejecución local sin costo de API. `format` acepta un JSON Schema completo, con semilla y temperatura por petición |
-| Modelos | Qwen2.5 7B (principal), Qwen2.5 3B (respaldo) | Apache 2.0 | Buen rendimiento en español y licencia permisiva. El 3B se usa si el 7B no cabe con el paralelismo elegido |
+| Modelos | Qwen2.5 3B (agentes y juez), Qwen2.5 7B (extracción e informe) | Apache 2.0 | Buen rendimiento en español y licencia permisiva. Reparto por rol medido en M3 (ADR-002): el 3B duplica la velocidad de turno y el 7B extrae mejor los actores |
 | Backend y API | Python 3.11+ / FastAPI | MIT | Concurrencia nativa con asyncio y WebSockets de baja latencia |
 | Grafos | NetworkX | BSD-3 | Nodos, aristas y centralidad en memoria, sin infraestructura extra |
 | Persistencia | SQLite (aiosqlite, modo WAL) | Dominio público | Un solo archivo, lecturas concurrentes y sesiones fáciles de reproducir |
@@ -153,7 +153,7 @@ Cada agente tiene un **perfil inmutable** y un **estado mutable**. La Agent Fact
 ### 5.2 Ciclo de una ronda (actualización sincrónica)
 
 1. **Instantánea.** Al iniciar la ronda *t* se congela el estado de todos los agentes y las publicaciones de la ronda *t−1*. **Todos los agentes de la ronda ven la misma instantánea**, así que el orden en que terminan las peticiones paralelas no cambia lo que percibe cada agente.
-2. **Orden de turno.** Se sortea con la semilla de la corrida. Los agentes se procesan en lotes de `P` en paralelo (por defecto `P = 2`).
+2. **Orden de turno.** Se sortea con la semilla de la corrida. Los agentes se procesan en lotes de `P` en paralelo (`P` lo fija el perfil de hardware: 3 en `laptop-6gb`, ADR-002).
 3. **Percepción.** Cada agente recibe su perfil, su memoria, hasta `K = 5` publicaciones recientes de sus vecinos en el grafo y los eventos externos activos.
 4. **Decisión.** El LLM devuelve un JSON con un **esquema generado para ese turno** (ADR-005), en este orden:
    - `pensamiento`: razona primero.
@@ -486,14 +486,17 @@ Con unos 9 GB de pesos **no cabe en 6 GB**. En el perfil `laptop-6gb` el analist
 
 ### 11.5 Benchmark
 
+Medido el 2026-11-28 en el perfil `laptop-6gb` (detalle en [docs/BENCHMARKS.md](docs/BENCHMARKS.md), decisión en ADR-002). La configuración elegida es `qwen2.5:3b` para los agentes con 3 peticiones simultáneas, y `qwen2.5:7b` para la extracción y el informe.
+
 | Métrica | Objetivo de diseño | Medido |
 |---|---|---|
-| Velocidad de generación (7B, 1 petición) | ≥ 30 tokens/s | Por medir |
-| Latencia por turno (p50 / p95) | p50 < 7 s · p95 < 15 s | Por medir |
-| Ronda de 20 agentes (`P = 2`) | < 120 s | Por medir |
-| VRAM pico durante la simulación | < 5,7 GB, sin capas en CPU | Por medir |
-| Capas en CPU (`ollama ps`) | 0 % CPU | Por medir |
-| Fallos de esquema tras reintentos | 0 en 10 corridas consecutivas | Por medir |
+| Velocidad de generación (7B, 1 petición) | ≥ 30 tokens/s | 55 tokens/s ✔ |
+| Latencia por turno (p50 / p95) | p50 < 7 s · p95 < 15 s | 3,4 s / 4,7 s ✔ (3B, paralelo 3) |
+| Turnos por minuto | — | 56,4 (3B, paralelo 3) · 28,1 (mejor 7B) |
+| Ronda de 20 agentes | < 120 s | ~21 s estimado; se mide en M9 |
+| VRAM pico durante la simulación | < 5,7 GB, sin capas en CPU | 2,5 GB ✔ |
+| Capas en CPU (`ollama ps`) | 0 % CPU | 100 % en GPU ✔ |
+| Fallos de esquema | 0 en 10 corridas consecutivas | 0 de 720 al primer intento; corridas completas en M9 |
 
 **Recomendaciones de entorno:** cerrar aplicaciones que usen la GPU (navegador con aceleración, juegos) y, si el equipo lo permite, conectar la pantalla a la GPU integrada para liberar VRAM.
 

@@ -31,7 +31,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M0 | Entorno y esqueleto del repositorio | — | 1 | — | ✅ |
 | M1 | Configuración, perfiles de hardware y esquemas | M0 | 1 | CA-13 (parcial) | ✅ |
 | M2 | Cliente LLM (multi-endpoint) y MockLLM | M1 | 1 | CA-13 (parcial) | ✅ |
-| M3 | Benchmark de hardware ⚑ compuerta de decisión | M2 | 1 | CA-10 (parcial) | ⬜ |
+| M3 | Benchmark de hardware ⚑ compuerta de decisión | M2 | 1 | CA-10 (parcial) | ✅ |
 | M4 | Regla de opinión (`stance.py`) | M1 · *paralelizable con M2–M3* | 2 | — | ✅ |
 | M5 | Graph Builder | M2, M3 | 2 | CA-01 | ⬜ |
 | M6 | Agent Factory | M4, M5 | 2 | CA-01 | ⬜ |
@@ -376,18 +376,18 @@ Si ninguna configuración del 7B cumple, se pasa al 3B. Se prefiere el 7B si su 
 
 ### Tareas
 
-- [ ] Prompts de benchmark: 3 turnos de agente realistas (inicio, mitad y final de simulación, con memoria creciente).
-- [ ] Implementar el script con argumentos (`--modelos`, `--paralelo`, `--num-ctx`, `--kv`, `--peticiones`).
-- [ ] Ejecutar la matriz completa. Tiempo estimado: 30–60 min.
-- [ ] Escribir `BENCHMARKS.md` y actualizar §11 del README con los valores medidos.
-- [ ] Escribir los valores elegidos en `perfiles/laptop-6gb.yaml` (con `medido_en`) y anotar la decisión como ADR-002.
-- [ ] El script acepta `--perfil <nombre>`, para repetir el benchmark el día que haya otro hardware y actualizar ese perfil.
+- [x] Prompts de benchmark: 3 turnos de agente realistas (inicio, mitad y final de simulación, con memoria creciente).
+- [x] Implementar el script con argumentos (`--modelos`, `--paralelo`, `--num-ctx`, `--kv`, `--peticiones`).
+- [x] Ejecutar la matriz completa. Tiempo estimado: 30–60 min.
+- [x] Escribir `BENCHMARKS.md` y actualizar §11 del README con los valores medidos.
+- [x] Escribir los valores elegidos en `perfiles/laptop-6gb.yaml` (con `medido_en`) y anotar la decisión como ADR-002.
+- [x] El script acepta `--perfil <nombre>`, para repetir el benchmark el día que haya otro hardware y actualizar ese perfil.
 
 ### Terminado cuando…
 
-- [ ] `BENCHMARKS.md` tiene la tabla completa medida.
-- [ ] Hay una configuración elegida que cumple la regla de decisión, registrada en `perfiles/laptop-6gb.yaml` y en ADR-002.
-- [ ] Si ninguna cumple: se documenta y se ajustan los objetivos (por ejemplo, rondas de 15 agentes) **antes** de seguir.
+- [x] `BENCHMARKS.md` tiene la tabla completa medida.
+- [x] Hay una configuración elegida que cumple la regla de decisión, registrada en `perfiles/laptop-6gb.yaml` y en ADR-002.
+- [x] ~~Si ninguna cumple~~ (no aplica: cumplen 21 de 24): se documenta y se ajustan los objetivos (por ejemplo, rondas de 15 agentes) **antes** de seguir.
 
 **Estimación:** 1 día (la mitad es la máquina trabajando).
 

@@ -59,6 +59,25 @@ La salida se convierte a la `Decision` canónica con `decision_desde_turno`; el 
 
 ## ADR-002 — Configuración elegida por el benchmark
 
-**Fecha:** pendiente · **Estado:** propuesta · **Módulo:** M3
+**Fecha:** 2026-11-28 · **Estado:** aceptada · **Módulo:** M3 (validación de extracción en M5)
 
-Se completa al terminar M3 con el modelo, el paralelismo y el contexto elegidos para el perfil `laptop-6gb`.
+**Contexto:** el diseño suponía `qwen2.5:7b` con 2 peticiones simultáneas para todos los roles. M3 midió 24 configuraciones (modelo 7B/3B × paralelo 1–3 × `num_ctx` 2048/3072 × caché KV f16/q8_0) con los prompts de turno de T-002 y el esquema por turno de ADR-005. Las 720 peticiones fueron válidas al primer intento.
+
+**Decisión:** un modelo por rol en el perfil `laptop-6gb`.
+
+| Rol | Modelo | Por qué |
+|---|---|---|
+| `agentes` | `qwen2.5:3b` | 56,4 turnos/min con paralelo 3 (p95 4,7 s, 2,5 GB VRAM). El mejor 7B rinde 28,1: la mitad, por debajo del umbral de 60 % que fijamos para preferirlo. |
+| `juez` | `qwen2.5:3b` | Se llama en cada ronda (M9B); con un solo modelo cargado, alternar con el 7B costaría una recarga por ronda. Se revalida en M9B. |
+| `extraccion` | `qwen2.5:7b` | Se llama una vez por corrida. En CA-01 (3 escenarios, 12 actores) el 3B logró recall 75 / 57 / 86 % y **no pasó** *reforma_universidad*, además de inventar 3 actores sin cita; el 7B logró **100 / 86 / 100 %** y pasó los tres, en ~65 s por escenario. |
+| `analista` | `qwen2.5:7b` | Una llamada al final; la calidad del informe pesa más que la velocidad. |
+
+Servidor: `OLLAMA_NUM_PARALLEL=3`, `num_ctx=3072`, caché KV f16, flash attention, un modelo cargado a la vez.
+
+**Consecuencias:**
+
+- Una ronda de 20 agentes cuesta del orden de 20 s en vez de ~45 s.
+- Ollama cambia de modelo dos veces por corrida (7B → 3B tras la extracción, 3B → 7B para el informe): unos segundos cada vez, que se pagan una sola vez.
+- Con paralelo 3 y caché f16, el 7B queda ~88 % en GPU. Es aceptable para una llamada única, no para turnos.
+- **Riesgo abierto:** un modelo de 3B podría sostener peor la persona o declarar posturas incoherentes con su texto. Lo medirá la métrica de coherencia en el gate de M9 (CA-02). Si no cumple, la alternativa medida es `qwen2.5:7b` con paralelo 2 y caché q8_0 (27,4 turnos/min, p95 5,8 s, 100 % en GPU).
+- `scripts/benchmark.py` solo reescribe `agentes` y `juez`; `extraccion` y `analista` se cambian a mano con una nueva medición de calidad.
