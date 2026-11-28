@@ -11,6 +11,7 @@ from app.config import (
     ErrorPerfil,
     ParametrosRegla,
     PerfilHardware,
+    Rol,
     Settings,
     cargar_perfil,
     configuracion_corrida,
@@ -44,7 +45,7 @@ def test_perfiles_disponibles_lista_los_incluidos() -> None:
 
 def test_perfil_laptop_coincide_con_adr_002() -> None:
     perfil = cargar_perfil("laptop-6gb")
-    roles = ("agentes", "extraccion", "juez", "analista")
+    roles: tuple[Rol, ...] = ("agentes", "extraccion", "juez", "analista")
     assert {perfil.modelos.para(r) for r in roles} == {"qwen2.5:7b"}  # revisión de ADR-002
     assert perfil.entorno_servidor["OLLAMA_KV_CACHE_TYPE"] == "q8_0"
     assert perfil.medido_en is not None
