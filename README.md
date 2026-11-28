@@ -155,12 +155,14 @@ Cada agente tiene un **perfil inmutable** y un **estado mutable**. La Agent Fact
 1. **Instantánea.** Al iniciar la ronda *t* se congela el estado de todos los agentes y las publicaciones de la ronda *t−1*. **Todos los agentes de la ronda ven la misma instantánea**, así que el orden en que terminan las peticiones paralelas no cambia lo que percibe cada agente.
 2. **Orden de turno.** Se sortea con la semilla de la corrida. Los agentes se procesan en lotes de `P` en paralelo (por defecto `P = 2`).
 3. **Percepción.** Cada agente recibe su perfil, su memoria, hasta `K = 5` publicaciones recientes de sus vecinos en el grafo y los eventos externos activos.
-4. **Decisión.** El LLM devuelve un JSON validado con estos campos:
-   - `accion`: `PUBLICAR`, `RESPONDER` u `OBSERVAR`.
-   - `objetivo_id`: a quién responde, si aplica.
-   - `pensamiento` y `contenido`.
-   - `evaluaciones`: una lista de `{autor_id, persuasion ∈ [0, 1]}`, una por cada mensaje recibido.
+4. **Decisión.** El LLM devuelve un JSON con un **esquema generado para ese turno** (ADR-005), en este orden:
+   - `pensamiento`: razona primero.
+   - `evaluaciones`: un objeto con una clave obligatoria por cada autor recibido y un nivel de persuasión (`nada`, `poco`, `algo`, `bastante`, `mucho`), que el código convierte a [0, 1] (ADR-004).
+   - `accion`: `PUBLICAR`, `OBSERVAR` o `RESPONDER_<id>`, donde `<id>` solo puede ser un autor recibido.
+   - `contenido`: el texto publicado (vacío si observa).
    - `postura_declarada`: la postura que el agente dice tener.
+
+   La gramática de salida estructurada hace cumplir listas cerradas y campos obligatorios, pero no rangos numéricos ni condiciones entre campos. Por eso estas restricciones se expresan en la forma del esquema y no como validaciones posteriores. El resultado se convierte a una `Decision` canónica.
 5. **Cálculo.** El motor calcula el nuevo puntaje con la regla de §5.3 **a partir de la instantánea** y emite `AGENT_ACTION`. Si un lote termina desordenado, un buffer reordena las emisiones para que salgan en el orden de turno.
 6. **Cierre.** Se aplican todos los puntajes nuevos a la vez, se calculan las métricas agregadas y se emite `ROUND_SUMMARY`.
 
@@ -635,6 +637,13 @@ Con las intervenciones (§5.6) y los perfiles de hardware (§11.6), el plan pasa
 ---
 
 ## 18. Historial de cambios
+
+### v1.3.1 (durante M1)
+
+| # | Sección | Cambio | Motivo |
+|---|---|---|---|
+| 1 | §5.2 | La persuasión se califica con 5 niveles verbales en lugar de un número (ADR-004) | Ollama no hace cumplir rangos numéricos: el modelo devolvió `persuasion: 2` |
+| 2 | §5.2 | Esquema de decisión generado por turno: acción con destinatario incluido y evaluaciones obligatorias por autor (ADR-005) | Con el esquema fijo, 0/10 respuestas válidas; con el esquema por turno, 10/10 |
 
 ### v1.3 (respecto a v1.2)
 

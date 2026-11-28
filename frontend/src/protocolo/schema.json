@@ -1,0 +1,975 @@
+{
+  "$defs": {
+    "Accion": {
+      "enum": [
+        "PUBLICAR",
+        "RESPONDER",
+        "OBSERVAR"
+      ],
+      "title": "Accion",
+      "type": "string"
+    },
+    "AgentAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Accion"
+        },
+        "agent_id": {
+          "pattern": "^a\\d{2,5}$",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "declared_stance": {
+          "$ref": "#/$defs/Postura"
+        },
+        "eventos_en_contexto": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Eventos En Contexto",
+          "type": "array"
+        },
+        "fallback": {
+          "default": false,
+          "title": "Fallback",
+          "type": "boolean"
+        },
+        "new_stance": {
+          "$ref": "#/$defs/Postura"
+        },
+        "old_stance": {
+          "$ref": "#/$defs/Postura"
+        },
+        "reintentos": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Reintentos",
+          "type": "integer"
+        },
+        "repetida": {
+          "default": false,
+          "title": "Repetida",
+          "type": "boolean"
+        },
+        "round": {
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "score": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Score",
+          "type": "number"
+        },
+        "target_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Id"
+        },
+        "thought": {
+          "title": "Thought",
+          "type": "string"
+        }
+      },
+      "required": [
+        "round",
+        "agent_id",
+        "action",
+        "thought",
+        "content",
+        "old_stance",
+        "new_stance",
+        "score",
+        "declared_stance"
+      ],
+      "title": "AgentAction",
+      "type": "object"
+    },
+    "EnlaceInit": {
+      "additionalProperties": false,
+      "properties": {
+        "destino": {
+          "title": "Destino",
+          "type": "string"
+        },
+        "origen": {
+          "title": "Origen",
+          "type": "string"
+        },
+        "peso": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Peso",
+          "type": "number"
+        },
+        "sintetica": {
+          "default": false,
+          "title": "Sintetica",
+          "type": "boolean"
+        },
+        "tipo": {
+          "$ref": "#/$defs/TipoRelacion"
+        }
+      },
+      "required": [
+        "origen",
+        "destino",
+        "tipo",
+        "peso"
+      ],
+      "title": "EnlaceInit",
+      "type": "object"
+    },
+    "EnvAgentAction": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/AgentAction"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "type": {
+          "const": "AGENT_ACTION",
+          "default": "AGENT_ACTION",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "ts",
+        "payload"
+      ],
+      "title": "EnvAgentAction",
+      "type": "object"
+    },
+    "EnvError": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/ErrorPayload"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "type": {
+          "const": "ERROR",
+          "default": "ERROR",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "ts",
+        "payload"
+      ],
+      "title": "EnvError",
+      "type": "object"
+    },
+    "EnvFinalReport": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/FinalReport"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "type": {
+          "const": "FINAL_REPORT",
+          "default": "FINAL_REPORT",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "ts",
+        "payload"
+      ],
+      "title": "EnvFinalReport",
+      "type": "object"
+    },
+    "EnvRoundSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/RoundSummary"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "type": {
+          "const": "ROUND_SUMMARY",
+          "default": "ROUND_SUMMARY",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "ts",
+        "payload"
+      ],
+      "title": "EnvRoundSummary",
+      "type": "object"
+    },
+    "EnvSimulationInit": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/SimulationInit"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "type": {
+          "const": "SIMULATION_INIT",
+          "default": "SIMULATION_INIT",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "ts",
+        "payload"
+      ],
+      "title": "EnvSimulationInit",
+      "type": "object"
+    },
+    "ErrorPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Id"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "recoverable": {
+          "title": "Recoverable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "recoverable"
+      ],
+      "title": "ErrorPayload",
+      "type": "object"
+    },
+    "FinalReport": {
+      "additionalProperties": false,
+      "properties": {
+        "aviso": {
+          "minLength": 1,
+          "title": "Aviso",
+          "type": "string"
+        },
+        "consensos": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Consensos",
+          "type": "array"
+        },
+        "lideres": {
+          "items": {
+            "$ref": "#/$defs/LiderEmergente"
+          },
+          "title": "Lideres",
+          "type": "array"
+        },
+        "limitaciones": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitaciones",
+          "type": "array"
+        },
+        "puntos_inflexion": {
+          "items": {
+            "$ref": "#/$defs/PuntoInflexion"
+          },
+          "title": "Puntos Inflexion",
+          "type": "array"
+        },
+        "resumen": {
+          "title": "Resumen",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resumen",
+        "aviso"
+      ],
+      "title": "FinalReport",
+      "type": "object"
+    },
+    "InjectEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "direccion": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Direccion",
+          "type": "number"
+        },
+        "intensidad": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Intensidad",
+          "type": "number"
+        },
+        "texto": {
+          "maxLength": 500,
+          "minLength": 5,
+          "title": "Texto",
+          "type": "string"
+        },
+        "type": {
+          "const": "INJECT_EVENT",
+          "default": "INJECT_EVENT",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "texto",
+        "direccion",
+        "intensidad"
+      ],
+      "title": "InjectEvent",
+      "type": "object"
+    },
+    "LiderEmergente": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "pattern": "^a\\d{2,5}$",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "motivo": {
+          "title": "Motivo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_id",
+        "motivo"
+      ],
+      "title": "LiderEmergente",
+      "type": "object"
+    },
+    "NodoInit": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^a\\d{2,5}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "influencia": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Influencia",
+          "type": "number"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "origen": {
+          "$ref": "#/$defs/Origen"
+        },
+        "postura": {
+          "$ref": "#/$defs/Postura"
+        },
+        "puntaje": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Puntaje",
+          "type": "number"
+        },
+        "rol": {
+          "title": "Rol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "nombre",
+        "rol",
+        "postura",
+        "puntaje",
+        "influencia",
+        "origen"
+      ],
+      "title": "NodoInit",
+      "type": "object"
+    },
+    "Origen": {
+      "enum": [
+        "extraido",
+        "inferido"
+      ],
+      "title": "Origen",
+      "type": "string"
+    },
+    "ParametrosRegla": {
+      "additionalProperties": false,
+      "description": "Parámetros de la regla de opinión (README §5.3–5.4). Se guardan en cada corrida.",
+      "properties": {
+        "delta_max": {
+          "default": 0.25,
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "title": "Delta Max",
+          "type": "number"
+        },
+        "gamma": {
+          "default": 0.2,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Gamma",
+          "type": "number"
+        },
+        "lambda_decaimiento": {
+          "default": 0.7,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Lambda Decaimiento",
+          "type": "number"
+        },
+        "tau": {
+          "default": 0.33,
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Tau",
+          "type": "number"
+        },
+        "umbral_confianza": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Umbral Confianza",
+          "type": "number"
+        },
+        "variante": {
+          "default": "completa",
+          "enum": [
+            "completa",
+            "minima",
+            "solo_prompt"
+          ],
+          "title": "Variante",
+          "type": "string"
+        }
+      },
+      "title": "ParametrosRegla",
+      "type": "object"
+    },
+    "PauseResume": {
+      "additionalProperties": false,
+      "properties": {
+        "pausar": {
+          "title": "Pausar",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "PAUSE_RESUME",
+          "default": "PAUSE_RESUME",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pausar"
+      ],
+      "title": "PauseResume",
+      "type": "object"
+    },
+    "Postura": {
+      "enum": [
+        "A_FAVOR",
+        "EN_CONTRA",
+        "NEUTRAL",
+        "ESCEPTICO"
+      ],
+      "title": "Postura",
+      "type": "string"
+    },
+    "PuntoInflexion": {
+      "additionalProperties": false,
+      "properties": {
+        "descripcion": {
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "round": {
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "round",
+        "descripcion"
+      ],
+      "title": "PuntoInflexion",
+      "type": "object"
+    },
+    "Replay": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "REPLAY",
+          "default": "REPLAY",
+          "title": "Type",
+          "type": "string"
+        },
+        "velocidad": {
+          "default": 1.0,
+          "maximum": 10,
+          "minimum": 0.25,
+          "title": "Velocidad",
+          "type": "number"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "title": "Replay",
+      "type": "object"
+    },
+    "ResumeFromSeq": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "RESUME_FROM_SEQ",
+          "default": "RESUME_FROM_SEQ",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq"
+      ],
+      "title": "ResumeFromSeq",
+      "type": "object"
+    },
+    "RoundSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "bimodalidad": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bimodalidad"
+        },
+        "coherencia": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coherencia"
+        },
+        "distribucion": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Postura"
+          },
+          "title": "Distribucion",
+          "type": "object"
+        },
+        "duracion_s": {
+          "minimum": 0,
+          "title": "Duracion S",
+          "type": "number"
+        },
+        "entropia": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Entropia",
+          "type": "number"
+        },
+        "homogeneizacion": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Homogeneizacion"
+        },
+        "round": {
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "varianza": {
+          "minimum": 0,
+          "title": "Varianza",
+          "type": "number"
+        }
+      },
+      "required": [
+        "round",
+        "distribucion",
+        "entropia",
+        "varianza",
+        "duracion_s"
+      ],
+      "title": "RoundSummary",
+      "type": "object"
+    },
+    "SimulationInit": {
+      "additionalProperties": false,
+      "properties": {
+        "advertencias": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Advertencias",
+          "type": "array"
+        },
+        "config": {
+          "additionalProperties": true,
+          "title": "Config",
+          "type": "object"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/$defs/EnlaceInit"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodoInit"
+          },
+          "minItems": 1,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "rondas": {
+          "minimum": 1,
+          "title": "Rondas",
+          "type": "integer"
+        },
+        "semilla": {
+          "minimum": 0,
+          "title": "Semilla",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nodes",
+        "links",
+        "rondas",
+        "semilla",
+        "config"
+      ],
+      "title": "SimulationInit",
+      "type": "object"
+    },
+    "StartSimulation": {
+      "additionalProperties": false,
+      "properties": {
+        "agentes": {
+          "maximum": 10000,
+          "minimum": 2,
+          "title": "Agentes",
+          "type": "integer"
+        },
+        "modelo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modelo"
+        },
+        "regla": {
+          "$ref": "#/$defs/ParametrosRegla"
+        },
+        "rondas": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Rondas",
+          "type": "integer"
+        },
+        "semilla": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Semilla",
+          "type": "integer"
+        },
+        "texto_semilla": {
+          "maxLength": 10000,
+          "minLength": 50,
+          "title": "Texto Semilla",
+          "type": "string"
+        },
+        "type": {
+          "const": "START_SIMULATION",
+          "default": "START_SIMULATION",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "texto_semilla",
+        "agentes",
+        "rondas",
+        "semilla"
+      ],
+      "title": "StartSimulation",
+      "type": "object"
+    },
+    "TipoRelacion": {
+      "enum": [
+        "alianza",
+        "conflicto",
+        "dependencia",
+        "informacion",
+        "jerarquia"
+      ],
+      "title": "TipoRelacion",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Protocolo WebSocket v1. Generado; no editar.",
+  "properties": {
+    "comando": {
+      "discriminator": {
+        "mapping": {
+          "INJECT_EVENT": "#/$defs/InjectEvent",
+          "PAUSE_RESUME": "#/$defs/PauseResume",
+          "REPLAY": "#/$defs/Replay",
+          "RESUME_FROM_SEQ": "#/$defs/ResumeFromSeq",
+          "START_SIMULATION": "#/$defs/StartSimulation"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/StartSimulation"
+        },
+        {
+          "$ref": "#/$defs/InjectEvent"
+        },
+        {
+          "$ref": "#/$defs/PauseResume"
+        },
+        {
+          "$ref": "#/$defs/Replay"
+        },
+        {
+          "$ref": "#/$defs/ResumeFromSeq"
+        }
+      ],
+      "title": "Comando"
+    },
+    "envoltura": {
+      "discriminator": {
+        "mapping": {
+          "AGENT_ACTION": "#/$defs/EnvAgentAction",
+          "ERROR": "#/$defs/EnvError",
+          "FINAL_REPORT": "#/$defs/EnvFinalReport",
+          "ROUND_SUMMARY": "#/$defs/EnvRoundSummary",
+          "SIMULATION_INIT": "#/$defs/EnvSimulationInit"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/EnvSimulationInit"
+        },
+        {
+          "$ref": "#/$defs/EnvAgentAction"
+        },
+        {
+          "$ref": "#/$defs/EnvRoundSummary"
+        },
+        {
+          "$ref": "#/$defs/EnvFinalReport"
+        },
+        {
+          "$ref": "#/$defs/EnvError"
+        }
+      ],
+      "title": "Envoltura"
+    }
+  },
+  "required": [
+    "envoltura",
+    "comando"
+  ],
+  "title": "ProtocoloSimulador",
+  "type": "object"
+}
