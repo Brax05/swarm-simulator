@@ -479,8 +479,8 @@ async def test_responder_sin_texto_se_reintenta_con_correccion(tmp_path: Path) -
     sim, repo, _ = await correr(tmp_path, mock=mock, n=8, rondas=2)
     acciones = [e.payload for e in await eventos_de(repo, sim.run_id) if e.type == "AGENT_ACTION"]
     await repo.cerrar()
-    ronda2 = [a for a in acciones if a.round == 2]  # type: ignore[union-attr]
-    assert ronda2 and all(a.reintentos == 1 and not a.fallback for a in ronda2)  # type: ignore[union-attr]
+    ronda2 = [a for a in acciones if a.round == 2]
+    assert ronda2 and all(a.reintentos == 1 and not a.fallback for a in ronda2)
     correcciones = [p for p in mock.prompts_de("agentes") if "RESPONDER requiere contenido" in p]
     assert len(correcciones) == len(ronda2)
 
@@ -495,5 +495,5 @@ async def test_responder_sin_texto_persistente_cae_en_respaldo_sin_detener_la_co
     await repo.cerrar()
     assert estado is not None and estado["estado"] == "completada"
     assert eventos[-1].type == "FINAL_REPORT"
-    ronda2 = [e.payload for e in eventos if e.type == "AGENT_ACTION" and e.payload.round == 2]  # type: ignore[union-attr]
-    assert ronda2 and all(a.fallback and a.action is Accion.OBSERVAR for a in ronda2)  # type: ignore[union-attr]
+    ronda2 = [e.payload for e in eventos if e.type == "AGENT_ACTION" and e.payload.round == 2]
+    assert ronda2 and all(a.fallback and a.action is Accion.OBSERVAR for a in ronda2)
