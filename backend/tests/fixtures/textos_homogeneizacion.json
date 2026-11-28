@@ -1,0 +1,29 @@
+{
+  "identicos": [
+    "La Asociación de Regantes de Quillahue advierte que el proyecto minero Quebrada Alta de Minera Andalí reducirá el caudal del río Torcaza y pondrá en riesgo los cultivos de frutales de todo el valle.",
+    "La Asociación de Regantes de Quillahue advierte que el proyecto minero Quebrada Alta de Minera Andalí reducirá el caudal del río Torcaza y pondrá en riesgo los cultivos de frutales de todo el valle.",
+    "La Asociación de Regantes de Quillahue advierte que el proyecto minero Quebrada Alta de Minera Andalí reducirá el caudal del río Torcaza y pondrá en riesgo los cultivos de frutales de todo el valle."
+  ],
+  "parafrasis": [
+    "El proyecto minero Quebrada Alta de Minera Andalí amenaza con reducir el caudal del río Torcaza y contaminar el agua que sostiene los cultivos de frutales del Valle de Quillahue.",
+    "Si se aprueba el proyecto minero Quebrada Alta, Minera Andalí podría contaminar el agua del río Torcaza, reducir su caudal y perjudicar los cultivos de frutales en el Valle de Quillahue.",
+    "En el Valle de Quillahue preocupa que Minera Andalí y el proyecto minero Quebrada Alta terminen contaminando el agua y reduciendo el caudal del río Torcaza que riega los cultivos de frutales.",
+    "Los cultivos de frutales del Valle de Quillahue corren riesgo porque el proyecto minero Quebrada Alta de Minera Andalí puede reducir el caudal y contaminar el agua del río Torcaza.",
+    "La faena del proyecto minero Quebrada Alta que impulsa Minera Andalí amenaza el agua y el caudal del río Torcaza, afectando directamente a los cultivos de frutales del Valle de Quillahue."
+  ],
+  "mismo_tema": [
+    "El Sindicato de Trabajadores Mineros del Sur celebra que el proyecto de Minera Andalí en el Valle de Quillahue creará seiscientos empleos formales y capacitación técnica para operarios locales.",
+    "La Municipalidad de Quillahue explica que el fondo de compensación del proyecto de Minera Andalí permitiría ampliar el consultorio local y renovar el alumbrado rural del valle.",
+    "Vecinos de Villa Alborada expresan inquietud por el polvo en suspensión y el tránsito de camiones que traería el proyecto de Minera Andalí cerca de las escuelas del Valle de Quillahue.",
+    "La Gobernación Regional de Costamar revisa el estudio ambiental del proyecto de Minera Andalí para resguardar el agua del Valle de Quillahue antes de resolver los permisos.",
+    "El Diario El Observador del Valle dedicó su edición dominical a entrevistar a dirigentes y regantes sobre el impacto económico y el uso del agua del proyecto de Minera Andalí."
+  ],
+  "distintos": [
+    "El pronóstico meteorológico anuncia cielos nublados durante la mañana con ráfagas suaves desde la costa y un descenso marcado de la temperatura al caer la tarde en la zona sur.",
+    "El campeonato juvenil de fútbol definió sus semifinales ayer por la noche tras una tanda de penales vibrante en el estadio municipal ante tres mil espectadores entusiasmados.",
+    "Para preparar un pan amasado crujiente conviene mezclar harina integral, agua tibia, levadura fresca y una pizca de sal, dejando reposar la masa cubierta durante cuarenta minutos antes de hornear.",
+    "Las cuadrillas de obras viales cerrarán dos pistas de la avenida central este sábado por la madrugada para repavimentar el cruce peatonal y sincronizar los semáforos del barrio norte.",
+    "La orquesta de cámara estrenará un repertorio de cuerdas y flauta traversa en el teatro comunitario, con entrada liberada para estudiantes de conservatorio y familias aficionadas a la música."
+  ],
+  "propiedad_esperada": "identicos > parafrasis > mismo_tema > distintos"
+}

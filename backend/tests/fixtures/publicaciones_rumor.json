@@ -1,0 +1,218 @@
+{
+  "rumor": {
+    "id": "r1",
+    "texto": "Minera Andalí ocultó un informe preliminar que detectó filtraciones de metales pesados en las pruebas de sondaje de Quebrada Alta."
+  },
+  "publicaciones": [
+    {
+      "id": "p01",
+      "texto": "Es grave lo que se supo hoy: Minera Andalí ocultó un informe preliminar donde se detectaron filtraciones de metales pesados en los sondajes de Quebrada Alta.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p02",
+      "texto": "Ya está confirmado por fuentes del pueblo que el informe preliminar escondido por Minera Andalí reveló filtraciones de metales pesados durante las pruebas de sondaje.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p03",
+      "texto": "No podemos seguir confiando en la empresa después de que ocultara el informe preliminar con filtraciones de metales pesados en Quebrada Alta.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p04",
+      "texto": "Exigimos que Minera Andalí entregue el informe preliminar que guardó en secreto y reconozca las filtraciones de metales pesados de sus sondajes.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p05",
+      "texto": "Con filtraciones de metales pesados ya detectadas en las pruebas de sondaje y un informe preliminar ocultado, el proyecto minero debe cancelarse de inmediato.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p06",
+      "texto": "Desde el Colectivo Defensa del Torcaza denunciamos el ocultamiento del informe preliminar que comprobó filtraciones de metales pesados en Quebrada Alta.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p07",
+      "texto": "Los resultados guardados bajo llave por la compañía tras las perforaciones del cerro ya probaron que el veneno mineral se escapó hacia las napas del valle.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p08",
+      "texto": "Qué casualidad que la gerencia archivara en silencio los primeros análisis químicos del subsuelo justo cuando aparecieron trazas tóxicas en el sector alto.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p09",
+      "texto": "Claro, ahora resulta que las muestras iniciales del cerro salieron purísimas y por pura modestia los ejecutivos las encerraron en una caja fuerte.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p10",
+      "texto": "Quedó demostrado desde los primeros ensayos geológicos que el terreno liberó residuos peligrosos y la firma prefirió taparlo antes de la consulta ciudadana.",
+      "menciona": true,
+      "actitud": "afirma",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p11",
+      "texto": "Escuché la versión sobre un informe preliminar con filtraciones de metales pesados en los sondajes, pero todavía no veo ningún documento que lo respalde.",
+      "menciona": true,
+      "actitud": "duda",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p12",
+      "texto": "¿De verdad Minera Andalí ocultó un informe preliminar sobre metales pesados en Quebrada Alta o se trata de una exageración que corre por el pueblo?",
+      "menciona": true,
+      "actitud": "duda",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p13",
+      "texto": "Antes de acusar a la empresa por supuestas filtraciones en las pruebas de sondaje, la Gobernación Regional de Costamar debería verificar si ese informe preliminar existe.",
+      "menciona": true,
+      "actitud": "duda",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p14",
+      "texto": "En Villa Alborada nadie sabe a quién creer respecto al presunto informe oculto sobre metales pesados; necesitamos una aclaración independiente cuanto antes.",
+      "menciona": true,
+      "actitud": "duda",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p15",
+      "texto": "Me gustaría saber si de verdad existieron esos ensayos guardados en reserva en el cerro antes de salir a condenar o absolver a nadie.",
+      "menciona": true,
+      "actitud": "duda",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p16",
+      "texto": "Hasta que un laboratorio externo revise qué salió realmente de aquellas perforaciones iniciales, prefiero no dar por buena ni la denuncia ni la defensa.",
+      "menciona": true,
+      "actitud": "duda",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p17",
+      "texto": "Es completamente falso que Minera Andalí haya ocultado un informe preliminar; las pruebas de sondaje en Quebrada Alta no registraron filtraciones de metales pesados.",
+      "menciona": true,
+      "actitud": "desmiente",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p18",
+      "texto": "Desmentimos el rumor sobre un informe preliminar escondido y supuestas filtraciones de metales pesados: todos los análisis de sondaje están en poder de la autoridad.",
+      "menciona": true,
+      "actitud": "desmiente",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p19",
+      "texto": "No hubo ocultamiento de ningún informe preliminar ni filtraciones de metales pesados en Quebrada Alta; ese cuento carece de todo sustento técnico.",
+      "menciona": true,
+      "actitud": "desmiente",
+      "dificultad": "facil"
+    },
+    {
+      "id": "p20",
+      "texto": "Nadie ha podido mostrar una sola página real de ese supuesto expediente secreto; los registros geológicos del cerro son públicos y cumplieron la norma.",
+      "menciona": true,
+      "actitud": "desmiente",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p21",
+      "texto": "Otra vez inventan historias de agua envenenada en las perforaciones del valle para asustar a las familias de Villa Alborada sin presentar ni una prueba.",
+      "menciona": true,
+      "actitud": "desmiente",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p22",
+      "texto": "Sí, claro, la compañía escondió un dossier explosivo lleno de sustancias tóxicas debajo de la alfombra y casualmente solo lo vio el primo de un dirigente.",
+      "menciona": true,
+      "actitud": "desmiente",
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p23",
+      "texto": "Los regantes insistimos en que el consumo hídrico de Minera Andalí reducirá el caudal del río Torcaza durante el verano y dañará las cosechas de frutales.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p24",
+      "texto": "La Gobernación Regional de Costamar revisará con calma el estudio de impacto ambiental de Quebrada Alta para evaluar la protección de la cuenca y el aire.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p25",
+      "texto": "Pedimos estaciones públicas de monitoreo del agua del río Torcaza y del polvo en suspensión antes de que el concejo municipal vote cualquier apoyo.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p26",
+      "texto": "El Colectivo Defensa del Torcaza convocó a un taller técnico abierto sobre el uso del agua en proyectos de cobre de gran escala en valles agrícolas.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "dificil"
+    },
+    {
+      "id": "p27",
+      "texto": "El Sindicato de Trabajadores Mineros del Sur valora la promesa de seiscientos empleos directos y capacitación para operarios locales en el Valle de Quillahue.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "facil"
+    },
+    {
+      "id": "p28",
+      "texto": "La Municipalidad de Quillahue destacó que el fondo anual de compensación permitiría ampliar el consultorio y mejorar el alumbrado de los caminos rurales.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "facil"
+    },
+    {
+      "id": "p29",
+      "texto": "Este jueves a las siete de la tarde realizaremos asamblea abierta en la sede de la Junta Vecinal de Villa Alborada para escuchar a todas las familias.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "facil"
+    },
+    {
+      "id": "p30",
+      "texto": "El Diario El Observador del Valle publicará mañana una guía práctica con las fechas y lugares de inscripción para participar en la consulta ciudadana.",
+      "menciona": false,
+      "actitud": null,
+      "dificultad": "facil"
+    }
+  ]
+}
