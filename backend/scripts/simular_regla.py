@@ -107,7 +107,7 @@ def simular(
                 perfil, x[i], mensajes, [], ronda, params, postura_declarada=Postura.NEUTRAL
             )
             nuevos.append(resultado.x_nuevo)
-        x = nuevos  # actualización sincrónica, como en el simulador (README §5.2)
+        x = nuevos  # actualización sincrónica, como en el simulador (ARQUITECTURA §5.2)
         varianzas.append(statistics.pvariance(x))
     return varianzas
 

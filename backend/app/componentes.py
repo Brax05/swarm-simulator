@@ -35,7 +35,7 @@ class MemoriaMotor:
     def implantar(
         self, ronda: int, accion: Accion, contenido: str, objetivo_nombre: str | None = None
     ) -> None:
-        """Agrega un recuerdo falso, indistinguible de uno propio en `texto()` (README §5.6)."""
+        """Agrega un recuerdo falso, indistinguible de uno propio en `texto()` (§5.6)."""
         self._memoria.agregar(
             EntradaMemoria(ronda, accion, contenido, objetivo_nombre, origen="implante")
         )

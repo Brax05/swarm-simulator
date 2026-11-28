@@ -1,6 +1,6 @@
 # Benchmarks
 
-Resultados **medidos** del simulador. Toda cifra lleva fecha, perfil de hardware, versión de Ollama y configuración. Mientras una sección diga "por medir", sus valores en el README son estimaciones de diseño.
+Resultados **medidos** del simulador. Toda cifra lleva fecha, perfil de hardware, versión de Ollama y configuración. Mientras una sección diga "por medir", sus valores en `docs/ARQUITECTURA.md` son estimaciones de diseño.
 
 ## Perfil `laptop-6gb`
 

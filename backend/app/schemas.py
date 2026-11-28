@@ -1,4 +1,4 @@
-"""Esquemas Pydantic v2: dominio, extracción y protocolo WebSocket (README §5–§6).
+"""Esquemas Pydantic v2: dominio, extracción y protocolo WebSocket (ARQUITECTURA §5–§6).
 
 Son los contratos compartidos del sistema: el resto de los módulos y el frontend dependen de
 ellos (el frontend, a través de los tipos generados por `scripts/export_schema.py`).
@@ -63,7 +63,7 @@ class _Inmutable(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Dominio (README §5.1)
+# Dominio (ARQUITECTURA §5.1)
 # ---------------------------------------------------------------------------
 
 
@@ -117,7 +117,7 @@ class Evaluacion(_Estricto):
 
     @property
     def valor(self) -> float:
-        """Persuasión en [0, 1], la que usa la regla de opinión (README §5.3)."""
+        """Persuasión en [0, 1], la que usa la regla de opinión (ARQUITECTURA §5.3)."""
         return VALOR_PERSUASION[self.persuasion]
 
 
@@ -135,7 +135,7 @@ class CreenciaRumor(_Estricto):
 
 
 class Decision(_Estricto):
-    """Lo que devuelve el LLM en cada turno (README §5.2, paso 4)."""
+    """Lo que devuelve el LLM en cada turno (ARQUITECTURA §5.2, paso 4)."""
 
     accion: Accion
     objetivo_id: str | None = None
@@ -329,7 +329,7 @@ class Extraccion(_Estricto):
 
 
 # ---------------------------------------------------------------------------
-# Intervenciones y rumores (README §5.6, PLAN M9B)
+# Intervenciones y rumores (ARQUITECTURA §5.6, PLAN M9B)
 # ---------------------------------------------------------------------------
 
 SELECTOR_AGENTE = (
@@ -446,7 +446,7 @@ ADAPTADOR_INTERVENCION: TypeAdapter[Intervencion] = TypeAdapter(Intervencion)
 
 
 class EstadoRumor(StrEnum):
-    """Estados por rumor, al estilo de los modelos epidemiológicos (README §5.6)."""
+    """Estados por rumor, al estilo de los modelos epidemiológicos (ARQUITECTURA §5.6)."""
 
     IGNORANTE = "IGNORANTE"
     EXPUESTO = "EXPUESTO"
@@ -478,7 +478,7 @@ class ClasificacionRumor(_Estricto):
 
 
 # ---------------------------------------------------------------------------
-# Protocolo: payloads de eventos (README §6.1)
+# Protocolo: payloads de eventos (ARQUITECTURA §6.1)
 # ---------------------------------------------------------------------------
 
 
@@ -614,10 +614,10 @@ class FinalReport(_Estricto):
     puntos_inflexion: list[PuntoInflexion] = Field(default_factory=list)
     limitaciones: list[str] = Field(default_factory=list)
     aviso: str = Field(min_length=1)
-    """Aviso de simulación (README §16). Lo agrega el código, nunca el LLM."""
+    """Aviso de simulación (ARQUITECTURA §16). Lo agrega el código, nunca el LLM."""
     intervenciones: list[InterventionApplied] = Field(default_factory=list)
-    """Todas las intervenciones aplicadas en la corrida (auditoría, README §5.6). Las agrega el
-    código, nunca el LLM."""
+    """Todas las intervenciones aplicadas en la corrida (auditoría, ARQUITECTURA §5.6). Las
+    agrega el código, nunca el LLM."""
 
 
 class ErrorPayload(_Estricto):
@@ -715,7 +715,7 @@ def crear_envoltura(run_id: str, seq: int, ts: float, payload: Payload) -> Envol
 
 
 # ---------------------------------------------------------------------------
-# Protocolo: comandos del frontend al backend (README §6.2)
+# Protocolo: comandos del frontend al backend (ARQUITECTURA §6.2)
 # ---------------------------------------------------------------------------
 
 
@@ -730,9 +730,9 @@ class StartSimulation(_Estricto):
     """Modelo de agentes; `None` usa el del perfil."""
     regla: ParametrosRegla = Field(default_factory=ParametrosRegla)
     intervenciones: list[Intervencion] = Field(default_factory=list, max_length=200)
-    """Intervenciones programadas, cada una con su ronda (README §5.6)."""
+    """Intervenciones programadas, cada una con su ronda (ARQUITECTURA §5.6)."""
     gemela: bool = False
-    """Ejecutar después la corrida contrafactual sin intervenciones (README §5.7)."""
+    """Ejecutar después la corrida contrafactual sin intervenciones (ARQUITECTURA §5.7)."""
 
     def errores_contra_perfil(self, perfil: PerfilHardware) -> list[str]:
         """Validación que depende del hardware activo."""

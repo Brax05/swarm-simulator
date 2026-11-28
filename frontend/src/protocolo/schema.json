@@ -737,7 +737,7 @@
       "type": "object"
     },
     "EstadoRumor": {
-      "description": "Estados por rumor, al estilo de los modelos epidemiológicos (README §5.6).",
+      "description": "Estados por rumor, al estilo de los modelos epidemiológicos (ARQUITECTURA §5.6).",
       "enum": [
         "IGNORANTE",
         "EXPUESTO",
@@ -1192,7 +1192,7 @@
     },
     "ParametrosRegla": {
       "additionalProperties": false,
-      "description": "Parámetros de la regla de opinión (README §5.3–5.4). Se guardan en cada corrida.",
+      "description": "Parámetros de la regla de opinión (ARQUITECTURA §5.3–5.4). Se guardan en cada corrida.",
       "properties": {
         "delta_max": {
           "default": 0.25,

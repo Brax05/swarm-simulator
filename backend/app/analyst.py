@@ -1,4 +1,4 @@
-"""Resumen calculado y narrativa del informe final (README §6.1 FINAL_REPORT, PLAN M11).
+"""Resumen calculado y narrativa del informe final (ARQUITECTURA §6.1 FINAL_REPORT, PLAN M11).
 
 1. `resumir(eventos)` calcula **en código** todo lo que dice el informe, a partir del log de
    eventos de una corrida: trayectorias, líderes emergentes, puntos de inflexión, efecto de los
@@ -61,8 +61,8 @@ MAX_INFLEXIONES = 2
 LIMITACIONES_FIJAS = (
     "Los agentes son modelos de lenguaje con perfiles sintéticos: sus respuestas reflejan los "
     "sesgos del modelo, no los de personas reales.",
-    "El cambio de opinión lo calcula una regla numérica (README §5.3); el texto del modelo solo "
-    "informa cuánto lo convenció cada mensaje.",
+    "El cambio de opinión lo calcula una regla numérica (ARQUITECTURA §5.3); el texto del "
+    "modelo solo informa cuánto lo convenció cada mensaje.",
 )
 
 

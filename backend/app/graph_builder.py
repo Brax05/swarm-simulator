@@ -1,4 +1,4 @@
-"""Extracción de actores y construcción del grafo (README §5, PLAN M5).
+"""Extracción de actores y construcción del grafo (ARQUITECTURA §5, PLAN M5).
 
 Pipeline:
 

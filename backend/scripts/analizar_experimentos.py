@@ -13,7 +13,7 @@ Lee `experimentos/resultados/<experimento>/corridas.csv` y escribe
   idénticas.
 - **Con gemela (E6, E7, E9):** efecto frente a la gemela (media e intervalo bootstrap del 95 %)
   sobre la media de `x` y la distancia final. Se excluyen los pares cuya divergencia previa a la
-  intervención (por zonas, desde `rondas.csv`) supera la dispersión base (README §5.7), y se
+  intervención (por zonas, desde `rondas.csv`) supera la dispersión base (ARQUITECTURA §5.7), y se
   cuentan. Sin `rondas.csv` se usa la columna del runner, por posturas: más estricta.
 - **E8 (minoría):** % final a favor según la cantidad de fanáticos.
 - **Con rumor:** alcance, adopción y profundidad por condición (E10: eficacia de la corrección).

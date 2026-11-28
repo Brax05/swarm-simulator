@@ -1,4 +1,4 @@
-"""Cliente LLM asíncrono: pool de endpoints, salida estructurada y reintentos (README §3).
+"""Cliente LLM asíncrono: pool de endpoints, salida estructurada y reintentos (ARQUITECTURA §3).
 
 Dos capas:
 

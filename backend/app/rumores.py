@@ -1,4 +1,4 @@
-"""Etiquetado de rumores, estados por agente y cascadas (README §5.6, PLAN M9B).
+"""Etiquetado de rumores, estados por agente y cascadas (ARQUITECTURA §5.6, PLAN M9B).
 
 Ciclo de un rumor en cada ronda:
 

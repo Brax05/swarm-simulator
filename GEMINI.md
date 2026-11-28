@@ -10,7 +10,7 @@ Responde y escribe en **español**.
 
 1. Lee [colaboracion/TABLERO.md](colaboracion/TABLERO.md) para ver qué tareas tienes asignadas.
 2. Lee la especificación completa de tu tarea en `colaboracion/tareas/T-NNN.md`.
-3. Lee **solo** las secciones del diseño ([README.md](README.md)) y del plan ([PLAN_MODULOS.md](PLAN_MODULOS.md)) que la tarea menciona. No necesitas leer todo.
+3. Lee **solo** las secciones del diseño ([docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)) y del plan ([PLAN_MODULOS.md](PLAN_MODULOS.md)) que la tarea menciona. No necesitas leer todo.
 
 Trabaja **solo** en tareas con estado `ASIGNADA · Gemini` en el tablero. Si te piden una tarea que no existe o no está asignada a ti, dilo y no la empieces.
 
@@ -24,7 +24,7 @@ Para no pisarnos, **cada archivo tiene un solo autor**:
 
 | Archivo o carpeta | Quién lo escribe |
 |---|---|
-| `README.md`, `PLAN_MODULOS.md`, `GEMINI.md` | Solo Claude (o Brandon) |
+| `README.md`, `docs/ARQUITECTURA.md`, `PLAN_MODULOS.md`, `GEMINI.md` | Solo Claude (o Brandon) |
 | `colaboracion/TABLERO.md` | Solo Claude |
 | `colaboracion/tareas/T-NNN.md` | Solo Claude (especificación y revisiones) |
 | `colaboracion/entregas/T-NNN.md` | **Solo tú** (tu reporte de la tarea) |
