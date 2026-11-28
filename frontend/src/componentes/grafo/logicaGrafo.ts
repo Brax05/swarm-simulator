@@ -1,5 +1,5 @@
-import type { NodoVista } from '../../estado/vista';
-import type { Postura } from '../../protocolo/tipos';
+import type { NodoVista } from "../../estado/vista";
+import type { Postura } from "../../protocolo/tipos";
 
 export const DURACION_HALO_MS = 800;
 export const MAX_LARGO_ETIQUETA = 22;
@@ -27,32 +27,32 @@ export interface CandidataEtiqueta {
 
 const ESTILOS_POSTURA: Record<Postura, EstiloPosturaCanvas> = {
   A_FAVOR: {
-    relleno: '#10B981',
-    borde: '#065F46',
+    relleno: "#10B981",
+    borde: "#065F46",
     dash: [],
     doble: false,
-    etiqueta: 'A favor',
+    etiqueta: "A favor",
   },
   EN_CONTRA: {
-    relleno: '#EF4444',
-    borde: '#991B1B',
+    relleno: "#EF4444",
+    borde: "#991B1B",
     dash: [],
     doble: true,
-    etiqueta: 'En contra',
+    etiqueta: "En contra",
   },
   NEUTRAL: {
-    relleno: '#64748B',
-    borde: '#1E293B',
+    relleno: "#64748B",
+    borde: "#1E293B",
     dash: [2, 3],
     doble: false,
-    etiqueta: 'Neutral',
+    etiqueta: "Neutral",
   },
   ESCEPTICO: {
-    relleno: '#F59E0B',
-    borde: '#92400E',
+    relleno: "#F59E0B",
+    borde: "#92400E",
     dash: [6, 3],
     doble: false,
-    etiqueta: 'Escéptico',
+    etiqueta: "Escéptico",
   },
 };
 
@@ -90,7 +90,10 @@ export function etiquetasVisibles(
   return visibles;
 }
 
-export function truncarEtiqueta(nombre: string, maxCaracteres: number = MAX_LARGO_ETIQUETA): string {
+export function truncarEtiqueta(
+  nombre: string,
+  maxCaracteres: number = MAX_LARGO_ETIQUETA,
+): string {
   const limpio = nombre.trim();
   if (limpio.length <= maxCaracteres) {
     return limpio;
@@ -145,4 +148,37 @@ export function etiquetasSinColision<T extends CandidataEtiqueta>(
   }
 
   return elegidas;
+}
+
+// ---------------------------------------------------------------------------
+// Capa de rumor (T-014)
+// ---------------------------------------------------------------------------
+
+/**
+ * Tres tonos validados para daltonismo con todos los pares en pantalla (paleta categórica,
+ * huecos 1–3) más gris para "sin dato". El DIFUSOR lleva además un anillo oscuro (codificación
+ * secundaria), así que creer y difundir no dependen solo del color.
+ */
+export const COLORES_RUMOR = {
+  cree: "#f47230",
+  duda: "#00b894",
+  rechaza: "#257de0",
+  sinDato: "#cbd5e1",
+} as const;
+
+export const LEYENDA_RUMOR: {
+  clave: keyof typeof COLORES_RUMOR;
+  etiqueta: string;
+}[] = [
+  { clave: "cree", etiqueta: "Lo cree (anillo oscuro: lo difunde)" },
+  { clave: "duda", etiqueta: "Duda" },
+  { clave: "rechaza", etiqueta: "Lo rechaza" },
+  { clave: "sinDato", etiqueta: "Sin dato (ignorante o expuesto)" },
+];
+
+export function colorRumor(estado: string | undefined): string {
+  if (estado === "CREYENTE" || estado === "DIFUSOR") return COLORES_RUMOR.cree;
+  if (estado === "DUDOSO") return COLORES_RUMOR.duda;
+  if (estado === "RECHAZA") return COLORES_RUMOR.rechaza;
+  return COLORES_RUMOR.sinDato;
 }
