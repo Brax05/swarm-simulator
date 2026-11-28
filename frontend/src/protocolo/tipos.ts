@@ -20,7 +20,7 @@ export type Id1 = string | null;
 export type Origen1 = "programada" | "en_vivo";
 export type Ronda1 = number;
 export type Tipo1 = "LIBERAR";
-export type Accion = "PUBLICAR" | "RESPONDER";
+export type AccionGuionada = "PUBLICAR" | "RESPONDER";
 export type Agente2 = string;
 export type Contenido = string;
 export type Id2 = string | null;
@@ -135,7 +135,7 @@ export type V2 = 1;
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "Accion".
  */
-export type Accion1 = "PUBLICAR" | "RESPONDER" | "OBSERVAR";
+export type Accion = "PUBLICAR" | "RESPONDER" | "OBSERVAR";
 export type AgentId1 = string;
 export type Content = string;
 /**
@@ -300,7 +300,7 @@ export interface LiberarAgente {
  * via the `definition` "PublicacionGuionada".
  */
 export interface PublicacionGuionada {
-  accion?: Accion;
+  accion?: AccionGuionada;
   agente: Agente2;
   contenido: Contenido;
   id?: Id2;
@@ -517,7 +517,7 @@ export interface EnvAgentAction {
  * via the `definition` "AgentAction".
  */
 export interface AgentAction {
-  action: Accion1;
+  action: Accion;
   agent_id: AgentId1;
   content: Content;
   controlado?: ModoControl | null;

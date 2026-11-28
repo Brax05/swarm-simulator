@@ -391,7 +391,10 @@ class PublicacionGuionada(_IntervencionBase):
 
     tipo: Literal["PUBLICACION_GUIONADA"] = "PUBLICACION_GUIONADA"
     agente: str = Field(pattern=SELECTOR_AGENTE)
-    accion: Literal[Accion.PUBLICAR, Accion.RESPONDER] = Accion.PUBLICAR
+    accion: Literal[Accion.PUBLICAR, Accion.RESPONDER] = Field(
+        default=Accion.PUBLICAR, title="AccionGuionada"
+    )
+    """Título propio: si no, el tipo generado se llama "Accion" y desplaza al enum `Accion`."""
     objetivo: str | None = Field(default=None, pattern=SELECTOR_AGENTE)
     contenido: str = Field(min_length=1, max_length=600)
     rumor_id: str | None = Field(default=None, pattern=ID_RUMOR)

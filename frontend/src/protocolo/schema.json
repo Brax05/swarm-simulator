@@ -1283,7 +1283,7 @@
             "PUBLICAR",
             "RESPONDER"
           ],
-          "title": "Accion",
+          "title": "AccionGuionada",
           "type": "string"
         },
         "agente": {
