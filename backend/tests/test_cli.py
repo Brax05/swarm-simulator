@@ -87,7 +87,8 @@ def test_simular_listar_y_eventos_con_mock(
     salida = capsys.readouterr().out
     assert codigo == 0
     assert "── Ronda 1" in salida and "── Ronda 2" in salida and "Informe:" in salida
-    assert "Llamadas al LLM: 12" in salida
+    agentes = int(salida.split(" agentes,", 1)[0].rsplit(" ", 1)[1])
+    assert f"Llamadas al LLM: {agentes * 2} " in salida  # un turno por agente y ronda
     run_id = salida.split("Corrida ", 1)[1].split(":", 1)[0]
 
     assert main(["listar"]) == 0

@@ -296,11 +296,31 @@ class ActorExtraido(_Estricto):
         return VALOR_POSTURA_SUGERIDA[self.postura_sugerida]
 
 
+class IntensidadRelacion(StrEnum):
+    """Qué tan fuerte es una relación. Verbal por la misma razón que ADR-004 y ADR-006: el 7B
+    devolvía pesos mayores que 1, que la gramática no impide."""
+
+    DEBIL = "debil"
+    MEDIA = "media"
+    FUERTE = "fuerte"
+
+
+PESO_INTENSIDAD: dict[IntensidadRelacion, float] = {
+    IntensidadRelacion.DEBIL: 0.3,
+    IntensidadRelacion.MEDIA: 0.6,
+    IntensidadRelacion.FUERTE: 0.9,
+}
+
+
 class RelacionExtraida(_Estricto):
     origen: str
     destino: str
     tipo: TipoRelacion
-    peso: float = Field(ge=0, le=1)
+    intensidad: IntensidadRelacion
+
+    @property
+    def peso(self) -> float:
+        return PESO_INTENSIDAD[self.intensidad]
 
 
 class Extraccion(_Estricto):

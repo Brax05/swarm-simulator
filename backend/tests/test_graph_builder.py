@@ -47,8 +47,10 @@ def actor(nombre: str, rol: str, cita: str, postura: str = "dividido") -> dict[s
     }
 
 
-def rel(origen: str, destino: str, tipo: str = "alianza", peso: float = 0.5) -> dict[str, Any]:
-    return {"origen": origen, "destino": destino, "tipo": tipo, "peso": peso}
+def rel(
+    origen: str, destino: str, tipo: str = "alianza", intensidad: str = "media"
+) -> dict[str, Any]:
+    return {"origen": origen, "destino": destino, "tipo": tipo, "intensidad": intensidad}
 
 
 EXTRACCION = {
@@ -67,12 +69,12 @@ EXTRACCION = {
         actor("Cámara de Turismo", "comercio", "La Cámara de Turismo pide una pausa", "dividido"),
     ],
     "relaciones": [
-        rel("Sindicato de Mineros", "Minera Andalí", "dependencia", 0.7),
-        rel("Asociación de Regantes", "Minera Andalí", "conflicto", 0.8),
-        rel("Minera Andalí", "Asociación de Regantes", "conflicto", 0.9),
-        rel("Colectivo Torcaza", "Asociación de Regantes", "alianza", 0.8),
-        rel("Fantasma", "Minera Andalí", "conflicto", 0.5),
-        rel("Colectivo Torcaza", "Colectivo Torcaza", "alianza", 0.5),
+        rel("Sindicato de Mineros", "Minera Andalí", "dependencia", "media"),
+        rel("Asociación de Regantes", "Minera Andalí", "conflicto", "media"),
+        rel("Minera Andalí", "Asociación de Regantes", "conflicto", "fuerte"),
+        rel("Colectivo Torcaza", "Asociación de Regantes", "alianza", "fuerte"),
+        rel("Fantasma", "Minera Andalí", "conflicto", "media"),
+        rel("Colectivo Torcaza", "Colectivo Torcaza", "alianza", "media"),
     ],
 }  # fmt: skip
 
@@ -83,7 +85,7 @@ def completar(nombres: list[str], conectar_a: str = "Minera Andalí") -> dict[st
             actor(n, f"rol {i % 3}", "", ("en_contra", "dividido", "a_favor")[i % 3])
             for i, n in enumerate(nombres)
         ],
-        "relaciones": [rel(n, conectar_a, "informacion", 0.4) for n in nombres],
+        "relaciones": [rel(n, conectar_a, "informacion", "debil") for n in nombres],
     }
 
 

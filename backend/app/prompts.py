@@ -46,9 +46,9 @@ EJEMPLO_EXTRACCION = json.dumps(
         ],
         "relaciones": [
             {"origen": "Cooperativa Lechera El Roble", "destino": "Biogás Sur",
-             "tipo": "conflicto", "peso": 0.8},
+             "tipo": "conflicto", "intensidad": "fuerte"},
             {"origen": "Alcaldía de Pinares", "destino": "Biogás Sur",
-             "tipo": "alianza", "peso": 0.7},
+             "tipo": "alianza", "intensidad": "media"},
         ],
     },
     ensure_ascii=False,
@@ -70,7 +70,7 @@ instituciones, grupos y personas con un rol. No inventes actores en este paso.
 es neutral, ambiguo o el texto no deja clara su postura.
    - cita: un fragmento COPIADO LITERALMENTE del texto (5 a 25 palabras) donde aparece el actor.
 3. Para cada relación explícita entre dos actores indica origen y destino (con el mismo nombre \
-que usaste en actores), tipo y peso (0 a 1, qué tan fuerte es la relación). Tipos:
+que usaste en actores), tipo e intensidad ("debil", "media" o "fuerte"). Tipos:
 {TIPOS_RELACION_EXPLICADOS}
 
 Ejemplo breve. Texto: "La Cooperativa Lechera El Roble rechaza la nueva planta de Biogás \

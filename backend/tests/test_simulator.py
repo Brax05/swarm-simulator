@@ -55,7 +55,7 @@ def texto_y_extraccion(n: int = N_ACTORES) -> tuple[str, dict[str, Any]]:
                     "origen": f"Grupo Ficticio {i - 1}",
                     "destino": f"Grupo Ficticio {i}",
                     "tipo": "informacion",
-                    "peso": 0.5,
+                    "intensidad": "media",
                 }
             )
     return " ".join(frases), {"actores": actores, "relaciones": relaciones}  # fmt: skip
