@@ -129,3 +129,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | **M11 ✅**: exportación desde la CLI y narrativa revisada a mano en 3 corridas reales (0 contradicciones tras ajustar el resumen del analista) |
 | 2026-11-28 | M14: definiciones de E1–E10 (E6–E10 generadas por script, con títeres y rumores por escenario), análisis estadístico listo. Selectores `institucional` y `menos_influyente`; verificador guionado que desmiente. Falta el runner (T-013) |
 | 2026-11-28 | T-011 revisada aprobada e integrada (44 pruebas de frontend). T-014 asignada: interfaz conectada al backend, intervenciones y rumores |
+| 2026-11-28 | M15 (parcial): `./iniciar.sh`, `make demo` (Replay de una corrida real sin GPU) y `cli importar`. Claude agregó `Repositorio.importar_eventos` en `app/database.py` (de T-005) |
