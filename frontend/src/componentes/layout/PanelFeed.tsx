@@ -1,12 +1,13 @@
-import type { AccionVista } from '../../estado/vista';
+import type { AccionVista, IntervencionVista } from '../../estado/vista';
 import { LiveFeed } from '../feed/LiveFeed';
 
 export interface PropsPanelFeed {
   acciones: AccionVista[];
   onSeleccionarAgente?: (id: string) => void;
+  intervenciones?: IntervencionVista[];
 }
 
-export function PanelFeed({ acciones, onSeleccionarAgente }: PropsPanelFeed) {
+export function PanelFeed({ acciones, onSeleccionarAgente, intervenciones }: PropsPanelFeed) {
   return (
     <aside
       aria-labelledby="titulo-panel-feed"
@@ -21,7 +22,11 @@ export function PanelFeed({ acciones, onSeleccionarAgente }: PropsPanelFeed) {
         </span>
       </div>
 
-      <LiveFeed acciones={acciones} onSeleccionarAgente={onSeleccionarAgente} />
+      <LiveFeed
+        acciones={acciones}
+        onSeleccionarAgente={onSeleccionarAgente}
+        intervenciones={intervenciones}
+      />
     </aside>
   );
 }

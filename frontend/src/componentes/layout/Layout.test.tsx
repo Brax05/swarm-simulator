@@ -9,7 +9,7 @@ vi.mock('react-force-graph-2d', () => ({
 
 describe('Layout base del simulador', () => {
   it('renderiza las 4 zonas principales con landmarks semánticos', () => {
-    render(<Layout />);
+    render(<Layout modo="demo" />);
 
     // 1. Barra superior (<header>)
     const barraSuperior = screen.getByRole('banner');
@@ -38,7 +38,7 @@ describe('Layout base del simulador', () => {
   });
 
   it('muestra el aviso fijo de simulación según §16', () => {
-    render(<Layout />);
+    render(<Layout modo="demo" />);
 
     const aviso = screen.getByRole('note', { name: /Aviso de simulación/i });
     expect(aviso).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe('Layout base del simulador', () => {
 
   it('permite cambiar entre las pestañas de la consola usando el teclado', async () => {
     const usuario = userEvent.setup();
-    render(<Layout />);
+    render(<Layout modo="demo" />);
 
     const tabSimulacion = screen.getByRole('tab', { name: 'Simulación' });
     const tabIntervenciones = screen.getByRole('tab', { name: 'Intervenciones' });

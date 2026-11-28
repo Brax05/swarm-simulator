@@ -128,7 +128,7 @@ describe('ControlConsole', () => {
     });
   });
 
-  it('emite REPLAY con la corrida y velocidad elegidas, y muestra placeholder en Intervenciones', async () => {
+  it('emite REPLAY con la corrida y velocidad elegidas, y muestra el formulario de intervenciones', async () => {
     const usuario = userEvent.setup();
     const onEnviar = vi.fn();
 
@@ -145,7 +145,7 @@ describe('ControlConsole', () => {
     );
 
     await usuario.click(screen.getByRole('tab', { name: 'Intervenciones' }));
-    expect(screen.getByText(/Disponible cuando se implemente M9B/i)).toBeInTheDocument();
+    expect(screen.getByRole('form', { name: 'Formulario de intervenciones' })).toBeInTheDocument();
 
     await usuario.click(screen.getByRole('tab', { name: 'Replay' }));
     await usuario.click(

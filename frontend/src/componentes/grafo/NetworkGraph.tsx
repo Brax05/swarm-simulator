@@ -5,9 +5,11 @@ import ForceGraph2D, {
   type LinkObject,
   type NodeObject,
 } from 'react-force-graph-2d';
+import { marcaControl, type AristaRumorVista } from '../../estado/derivados';
 import type { AccionVista, EnlaceVista, NodoVista } from '../../estado/vista';
 import {
   alfaHalo,
+  colorRumor,
   estiloPostura,
   etiquetasSinColision,
   etiquetasVisibles,
@@ -23,6 +25,15 @@ export interface PropsNetworkGraph {
   ultimaAccion: AccionVista | null;
   seleccionado: string | null;
   onSeleccionar: (id: string | null) => void;
+  /** Agente → modo de control (GUION, DIRECTIVA, FANATICO), para su marca. */
+  controlados?: Record<string, string>;
+  /** Si hay un rumor elegido: estado conocido de cada agente y aristas de la cascada. */
+  capaRumor?: CapaRumor | null;
+}
+
+export interface CapaRumor {
+  estados: Record<string, string>;
+  aristas: AristaRumorVista[];
 }
 
 type NodoGrafo = NodeObject<NodoVista>;
@@ -60,6 +71,8 @@ export function NetworkGraph({
   ultimaAccion,
   seleccionado,
   onSeleccionar,
+  controlados,
+  capaRumor = null,
 }: PropsNetworkGraph) {
   const contenedorRef = useRef<HTMLDivElement | null>(null);
   const fgRef = useRef<ForceGraphMethods<NodoGrafo, EnlaceGrafo> | undefined>(undefined);
@@ -67,6 +80,22 @@ export function NetworkGraph({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [fps, setFps] = useState<number | null>(null);
   const ultimoSeqAnimadoRef = useRef<number | null>(null);
+
+  // Anillo del difusor con el color de texto del tema: oscuro en claro, claro en oscuro.
+  const colorAnilloRef = useRef<string>('#0f172a');
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const leer = () => {
+      const valor = getComputedStyle(document.documentElement)
+        .getPropertyValue('--texto-principal')
+        .trim();
+      colorAnilloRef.current = valor || '#0f172a';
+    };
+    leer();
+    const consulta = window.matchMedia('(prefers-color-scheme: dark)');
+    consulta.addEventListener('change', leer);
+    return () => consulta.removeEventListener('change', leer);
+  }, []);
 
   const graphDataRef = useRef<{ nodes: NodoGrafo[]; links: EnlaceGrafo[] }>({
     nodes: [],
@@ -243,6 +272,8 @@ export function NetworkGraph({
       const escala = Math.max(0.25, globalScale);
       const radio = radioNodo(nodo.respuestasRecibidas) / Math.sqrt(escala);
       const estilo = estiloPostura(nodo.postura);
+      const estadoRumor = capaRumor ? capaRumor.estados[String(nodo.id)] : undefined;
+      const relleno = capaRumor ? colorRumor(estadoRumor) : estilo.relleno;
       const ahora = performance.now();
       const alfa = alfaHalo(nodo.ultimoCambio, ahora);
 
@@ -263,7 +294,7 @@ export function NetworkGraph({
 
       ctx.beginPath();
       ctx.arc(x, y, radio, 0, Math.PI * 2);
-      ctx.fillStyle = estilo.relleno;
+      ctx.fillStyle = relleno;
       ctx.fill();
 
       ctx.strokeStyle = estilo.borde;
@@ -278,6 +309,37 @@ export function NetworkGraph({
         ctx.stroke();
       }
 
+      if (estadoRumor === 'DIFUSOR') {
+        ctx.beginPath();
+        ctx.arc(x, y, radio + 2 / escala, 0, Math.PI * 2);
+        ctx.strokeStyle = colorAnilloRef.current;
+        ctx.lineWidth = 3 / escala;
+        ctx.setLineDash([]);
+        ctx.stroke();
+      }
+
+      const marca = marcaControl(controlados?.[String(nodo.id)]);
+      if (marca) {
+        ctx.beginPath();
+        ctx.arc(x, y, radio + 5 / escala, 0, Math.PI * 2);
+        ctx.strokeStyle = marca.color;
+        ctx.lineWidth = 2.5 / escala;
+        ctx.setLineDash([]);
+        ctx.stroke();
+        const rInsignia = 6 / escala;
+        const ix = x + radio * 0.8;
+        const iy = y - radio * 0.8;
+        ctx.beginPath();
+        ctx.arc(ix, iy, rInsignia, 0, Math.PI * 2);
+        ctx.fillStyle = marca.color;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${8 / escala}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(marca.letra, ix, iy + 0.5 / escala);
+      }
+
       if (seleccionado === nodo.id) {
         ctx.beginPath();
         ctx.arc(x, y, radio + 3.5 / escala, 0, Math.PI * 2);
@@ -289,7 +351,45 @@ export function NetworkGraph({
 
       ctx.restore();
     },
-    [seleccionado],
+    [seleccionado, controlados, capaRumor],
+  );
+
+  // Flechas de la cascada del rumor elegido: de quien lo contó a quien lo creyó.
+  const dibujarCascada = useCallback(
+    (ctx: CanvasRenderingContext2D, globalScale: number) => {
+      if (!capaRumor || capaRumor.aristas.length === 0) return;
+      const escala = Math.max(0.25, globalScale);
+      const posiciones = new Map(graphDataRef.current.nodes.map((n) => [String(n.id), n]));
+      ctx.save();
+      ctx.strokeStyle = '#c2410c';
+      ctx.fillStyle = '#c2410c';
+      ctx.lineWidth = 2.5 / escala;
+      ctx.setLineDash([]);
+      for (const arista of capaRumor.aristas) {
+        const a = posiciones.get(arista.origen);
+        const b = posiciones.get(arista.destino);
+        if (a?.x === undefined || a.y === undefined || b?.x === undefined || b.y === undefined) {
+          continue;
+        }
+        const angulo = Math.atan2(b.y - a.y, b.x - a.x);
+        const rDestino = radioNodo(b.respuestasRecibidas) / Math.sqrt(escala) + 6 / escala;
+        const fx = b.x - Math.cos(angulo) * rDestino;
+        const fy = b.y - Math.sin(angulo) * rDestino;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+        const punta = 7 / escala;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx - punta * Math.cos(angulo - 0.45), fy - punta * Math.sin(angulo - 0.45));
+        ctx.lineTo(fx - punta * Math.cos(angulo + 0.45), fy - punta * Math.sin(angulo + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    },
+    [capaRumor],
   );
 
   // Dibuja etiquetas debajo de los nodos tras pintar todos los círculos, evitando colisiones y cortes.
@@ -423,7 +523,10 @@ export function NetworkGraph({
         nodeId="id"
         nodeCanvasObject={dibujarNodo}
         nodePointerAreaPaint={areaPuntero}
-        onRenderFramePost={dibujarEtiquetasPost}
+        onRenderFramePost={(ctx, escala) => {
+          dibujarCascada(ctx, escala);
+          dibujarEtiquetasPost(ctx, escala);
+        }}
         onEngineStop={manejarEngineStop}
         linkColor={(link) =>
           link.sintetica ? 'rgba(100, 116, 139, 0.35)' : 'rgba(100, 116, 139, 0.65)'

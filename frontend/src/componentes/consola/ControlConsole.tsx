@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Comando, Variante } from '../../protocolo/tipos';
+import { FormularioIntervenciones, type AgenteElegible } from './FormularioIntervenciones';
 
 export interface EscenarioDisponible {
   id: string;
@@ -22,6 +23,12 @@ export interface PropsControlConsole {
   pausado: boolean;
   simulaciones: SimulacionGuardada[];
   onEnviar: (comando: Comando) => void;
+  /** Agentes de la corrida, para el formulario de intervenciones. */
+  agentes?: AgenteElegible[];
+  /** Ids de los rumores ya creados. */
+  rumores?: string[];
+  /** Si se puede intervenir (corrida en vivo). Por defecto, `enCurso`. */
+  puedeIntervenir?: boolean;
 }
 
 type IdPestana = 'simulacion' | 'intervenciones' | 'replay';
@@ -64,6 +71,9 @@ export function ControlConsole({
   pausado,
   simulaciones,
   onEnviar,
+  agentes = [],
+  rumores = [],
+  puedeIntervenir,
 }: PropsControlConsole) {
   const minAgentes = Math.min(15, Math.max(2, maxAgentes));
   const [indicePestana, setIndicePestana] = useState(0);
@@ -543,9 +553,12 @@ export function ControlConsole({
         )}
 
         {pestanaActual.id === 'intervenciones' && (
-          <div className="rounded-lg border border-dashed border-[var(--borde-suave)] bg-[var(--bg-elevado)] p-4 text-[var(--texto-secundario)]">
-            Disponible cuando se implemente M9B
-          </div>
+          <FormularioIntervenciones
+            agentes={agentes}
+            rumores={rumores}
+            habilitado={puedeIntervenir ?? enCurso}
+            onEnviar={onEnviar}
+          />
         )}
 
         {pestanaActual.id === 'replay' && (

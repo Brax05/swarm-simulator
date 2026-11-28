@@ -146,3 +146,33 @@ export function etiquetasSinColision<T extends CandidataEtiqueta>(
 
   return elegidas;
 }
+
+// ---------------------------------------------------------------------------
+// Capa de rumor (T-014)
+// ---------------------------------------------------------------------------
+
+/**
+ * Tres tonos validados para daltonismo con todos los pares en pantalla (paleta categórica,
+ * huecos 1–3) más gris para "sin dato". El DIFUSOR lleva además un anillo oscuro (codificación
+ * secundaria), así que creer y difundir no dependen solo del color.
+ */
+export const COLORES_RUMOR = {
+  cree: '#f47230',
+  duda: '#00b894',
+  rechaza: '#257de0',
+  sinDato: '#cbd5e1',
+} as const;
+
+export const LEYENDA_RUMOR: { clave: keyof typeof COLORES_RUMOR; etiqueta: string }[] = [
+  { clave: 'cree', etiqueta: 'Lo cree (anillo oscuro: lo difunde)' },
+  { clave: 'duda', etiqueta: 'Duda' },
+  { clave: 'rechaza', etiqueta: 'Lo rechaza' },
+  { clave: 'sinDato', etiqueta: 'Sin dato (ignorante o expuesto)' },
+];
+
+export function colorRumor(estado: string | undefined): string {
+  if (estado === 'CREYENTE' || estado === 'DIFUSOR') return COLORES_RUMOR.cree;
+  if (estado === 'DUDOSO') return COLORES_RUMOR.duda;
+  if (estado === 'RECHAZA') return COLORES_RUMOR.rechaza;
+  return COLORES_RUMOR.sinDato;
+}
