@@ -30,6 +30,7 @@ async def test_correr_una_con_mock_mide_ca02_y_ca04(tmp_path: Path) -> None:
     assert r.evento_en_contexto_r4 == 1.0 and r.cumple_ca04
     assert set(r.distribucion_r2) == set(r.distribucion_r4) and len(r.distribucion_r2) == 4
     assert r.coherencia is not None and 0 <= r.coherencia <= 1
+    assert r.coherencia_prompt is not None and 0 <= r.coherencia_prompt <= 1
 
 
 def _resultado(**cambios: object) -> ResultadoCorrida:
@@ -37,7 +38,8 @@ def _resultado(**cambios: object) -> ResultadoCorrida:
         numero=1, escenario="minera_valle", semilla=101, run_id="r", estado="completada",
         turnos=100, llamadas_llm=100, reintentos_llm=2, fallos_llm=0, respaldos=0, repetidas=1,
         duracion_ronda_media_s=23.0, duracion_ronda_max_s=29.0, duracion_total_s=180.0,
-        coherencia=0.6, evento_en_contexto_r4=1.0, distribucion_r2={}, distribucion_r4={},
+        coherencia=0.6, coherencia_prompt=0.7, evento_en_contexto_r4=1.0, distribucion_r2={},
+        distribucion_r4={},
     )  # fmt: skip
     return replace(base, **cambios)  # type: ignore[arg-type]
 
@@ -47,6 +49,7 @@ def test_seccion_informa_si_cumple() -> None:
     assert texto.startswith(MARCA_INICIO) and texto.endswith(MARCA_FIN)
     assert "**CA-02:** ✔ cumple" in texto and "4 reintentos en 200 llamadas (2.0%)" in texto
     assert "**CA-04:** ✔ cumple" in texto and "media 23.0 s" in texto
+    assert "60% (70%)" in texto and "70% contra la que el agente vio" in texto
 
 
 def test_seccion_informa_si_no_cumple() -> None:

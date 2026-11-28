@@ -75,6 +75,7 @@ class ResultadoCorrida:
     duracion_ronda_max_s: float
     duracion_total_s: float
     coherencia: float | None
+    coherencia_prompt: float | None
     evento_en_contexto_r4: float | None
     distribucion_r2: dict[str, float]
     distribucion_r4: dict[str, float]
@@ -136,6 +137,9 @@ def evaluar_corrida(
             [a.declared_stance for a in acciones],
             [a.new_stance for a in acciones],
         ),
+        coherencia_prompt=coherencia(
+            [a.declared_stance for a in acciones], [a.old_stance for a in acciones]
+        ),
         evento_en_contexto_r4=len(con_evento) / len(ronda4) if ronda4 else None,
         distribucion_r2=distribucion(RONDA_EVENTO - 1),
         distribucion_r4=distribucion(RONDA_EVENTO + 1),
@@ -149,7 +153,7 @@ def _pct(x: float | None) -> str:
 def seccion_markdown(resultados: Sequence[ResultadoCorrida], modelo: str, fecha: str) -> str:
     filas = [
         "| # | Escenario | Estado | Fallos de esquema | Reintentos | Respaldos | Repetidas | "
-        "Ronda media / máx. | Coherencia | Evento en R4 |",
+        "Ronda media / máx. | Coherencia (vs. prompt) | Evento en R4 |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in resultados:
@@ -157,11 +161,15 @@ def seccion_markdown(resultados: Sequence[ResultadoCorrida], modelo: str, fecha:
             f"| {r.numero} | {r.escenario} | {r.estado} | {r.fallos_llm} | "
             f"{r.reintentos_llm} ({r.tasa_reintentos:.1%}) | {r.respaldos} | {r.repetidas} | "
             f"{r.duracion_ronda_media_s:.1f} s / {r.duracion_ronda_max_s:.1f} s | "
-            f"{_pct(r.coherencia)} | {_pct(r.evento_en_contexto_r4)} |"
+            f"{_pct(r.coherencia)} ({_pct(r.coherencia_prompt)}) | "
+            f"{_pct(r.evento_en_contexto_r4)} |"
         )
     llamadas = sum(r.llamadas_llm for r in resultados)
     reintentos = sum(r.reintentos_llm for r in resultados)
     coherencias = [r.coherencia for r in resultados if r.coherencia is not None]
+    coherencias_prompt = [
+        r.coherencia_prompt for r in resultados if r.coherencia_prompt is not None
+    ]
     ca02 = all(r.cumple_ca02 for r in resultados)
     ca04 = all(r.cumple_ca04 for r in resultados)
     medias = [r.duracion_ronda_media_s for r in resultados]
@@ -177,8 +185,9 @@ def seccion_markdown(resultados: Sequence[ResultadoCorrida], modelo: str, fecha:
         "de la ronda siguiente.",
         f"**Ronda de 20 agentes:** media {statistics.mean(medias):.1f} s "
         f"(objetivo < 120 s). **Coherencia LLM–motor:** media "
-        f"{statistics.mean(coherencias):.0%}."
-        if coherencias and medias
+        f"{statistics.mean(coherencias):.0%} contra la postura calculada tras la regla y "
+        f"{statistics.mean(coherencias_prompt):.0%} contra la que el agente vio en su prompt."
+        if coherencias and coherencias_prompt and medias
         else "",
     ]
     encabezado = (
@@ -254,7 +263,8 @@ async def principal(corridas: int, agentes: int, rondas: int, rehacer: bool) -> 
             r = previo
             print(
                 f"    {r.estado}: fallos {r.fallos_llm}, reintentos {r.reintentos_llm}, "
-                f"ronda {r.duracion_ronda_media_s:.1f} s, coherencia {_pct(r.coherencia)}, "
+                f"ronda {r.duracion_ronda_media_s:.1f} s, coherencia {_pct(r.coherencia)} "
+                f"({_pct(r.coherencia_prompt)} vs. prompt), "
                 f"evento en R4 {_pct(r.evento_en_contexto_r4)}",
                 flush=True,
             )
