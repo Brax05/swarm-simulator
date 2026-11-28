@@ -25,6 +25,18 @@ export type Velocidad = number;
 export type RunId1 = string;
 export type Seq = number;
 export type Type4 = "RESUME_FROM_SEQ";
+export type Control = ControlReplayStatus | ControlErrorComando;
+export type Estado = "iniciado" | "terminado" | "cancelado";
+export type Eventos = number | null;
+export type RunId2 = string;
+export type Type5 = "REPLAY_STATUS";
+export type V = 1;
+export type AgentId = string | null;
+export type Code = string;
+export type Message = string;
+export type Recoverable = boolean;
+export type Type6 = "COMMAND_ERROR";
+export type V1 = 1;
 export type Envoltura = EnvSimulationInit | EnvAgentAction | EnvRoundSummary | EnvFinalReport | EnvError;
 export type Advertencias = string[];
 export type Destino = string;
@@ -58,18 +70,30 @@ export type Puntaje = number;
 export type Rol = string;
 export type Rondas1 = number;
 export type Semilla1 = number;
-export type RunId2 = string;
+export type RunId3 = string;
 export type Seq1 = number;
 export type Ts = number;
-export type Type5 = "SIMULATION_INIT";
-export type V = 1;
+export type Type7 = "SIMULATION_INIT";
+export type V2 = 1;
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "Accion".
  */
 export type Accion = "PUBLICAR" | "RESPONDER" | "OBSERVAR";
-export type AgentId = string;
+export type AgentId1 = string;
 export type Content = string;
+export type AutorId = string;
+/**
+ * Escala con la que el LLM califica cada mensaje recibido (ADR-004).
+ *
+ * Se usa una lista cerrada en lugar de un número porque la gramática de salida estructurada
+ * hace cumplir los valores de una enumeración, pero no los rangos numéricos.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "NivelPersuasion".
+ */
+export type NivelPersuasion = "nada" | "poco" | "algo" | "bastante" | "mucho";
+export type Evaluaciones = Evaluacion[];
 export type EventosEnContexto = string[];
 export type Fallback = boolean;
 export type Reintentos = number;
@@ -78,11 +102,11 @@ export type Round = number;
 export type Score = number;
 export type TargetId = string | null;
 export type Thought = string;
-export type RunId3 = string;
+export type RunId4 = string;
 export type Seq2 = number;
 export type Ts1 = number;
-export type Type6 = "AGENT_ACTION";
-export type V1 = 1;
+export type Type8 = "AGENT_ACTION";
+export type V3 = 1;
 export type Bimodalidad = number | null;
 export type Coherencia = number | null;
 export type DuracionS = number;
@@ -90,14 +114,14 @@ export type Entropia = number;
 export type Homogeneizacion = number | null;
 export type Round1 = number;
 export type Varianza = number;
-export type RunId4 = string;
+export type RunId5 = string;
 export type Seq3 = number;
 export type Ts2 = number;
-export type Type7 = "ROUND_SUMMARY";
-export type V2 = 1;
+export type Type9 = "ROUND_SUMMARY";
+export type V4 = 1;
 export type Aviso = string;
 export type Consensos = string[];
-export type AgentId1 = string;
+export type AgentId2 = string;
 export type Motivo = string;
 export type Lideres = LiderEmergente[];
 export type Limitaciones = string[];
@@ -105,26 +129,23 @@ export type Descripcion = string;
 export type Round2 = number;
 export type PuntosInflexion = PuntoInflexion[];
 export type Resumen = string;
-export type RunId5 = string;
+export type RunId6 = string;
 export type Seq4 = number;
 export type Ts3 = number;
-export type Type8 = "FINAL_REPORT";
-export type V3 = 1;
-export type AgentId2 = string | null;
-export type Code = string;
-export type Message = string;
-export type Recoverable = boolean;
-export type RunId6 = string;
+export type Type10 = "FINAL_REPORT";
+export type V5 = 1;
+export type RunId7 = string;
 export type Seq5 = number;
 export type Ts4 = number;
-export type Type9 = "ERROR";
-export type V4 = 1;
+export type Type11 = "ERROR";
+export type V6 = 1;
 
 /**
  * Protocolo WebSocket v1. Generado; no editar.
  */
 export interface ProtocoloSimulador {
   comando: Comando;
+  control: Control;
   envoltura: Envoltura;
 }
 /**
@@ -191,16 +212,57 @@ export interface ResumeFromSeq {
   type?: Type4;
 }
 /**
+ * Enmarca un Replay: el cliente sabe que los eventos siguientes son de una reproducción.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ControlReplayStatus".
+ */
+export interface ControlReplayStatus {
+  payload: ReplayStatusPayload;
+  type?: Type5;
+  v?: V;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ReplayStatusPayload".
+ */
+export interface ReplayStatusPayload {
+  estado: Estado;
+  eventos?: Eventos;
+  run_id: RunId2;
+}
+/**
+ * Error de un comando de este cliente (inválido o no aplicable). Es recuperable.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ControlErrorComando".
+ */
+export interface ControlErrorComando {
+  payload: ErrorPayload;
+  type?: Type6;
+  v?: V1;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "ErrorPayload".
+ */
+export interface ErrorPayload {
+  agent_id?: AgentId;
+  code: Code;
+  message: Message;
+  recoverable: Recoverable;
+}
+/**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "EnvSimulationInit".
  */
 export interface EnvSimulationInit {
   payload: SimulationInit;
-  run_id: RunId2;
+  run_id: RunId3;
   seq: Seq1;
   ts: Ts;
-  type?: Type5;
-  v?: V;
+  type?: Type7;
+  v?: V2;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -247,11 +309,11 @@ export interface NodoInit {
  */
 export interface EnvAgentAction {
   payload: AgentAction;
-  run_id: RunId3;
+  run_id: RunId4;
   seq: Seq2;
   ts: Ts1;
-  type?: Type6;
-  v?: V1;
+  type?: Type8;
+  v?: V3;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -259,9 +321,10 @@ export interface EnvAgentAction {
  */
 export interface AgentAction {
   action: Accion;
-  agent_id: AgentId;
+  agent_id: AgentId1;
   content: Content;
   declared_stance: Postura;
+  evaluaciones?: Evaluaciones;
   eventos_en_contexto?: EventosEnContexto;
   fallback?: Fallback;
   new_stance: Postura;
@@ -275,15 +338,23 @@ export interface AgentAction {
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "Evaluacion".
+ */
+export interface Evaluacion {
+  autor_id: AutorId;
+  persuasion: NivelPersuasion;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "EnvRoundSummary".
  */
 export interface EnvRoundSummary {
   payload: RoundSummary;
-  run_id: RunId4;
+  run_id: RunId5;
   seq: Seq3;
   ts: Ts2;
-  type?: Type7;
-  v?: V2;
+  type?: Type9;
+  v?: V4;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -308,11 +379,11 @@ export interface Distribucion {
  */
 export interface EnvFinalReport {
   payload: FinalReport;
-  run_id: RunId5;
+  run_id: RunId6;
   seq: Seq4;
   ts: Ts3;
-  type?: Type8;
-  v?: V3;
+  type?: Type10;
+  v?: V5;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -331,7 +402,7 @@ export interface FinalReport {
  * via the `definition` "LiderEmergente".
  */
 export interface LiderEmergente {
-  agent_id: AgentId1;
+  agent_id: AgentId2;
   motivo: Motivo;
 }
 /**
@@ -348,19 +419,9 @@ export interface PuntoInflexion {
  */
 export interface EnvError {
   payload: ErrorPayload;
-  run_id: RunId6;
+  run_id: RunId7;
   seq: Seq5;
   ts: Ts4;
-  type?: Type9;
-  v?: V4;
-}
-/**
- * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
- * via the `definition` "ErrorPayload".
- */
-export interface ErrorPayload {
-  agent_id?: AgentId2;
-  code: Code;
-  message: Message;
-  recoverable: Recoverable;
+  type?: Type11;
+  v?: V6;
 }

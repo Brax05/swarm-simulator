@@ -215,13 +215,46 @@ def decision_desde_turno(salida: BaseModel) -> Decision:
 # ---------------------------------------------------------------------------
 
 
+class PosturaSugerida(StrEnum):
+    """Postura de un actor respecto del cambio central del texto (ADR-006).
+
+    Es verbal por la misma razón que la persuasión (ADR-004): la gramática de Ollama no acota
+    números, y el 7B devolvía valores fuera de [-1, 1] que costaban reintentos.
+    """
+
+    MUY_EN_CONTRA = "muy_en_contra"
+    EN_CONTRA = "en_contra"
+    DIVIDIDO = "dividido"
+    A_FAVOR = "a_favor"
+    MUY_A_FAVOR = "muy_a_favor"
+
+
+VALOR_POSTURA_SUGERIDA: dict[PosturaSugerida, float] = {
+    PosturaSugerida.MUY_EN_CONTRA: -0.85,
+    PosturaSugerida.EN_CONTRA: -0.5,
+    PosturaSugerida.DIVIDIDO: 0.0,
+    PosturaSugerida.A_FAVOR: 0.5,
+    PosturaSugerida.MUY_A_FAVOR: 0.85,
+}
+
+
+def lado_postura(postura: PosturaSugerida) -> int:
+    """-1 en contra, 0 dividido, 1 a favor."""
+    valor = VALOR_POSTURA_SUGERIDA[postura]
+    return 0 if valor == 0 else (1 if valor > 0 else -1)
+
+
 class ActorExtraido(_Estricto):
     nombre: str = Field(min_length=1, max_length=120)
     rol: str = Field(min_length=1, max_length=120)
     descripcion: str = Field(max_length=600)
     objetivo: str = Field(max_length=400)
-    postura_sugerida: float = Field(ge=-1, le=1)
+    postura_sugerida: PosturaSugerida
     cita: str = Field(max_length=400)
+
+    @property
+    def valor_postura(self) -> float:
+        return VALOR_POSTURA_SUGERIDA[self.postura_sugerida]
 
 
 class RelacionExtraida(_Estricto):
@@ -279,6 +312,8 @@ class AgentAction(_Estricto):
     new_stance: Postura
     score: float = Field(ge=-1, le=1)
     declared_stance: Postura
+    evaluaciones: list[Evaluacion] = Field(default_factory=list)
+    """Cuánto convenció al agente cada mensaje que recibió (para M11 y el detalle del agente)."""
     eventos_en_contexto: list[str] = Field(default_factory=list)
     reintentos: int = Field(default=0, ge=0)
     fallback: bool = False
@@ -453,11 +488,42 @@ Comando = Annotated[
 ADAPTADOR_COMANDO: TypeAdapter[Comando] = TypeAdapter(Comando)
 
 
+# ---------------------------------------------------------------------------
+# Protocolo: mensajes de control (sin seq, a un solo cliente, no se guardan)
+# ---------------------------------------------------------------------------
+
+
+class ReplayStatusPayload(_Estricto):
+    estado: Literal["iniciado", "terminado", "cancelado"]
+    run_id: str
+    eventos: int | None = None
+
+
+class ControlReplayStatus(_Estricto):
+    """Enmarca un Replay: el cliente sabe que los eventos siguientes son de una reproducción."""
+
+    v: Literal[1] = VERSION_PROTOCOLO
+    type: Literal["REPLAY_STATUS"] = "REPLAY_STATUS"
+    payload: ReplayStatusPayload
+
+
+class ControlErrorComando(_Estricto):
+    """Error de un comando de este cliente (inválido o no aplicable). Es recuperable."""
+
+    v: Literal[1] = VERSION_PROTOCOLO
+    type: Literal["COMMAND_ERROR"] = "COMMAND_ERROR"
+    payload: ErrorPayload
+
+
+MensajeControl = Annotated[ControlReplayStatus | ControlErrorComando, Field(discriminator="type")]
+
+
 class Protocolo(_Estricto):
     """Contenedor solo para exportar el esquema completo del protocolo al frontend."""
 
     envoltura: Envoltura
     comando: Comando
+    control: MensajeControl
 
 
 # ---------------------------------------------------------------------------
