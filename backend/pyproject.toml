@@ -1,0 +1,63 @@
+[project]
+name = "simulador-multiagente"
+version = "0.1.0"
+description = "Simulación de dinámicas de opinión con agentes LLM autónomos, ejecutada en hardware local"
+authors = [{ name = "Brandon Muñoz" }]
+license = "MIT"
+readme = "../README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "fastapi>=0.162.7",
+    "httpx>=0.28.1",
+    "matplotlib>=3.11.2",
+    "networkx>=3.6.1",
+    "numpy>=2.4.6",
+    "pydantic>=2",
+    "pydantic-settings>=2.16.3",
+    "pyyaml>=6.0.3",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.15",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.5",
+    "types-pyyaml>=6.0.12.20261113",
+]
+
+[tool.uv]
+package = false
+# Solo versiones publicadas hace al menos dos semanas (se actualiza al subir dependencias).
+exclude-newer = "2026-11-14T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+addopts = "-ra -m 'not gpu'"
+markers = ["gpu: requiere GPU y Ollama en ejecución (excluida del CI)"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
