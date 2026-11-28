@@ -131,3 +131,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | M15 (parcial): `./iniciar.sh`, `make demo` (Replay de una corrida real sin GPU) y `cli importar`. Claude agregó `Repositorio.importar_eventos` en `app/database.py` (de T-005) |
 | 2026-11-28 | Gemini sin tokens: Claude toma T-013 (runner) y T-014 (interfaz conectada) |
 | 2026-11-28 | T-013 y T-014 terminadas por Claude. **M12 ✅**. E4 medido: CA-06 no se cumple por el vaivén NEUTRAL/ESCEPTICO; las zonas son estables → ADR-008, los experimentos se miden por zonas |
+| 2026-11-28 | **M13 ✅**: CA-04 desde la interfaz (evento en la ronda 3 → 20/20 turnos de la ronda 4, A favor 35 % → 10 %) y e2e con Playwright en CI. Corregidos la ronda de la barra y el seguimiento del feed. M15: README de portada con GIF y especificación en `docs/ARQUITECTURA.md`. Batería de M14 (E1–E10) lanzada |
