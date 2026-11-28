@@ -37,7 +37,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M6 | Agent Factory | M4, M5 | 2 | CA-01 | ✅ |
 | M7 | Persistencia y bus de eventos | M1 · *paralelizable con M4–M6* | 3 | — | ✅ |
 | M8 | Métricas por ronda | M4 | 3 | — | ✅ |
-| M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | 🟡 motor listo; faltan componentes reales, CLI y corridas CA-02 |
+| M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | ✅ |
 | M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | 🟡 código y pruebas listos (cobertura 98–100 %); falta la validación real (scripts/m9b_real.py) |
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ⬜ |
@@ -796,10 +796,10 @@ Muestra el progreso en la terminal (ronda, agente, acción, cambio de postura) y
 
 ### Terminado cuando…
 
-- [ ] Todas las pruebas con mock pasan y la cobertura de `simulator.py` es ≥ 80 %.
-- [ ] **CA-02 (backend):** 10 corridas reales consecutivas (20 agentes × 5 rondas) con el modelo de M3, con 0 fallos de esquema tras reintentos y la tasa de reintento reportada. Se ejecutan con un script nocturno.
-- [ ] **CA-04 (backend):** una corrida real con evento en la ronda 3 cumple el criterio de contexto.
-- [ ] Tiempo real de una ronda de 20 agentes medido y anotado en `BENCHMARKS.md`.
+- [x] Todas las pruebas con mock pasan y la cobertura de `simulator.py` es ≥ 80 % (98 %).
+- [x] **CA-02 (backend):** 10 corridas reales consecutivas (20 agentes × 5 rondas) con el modelo de M3, con 0 fallos de esquema tras reintentos y la tasa de reintento reportada (0,3 %). Script `scripts/ca02.py`.
+- [x] **CA-04 (backend):** en las 10 corridas, el evento de la ronda 3 está en el contexto del 100 % de los turnos de la ronda 4; el cambio de posturas se reporta en BENCHMARKS.md.
+- [x] Tiempo real de una ronda de 20 agentes medido y anotado en `BENCHMARKS.md` (38,9 s de media).
 
 **Estimación:** 4 días. Es el módulo más grande.
 

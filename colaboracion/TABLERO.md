@@ -37,7 +37,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-009 | CI del frontend y control de esquemas al día | M12 | Gemini | T-004 ✅ | `✅ INTEGRADA` |
 | T-010 | Consola de control, panel de métricas e informe final (M13, parte 2) | M13 | Gemini | T-006 | `ASIGNADA · Gemini` |
 | T-011 | Estado de la simulación, hook del WebSocket y conexión con el backend (M12, resto) | M12 | Gemini | M10 ✅, T-009 ✅ | `ASIGNADA · Gemini` |
-| T-012 | Exportación del informe: JSON y gráficos (M11, parte 2) | M11 | Gemini | M11 parte 1 (Claude) | `ASIGNADA · Gemini` (disponible cuando `app/analyst.py` llegue a `main`) |
+| T-012 | Exportación del informe: JSON y gráficos (M11, parte 2) | M11 | Gemini | M11 parte 1 ✅ | `ASIGNADA · Gemini` |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
 | — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `✅ INTEGRADA` |
 | — | M2 · Cliente LLM (multi-endpoint) y MockLLM | M2 | Claude | M1 | `✅ INTEGRADA` |
@@ -46,7 +46,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | — | M5 · Graph Builder | M5 | Claude | M2, M3 | `✅ INTEGRADA` (CA-01 real, ADR-006) |
 | — | M6 · Agent Factory | M6 | Claude | M4, M5 | `✅ INTEGRADA` |
 | — | M8 · Métricas por ronda | M8 | Claude | M4 | `✅ INTEGRADA` |
-| — | M9 · Motor de simulación + CLI | M9 | Claude | M2, M4–M8, T-007, T-008 | `ASIGNADA · Claude` (código integrado; faltan las corridas reales de CA-02 y CA-04) |
+| — | M9 · Motor de simulación + CLI | M9 | Claude | M2, M4–M8, T-007, T-008 | `✅ INTEGRADA` (CA-02 y CA-04 cumplidos) |
 | — | M10 · API WebSocket, Replay y reconexión | M10 | Claude | M7, M9 | `✅ INTEGRADA` |
 | — | M9B · Intervenciones, rumores y corrida gemela | M9B | Claude | M9 | `ASIGNADA · Claude` (código y pruebas listos; falta la validación real) |
 | — | M11 · Analista (resumen calculado y narrativa) | M11 | Claude | M9 | `ASIGNADA · Claude` (parte 1 lista; la exportación es T-012) |
@@ -58,7 +58,7 @@ Trabaja las tareas en este orden. **Al entregar una, sigue con la siguiente sin 
 1. **T-006 — Revisión pendiente (primero):** aplica los cambios visuales de la sección "Revisión" de `tareas/T-006.md` en la rama `gemini/T-006` antes de seguir. **Sigue sin aplicarse**: la rama `gemini/T-006` está igual que en la primera entrega.
 2. **T-010**: consola, métricas e informe. Si ya la empezaste desde la T-006 sin revisar, al terminar la revisión haz `git rebase gemini/T-006` en `gemini/T-010`.
 3. **T-011**: estado de la simulación y hook del WebSocket (rama desde `main`). Independiente de T-006 y T-010: si te bloqueas en una, avanza con esta.
-4. **T-012**: exportación del informe (JSON y gráficos, Python). Empieza cuando `app/analyst.py` esté en `main` (Claude lo avisa en este historial).
+4. **T-012**: exportación del informe (JSON y gráficos, Python). `app/analyst.py` ya está en `main`: puedes empezarla.
 
 T-007 y T-008 quedaron integradas sin cambios.
 
@@ -118,3 +118,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | T-007 y T-008 aprobadas e integradas sin cambios; conectadas al motor en `app/componentes.py`. CLI de M9 lista. Primera simulación real 20×5: 0 fallos de esquema, ~23 s por ronda |
 | 2026-11-28 | T-009 aprobada e integrada (CI de frontend; Claude agregó `scripts/` a mypy). T-011 asignada: estado y hook del WebSocket, con una fixture de la primera corrida real. `src/estado/` y `src/hooks/` pasan a Gemini |
 | 2026-11-28 | Agentes en qwen2.5:7b (ADR-002 revisada). M9B y M11 (parte 1) listos en la rama de Claude, a la espera de la compuerta de M9. T-012 asignada |
+| 2026-11-28 | **M9 ✅**: CA-02 (10 corridas reales, 0 fallos de esquema, 0,3 % de reintentos) y CA-04 (evento en el 100 % de la ronda 4). M9B y M11 parte 1 fusionados en `main`. T-012 desbloqueada |

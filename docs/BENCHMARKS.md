@@ -64,7 +64,26 @@ Distribución de sesgos iniciales resultante (gate de M6): [docs/img/sesgos_esce
 
 ### Simulación completa (M9)
 
-Por medir.
+<!-- ca02:inicio -->
+Medido el 2026-11-28 con `scripts/ca02.py`: 10 corridas consecutivas de 20 agentes × 5 rondas, rotando los 3 escenarios, con `qwen2.5:7b` como agentes y un evento ficticio en contra de la propuesta en la ronda 3. Detalle por corrida en `docs/benchmarks/ca02/`.
+
+| # | Escenario | Estado | Fallos de esquema | Reintentos | Respaldos | Repetidas | Ronda media / máx. | Coherencia (vs. prompt) | Evento en R4 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | minera_valle | completada | 0 | 0 (0.0%) | 0 | 0 | 39.6 s / 42.8 s | 80% (84%) | 100% |
+| 2 | reforma_universidad | completada | 0 | 0 (0.0%) | 0 | 0 | 38.4 s / 42.3 s | 82% (91%) | 100% |
+| 3 | huelga_reparto | completada | 0 | 0 (0.0%) | 0 | 0 | 38.9 s / 43.1 s | 74% (87%) | 100% |
+| 4 | minera_valle | completada | 0 | 0 (0.0%) | 0 | 0 | 37.1 s / 38.3 s | 78% (84%) | 100% |
+| 5 | reforma_universidad | completada | 0 | 1 (1.0%) | 0 | 0 | 38.3 s / 47.8 s | 58% (67%) | 100% |
+| 6 | huelga_reparto | completada | 0 | 0 (0.0%) | 0 | 0 | 42.7 s / 50.3 s | 76% (84%) | 100% |
+| 7 | minera_valle | completada | 0 | 0 (0.0%) | 0 | 0 | 37.1 s / 39.3 s | 80% (84%) | 100% |
+| 8 | reforma_universidad | completada | 0 | 0 (0.0%) | 0 | 0 | 38.4 s / 44.9 s | 76% (83%) | 100% |
+| 9 | huelga_reparto | completada | 0 | 0 (0.0%) | 0 | 0 | 40.6 s / 43.9 s | 72% (83%) | 100% |
+| 10 | minera_valle | completada | 0 | 2 (2.0%) | 0 | 0 | 37.6 s / 43.8 s | 77% (88%) | 100% |
+
+**CA-02:** ✔ cumple: 10 corridas, 0 fallos de esquema tras reintentos, 3 reintentos en 1005 llamadas (0.3%).
+**CA-04:** ✔ cumple: el evento de la ronda 3 está en el contexto del 100% (mínimo) de los turnos de la ronda siguiente. Cambio medio de posturas entre las rondas 2 y 4: A_FAVOR -23 pp, EN_CONTRA +5 pp, NEUTRAL -9 pp, ESCEPTICO +26 pp.
+**Ronda de 20 agentes:** media 38.9 s (objetivo < 120 s). **Coherencia LLM–motor:** media 75% contra la postura calculada tras la regla y 84% contra la que el agente vio en su prompt.
+<!-- ca02:fin -->
 
 ### Experimentos (M14)
 

@@ -500,10 +500,10 @@ Medido el 2026-11-28 en el perfil `laptop-6gb` (detalle en [docs/BENCHMARKS.md](
 | Velocidad de generación (7B, 1 petición) | ≥ 30 tokens/s | 55 tokens/s ✔ |
 | Latencia por turno (p50 / p95) | p50 < 7 s · p95 < 15 s | 4,9 s / 5,8 s ✔ (7B, paralelo 2, q8_0) |
 | Turnos por minuto | — | 27,4 (7B, paralelo 2, q8_0) · 56,4 (mejor 3B) |
-| Ronda de 20 agentes | < 120 s | 36 s ✔ (primera corrida real; CA-02 en M9) |
+| Ronda de 20 agentes | < 120 s | 38,9 s ✔ (media de 10 corridas reales, CA-02) |
 | VRAM pico durante la simulación | < 5,7 GB, sin capas en CPU | 4,6 GB ✔ |
 | Capas en CPU (`ollama ps`) | 0 % CPU | 100 % en GPU ✔ |
-| Fallos de esquema | 0 en 10 corridas consecutivas | 0 de 720 al primer intento; corridas completas en M9 |
+| Fallos de esquema | 0 en 10 corridas consecutivas | 0 tras reintentos en 10 corridas (3 reintentos en 1.005 llamadas) ✔ |
 
 **Recomendaciones de entorno:** cerrar aplicaciones que usen la GPU (navegador con aceleración, juegos) y, si el equipo lo permite, conectar la pantalla a la GPU integrada para liberar VRAM.
 

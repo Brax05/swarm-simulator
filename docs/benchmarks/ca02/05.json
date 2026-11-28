@@ -1,0 +1,31 @@
+{
+  "numero": 5,
+  "escenario": "reforma_universidad",
+  "semilla": 105,
+  "run_id": "2026-11-28T19-05-10_1416",
+  "estado": "completada",
+  "turnos": 100,
+  "llamadas_llm": 102,
+  "reintentos_llm": 1,
+  "fallos_llm": 0,
+  "respaldos": 0,
+  "repetidas": 0,
+  "duracion_ronda_media_s": 38.27,
+  "duracion_ronda_max_s": 47.84,
+  "duracion_total_s": 240.7,
+  "coherencia": 0.58,
+  "coherencia_prompt": 0.67,
+  "evento_en_contexto_r4": 1.0,
+  "distribucion_r2": {
+    "A_FAVOR": 0.3,
+    "EN_CONTRA": 0.25,
+    "NEUTRAL": 0.45,
+    "ESCEPTICO": 0.0
+  },
+  "distribucion_r4": {
+    "A_FAVOR": 0.05,
+    "EN_CONTRA": 0.3,
+    "NEUTRAL": 0.3,
+    "ESCEPTICO": 0.35
+  }
+}
