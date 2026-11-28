@@ -332,8 +332,13 @@ class Extraccion(_Estricto):
 # Intervenciones y rumores (README §5.6, PLAN M9B)
 # ---------------------------------------------------------------------------
 
-SELECTOR_AGENTE = r"^(a\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\n]{1,60})$"
-"""Un id (`a07`) o un selector que se resuelve contra el grafo de la corrida."""
+SELECTOR_AGENTE = (
+    r"^(a\d{2,5}|(mas_central|menos_central|mas_influyente)(:(a_favor|en_contra|neutral))?"
+    r"|rol:[^\n]{1,60})$"
+)
+"""Un id (`a07`) o un selector que se resuelve contra el grafo de la corrida. Los selectores
+de posición aceptan un filtro por postura inicial: `mas_central:en_contra` es el más central
+entre los que empiezan en contra (útil para elegir un difusor compatible con el rumor)."""
 
 
 class ModoControl(StrEnum):
