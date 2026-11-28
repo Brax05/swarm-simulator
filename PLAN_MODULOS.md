@@ -28,7 +28,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 
 | # | Módulo | Depende de | Semana | Criterios | Estado |
 |---|---|---|---|---|---|
-| M0 | Entorno y esqueleto del repositorio | — | 1 | — | ⬜ |
+| M0 | Entorno y esqueleto del repositorio | — | 1 | — | ✅ |
 | M1 | Configuración, perfiles de hardware y esquemas | M0 | 1 | CA-13 (parcial) | ⬜ |
 | M2 | Cliente LLM (multi-endpoint) y MockLLM | M1 | 1 | CA-13 (parcial) | ⬜ |
 | M3 | Benchmark de hardware ⚑ compuerta de decisión | M2 | 1 | CA-10 (parcial) | ⬜ |

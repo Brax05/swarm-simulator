@@ -29,10 +29,17 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-001 | Escenarios ficticios + actores esperados | M5 | Gemini | — | `ASIGNADA · Gemini` |
 | T-002 | Prompts representativos para el benchmark | M3 | Gemini | T-001 | `ASIGNADA · Gemini` |
 | T-003 | Stopwords en español + textos de prueba para métricas y rumores | M8, M9B | Gemini | T-001 | `ASIGNADA · Gemini` |
-| T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 | `BLOQUEADA` (espera M0) |
-| — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `PENDIENTE` |
+| T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 ✅ | `ASIGNADA · Gemini` |
+| — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
+| — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `ASIGNADA · Claude` |
 
-**Orden sugerido para Gemini:** T-001 → T-002 → T-003. La T-004 se desbloquea cuando Claude termine M0.
+**Orden sugerido para Gemini:** T-001 → T-002 → T-003 → T-004.
+
+**Sobre git (desde 2026-11-28 el proyecto ya tiene repositorio):**
+
+- **T-001, T-002 y T-003** se empezaron antes de que existiera git: termínalas **en la carpeta principal**, sin hacer commits. Claude las revisa y las integra.
+- **Desde T-004 en adelante**, trabaja en tu propio worktree, como indica [GEMINI.md](../GEMINI.md) §3:
+  `git worktree add ../multiagente-gemini -b gemini/T-004 main`
 
 ---
 
@@ -68,3 +75,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | Fecha | Evento |
 |---|---|
 | 2026-11-28 | Se crea el tablero. T-001, T-002 y T-003 asignadas a Gemini; T-004 bloqueada hasta M0 |
+| 2026-11-28 | M0 integrado en `main` (commit 961a49a). T-004 desbloqueada. Claude empieza M1 |
