@@ -15,6 +15,7 @@ export interface EstadoDemo {
   reproducir: () => void;
   pausar: () => void;
   reiniciar: () => void;
+  completar: () => void;
 }
 
 const INTERVALO_MS = 600;
@@ -143,6 +144,11 @@ export function useReproductorDemo(tamanoPersonalizado: number | null = null): E
     setIndice(0);
   }, []);
 
+  const completar = useCallback(() => {
+    setReproduciendo(false);
+    setIndice(demo.acciones.length);
+  }, [demo.acciones.length]);
+
   const estado = useMemo(
     () => construirEstadoHasta(demo, indice, marcasCambio),
     [demo, indice, marcasCambio],
@@ -161,5 +167,6 @@ export function useReproductorDemo(tamanoPersonalizado: number | null = null): E
     reproducir,
     pausar,
     reiniciar,
+    completar,
   };
 }

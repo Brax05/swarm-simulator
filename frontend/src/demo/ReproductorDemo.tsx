@@ -5,6 +5,7 @@ export interface PropsControlesDemo {
   onReproducir: () => void;
   onPausar: () => void;
   onReiniciar: () => void;
+  onCompletar?: () => void;
 }
 
 export function ReproductorDemo({
@@ -14,6 +15,7 @@ export function ReproductorDemo({
   onReproducir,
   onPausar,
   onReiniciar,
+  onCompletar,
 }: PropsControlesDemo) {
   return (
     <div
@@ -26,7 +28,7 @@ export function ReproductorDemo({
           onClick={onPausar}
           className="cursor-pointer rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1 font-medium text-[var(--texto-principal)] hover:border-[var(--foco-anillo)]"
         >
-          Pausar
+          Detener demo
         </button>
       ) : (
         <button
@@ -34,7 +36,7 @@ export function ReproductorDemo({
           onClick={onReproducir}
           className="cursor-pointer rounded-md border border-[var(--foco-anillo)] bg-[var(--bg-elevado)] px-2.5 py-1 font-medium text-[var(--texto-principal)]"
         >
-          Reproducir
+          Animar demo
         </button>
       )}
 
@@ -43,8 +45,18 @@ export function ReproductorDemo({
         onClick={onReiniciar}
         className="cursor-pointer rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1 font-medium text-[var(--texto-secundario)] hover:text-[var(--texto-principal)]"
       >
-        Reiniciar
+        Reiniciar demo
       </button>
+
+      {onCompletar && accionesEmitidas < totalAcciones && (
+        <button
+          type="button"
+          onClick={onCompletar}
+          className="cursor-pointer rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1 font-medium text-[var(--texto-secundario)] hover:text-[var(--texto-principal)]"
+        >
+          Finalizar demo
+        </button>
+      )}
 
       <span className="text-[var(--texto-secundario)]">
         {accionesEmitidas} / {totalAcciones} acciones
