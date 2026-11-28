@@ -224,6 +224,27 @@ class Repositorio:
         finally:
             await cursor.close()
 
+    async def importar_eventos(self, envolturas: Sequence[Envoltura]) -> None:
+        """Guarda envolturas ya numeradas tal como vienen (mismo `seq` y `ts`), en una sola
+        transacción. Es para importar una corrida exportada en JSONL; la simulación debe existir.
+        """
+        async with self._lock_escritura:
+            try:
+                await self._conn.executemany(
+                    "INSERT INTO events (run_id, seq, tipo, ts, payload) VALUES (?, ?, ?, ?, ?)",
+                    [
+                        (e.run_id, e.seq, e.type, e.ts,
+                         json.dumps(e.payload.model_dump(mode="json"), ensure_ascii=False))
+                        for e in envolturas
+                    ],
+                )  # fmt: skip
+                await self._conn.commit()
+            except Exception:
+                await self._conn.rollback()
+                raise
+        for e in envolturas:
+            self._contadores_seq[e.run_id] = max(self._contadores_seq.get(e.run_id, 0), e.seq)
+
     async def ultimo_seq(self, run_id: str) -> int:
         """Devuelve el mayor `seq` guardado para `run_id`, o 0 si no tiene eventos."""
         cursor = await self._conn.execute(
