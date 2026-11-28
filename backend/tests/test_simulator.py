@@ -30,6 +30,7 @@ from app.simulator import (
 
 PERFIL = cargar_perfil("laptop-6gb")
 ROLES = ["empresa", "sindicato", "agricultores", "ambiental", "municipio"]
+POSTURAS = ["muy_en_contra", "en_contra", "dividido", "a_favor", "muy_a_favor"]
 N_ACTORES = 20
 
 
@@ -44,7 +45,7 @@ def texto_y_extraccion(n: int = N_ACTORES) -> tuple[str, dict[str, Any]]:
                 "rol": ROLES[i % len(ROLES)],
                 "descripcion": "d",
                 "objetivo": "o",
-                "postura_sugerida": round(-0.9 + 1.8 * (i - 1) / (n - 1), 2),
+                "postura_sugerida": POSTURAS[(i - 1) % len(POSTURAS)],
                 "cita": frase,
             }
         )

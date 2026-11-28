@@ -5,7 +5,8 @@ Todos los prompts se arman aquí, para poder revisarlos y probarlos en un solo l
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import json
+from collections.abc import Mapping, Sequence
 
 TIPOS_RELACION_EXPLICADOS = (
     "- alianza: actúan juntos o se apoyan.\n"
@@ -14,6 +15,44 @@ TIPOS_RELACION_EXPLICADOS = (
     "- informacion: uno informa, comunica o intercambia datos con el otro.\n"
     "- jerarquia: uno tiene autoridad formal sobre el otro."
 )
+
+EJEMPLO_EXTRACCION = json.dumps(
+    {
+        "actores": [
+            {
+                "nombre": "Cooperativa Lechera El Roble",
+                "rol": "cooperativa",
+                "descripcion": "Cooperativa de productores de leche.",
+                "objetivo": "Detener la planta.",
+                "postura_sugerida": "muy_en_contra",
+                "cita": "La Cooperativa Lechera El Roble rechaza la nueva planta",
+            },
+            {
+                "nombre": "Biogás Sur",
+                "rol": "empresa energética",
+                "descripcion": "Empresa que propone la planta.",
+                "objetivo": "Construir la planta.",
+                "postura_sugerida": "muy_a_favor",
+                "cita": "la nueva planta de Biogás Sur",
+            },
+            {
+                "nombre": "Alcaldía de Pinares",
+                "rol": "municipio",
+                "descripcion": "Gobierno local.",
+                "objetivo": "Atraer inversión.",
+                "postura_sugerida": "a_favor",
+                "cita": "cuenta con el apoyo de la Alcaldía de Pinares",
+            },
+        ],
+        "relaciones": [
+            {"origen": "Cooperativa Lechera El Roble", "destino": "Biogás Sur",
+             "tipo": "conflicto", "peso": 0.8},
+            {"origen": "Alcaldía de Pinares", "destino": "Biogás Sur",
+             "tipo": "alianza", "peso": 0.7},
+        ],
+    },
+    ensure_ascii=False,
+)  # fmt: skip
 
 SISTEMA_EXTRACCION = f"""Eres un analista que identifica a los actores de un conflicto social \
 descrito en un texto. Respondes solo con el JSON pedido.
@@ -26,8 +65,9 @@ instituciones, grupos y personas con un rol. No inventes actores en este paso.
    - rol: categoría breve (por ejemplo "empresa minera", "sindicato", "prensa local").
    - descripcion: quién es, en una oración.
    - objetivo: qué busca en este conflicto, en una oración.
-   - postura_sugerida: número entre -1 y 1 respecto de la propuesta o el cambio central del \
-texto (1 = totalmente a favor, -1 = totalmente en contra, cerca de 0 = dividido o neutral).
+   - postura_sugerida: respecto de la propuesta o el cambio central del texto, una de \
+"muy_en_contra", "en_contra", "dividido", "a_favor", "muy_a_favor". Usa "dividido" si el actor \
+es neutral, ambiguo o el texto no deja clara su postura.
    - cita: un fragmento COPIADO LITERALMENTE del texto (5 a 25 palabras) donde aparece el actor.
 3. Para cada relación explícita entre dos actores indica origen y destino (con el mismo nombre \
 que usaste en actores), tipo y peso (0 a 1, qué tan fuerte es la relación). Tipos:
@@ -35,16 +75,7 @@ que usaste en actores), tipo y peso (0 a 1, qué tan fuerte es la relación). Ti
 
 Ejemplo breve. Texto: "La Cooperativa Lechera El Roble rechaza la nueva planta de Biogás \
 Sur, que cuenta con el apoyo de la Alcaldía de Pinares."
-Respuesta: {{"actores": [{{"nombre": "Cooperativa Lechera El Roble", "rol": "cooperativa", \
-"descripcion": "Cooperativa de productores de leche.", "objetivo": "Detener la planta.", \
-"postura_sugerida": -0.8, "cita": "La Cooperativa Lechera El Roble rechaza la nueva planta"}}, \
-{{"nombre": "Biogás Sur", "rol": "empresa energética", "descripcion": "Empresa que propone la \
-planta.", "objetivo": "Construir la planta.", "postura_sugerida": 0.9, "cita": "la nueva planta \
-de Biogás Sur"}}, {{"nombre": "Alcaldía de Pinares", "rol": "municipio", "descripcion": \
-"Gobierno local.", "objetivo": "Atraer inversión.", "postura_sugerida": 0.6, "cita": "cuenta \
-con el apoyo de la Alcaldía de Pinares"}}], "relaciones": [{{"origen": "Cooperativa Lechera El \
-Roble", "destino": "Biogás Sur", "tipo": "conflicto", "peso": 0.8}}, {{"origen": "Alcaldía de \
-Pinares", "destino": "Biogás Sur", "tipo": "alianza", "peso": 0.7}}]}}"""
+Respuesta: {EJEMPLO_EXTRACCION}"""
 
 SISTEMA_COMPLETAR = f"""Eres un analista que completa el mapa de actores de un conflicto social. \
 Respondes solo con el JSON pedido.
@@ -54,7 +85,10 @@ participarían en este conflicto (por ejemplo, otros grupos de vecinos, trabajad
 comerciantes, expertos, organismos o medios locales). Reglas:
 - No repitas ningún actor de la lista de actores existentes, ni con otro nombre.
 - Usa nombres ficticios: nunca personas, empresas ni instituciones reales.
-- Varía los roles y las posturas (a favor, en contra y divididos).
+- Varía los roles.
+- Respeta EXACTAMENTE la cantidad de actores por postura que se te pide ("en contra" = \
+en_contra o muy_en_contra; "divididos o neutrales" = dividido; "a favor" = a_favor o \
+muy_a_favor). Sirve para que el mapa no quede cargado hacia un solo lado.
 - Deja "cita" como texto vacío: estos actores no están en el texto.
 - Cada actor nuevo debe tener al menos una relación con un actor existente o con otro nuevo, \
 usando exactamente los nombres. Tipos de relación:
@@ -68,16 +102,25 @@ def mensajes_extraccion(texto: str) -> list[dict[str, str]]:
     ]
 
 
-def mensajes_completar(texto: str, existentes: Sequence[str], faltan: int) -> list[dict[str, str]]:
-    lista = "\n".join(f"- {nombre}" for nombre in existentes)
+LADOS = {-1: "en contra", 0: "divididos o neutrales", 1: "a favor"}
+"""Lados de la postura; el valor de cada actor nuevo debe ser del lado pedido."""
+
+
+def mensajes_completar(
+    texto: str, existentes: Sequence[tuple[str, str]], cuotas: Mapping[int, int]
+) -> list[dict[str, str]]:
+    """`existentes`: (nombre, postura); `cuotas`: actores nuevos pedidos por lado (-1, 0, 1)."""
+    lista = "\n".join(f"- {nombre} ({postura})" for nombre, postura in existentes)
+    faltan = sum(cuotas.values())
+    reparto = "; ".join(f"{LADOS[lado]}: {n}" for lado, n in sorted(cuotas.items()) if n > 0)
     return [
         {"role": "system", "content": SISTEMA_COMPLETAR},
         {
             "role": "user",
             "content": (
                 f"Texto del conflicto:\n\n{texto.strip()}\n\n"
-                f"Actores existentes:\n{lista}\n\n"
-                f"Propón exactamente {faltan} actores nuevos con sus relaciones."
+                f"Actores existentes (con su postura):\n{lista}\n\n"
+                f"Propón exactamente {faltan} actores nuevos con sus relaciones: {reparto}."
             ),
         },
     ]

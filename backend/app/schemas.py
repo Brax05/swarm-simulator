@@ -215,13 +215,46 @@ def decision_desde_turno(salida: BaseModel) -> Decision:
 # ---------------------------------------------------------------------------
 
 
+class PosturaSugerida(StrEnum):
+    """Postura de un actor respecto del cambio central del texto (ADR-006).
+
+    Es verbal por la misma razón que la persuasión (ADR-004): la gramática de Ollama no acota
+    números, y el 7B devolvía valores fuera de [-1, 1] que costaban reintentos.
+    """
+
+    MUY_EN_CONTRA = "muy_en_contra"
+    EN_CONTRA = "en_contra"
+    DIVIDIDO = "dividido"
+    A_FAVOR = "a_favor"
+    MUY_A_FAVOR = "muy_a_favor"
+
+
+VALOR_POSTURA_SUGERIDA: dict[PosturaSugerida, float] = {
+    PosturaSugerida.MUY_EN_CONTRA: -0.85,
+    PosturaSugerida.EN_CONTRA: -0.5,
+    PosturaSugerida.DIVIDIDO: 0.0,
+    PosturaSugerida.A_FAVOR: 0.5,
+    PosturaSugerida.MUY_A_FAVOR: 0.85,
+}
+
+
+def lado_postura(postura: PosturaSugerida) -> int:
+    """-1 en contra, 0 dividido, 1 a favor."""
+    valor = VALOR_POSTURA_SUGERIDA[postura]
+    return 0 if valor == 0 else (1 if valor > 0 else -1)
+
+
 class ActorExtraido(_Estricto):
     nombre: str = Field(min_length=1, max_length=120)
     rol: str = Field(min_length=1, max_length=120)
     descripcion: str = Field(max_length=600)
     objetivo: str = Field(max_length=400)
-    postura_sugerida: float = Field(ge=-1, le=1)
+    postura_sugerida: PosturaSugerida
     cita: str = Field(max_length=400)
+
+    @property
+    def valor_postura(self) -> float:
+        return VALOR_POSTURA_SUGERIDA[self.postura_sugerida]
 
 
 class RelacionExtraida(_Estricto):

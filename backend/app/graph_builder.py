@@ -28,8 +28,10 @@ from app.schemas import (
     ActorExtraido,
     Extraccion,
     Origen,
+    PosturaSugerida,
     RelacionExtraida,
     TipoRelacion,
+    lado_postura,
 )
 
 UMBRAL_CITA = 0.8
@@ -41,6 +43,27 @@ ARTICULOS = re.compile(r"^(el|la|los|las|un|una)\s+")
 
 class ErrorExtraccion(Exception):
     """El LLM no produjo una extracción válida; la simulación no puede empezar."""
+
+
+ORDEN_LADOS = (-1, 1, 0)
+"""Desempate al repartir cuotas: primero los polos, para que haya bandos."""
+
+
+def cuotas_postura(existentes: Sequence[PosturaSugerida], faltan: int) -> dict[int, int]:
+    """Cuántos actores nuevos pedir por lado (-1, 0, 1) para equilibrar la población.
+
+    Reparto voraz: cada actor nuevo va al lado con menos actores hasta ese momento. Sin esto,
+    el modelo tiende a proponer actores inferidos casi todos del mismo lado (gate de M6).
+    """
+    conteo = dict.fromkeys(ORDEN_LADOS, 0)
+    for p in existentes:
+        conteo[lado_postura(p)] += 1
+    cuotas = dict.fromkeys(ORDEN_LADOS, 0)
+    for _ in range(faltan):
+        lado = min(ORDEN_LADOS, key=lambda x: conteo[x])
+        conteo[lado] += 1
+        cuotas[lado] += 1
+    return cuotas
 
 
 @dataclass(frozen=True)
@@ -256,9 +279,12 @@ async def construir_grafo(
             break
         faltan = n_agentes - len(actores)
         llamadas += 1
+        cuotas = cuotas_postura([a.postura_sugerida for a, _ in actores], faltan)
         extra = await _pedir_extraccion(
             cliente,
-            mensajes_completar(texto, [a.nombre for a, _ in actores], faltan),
+            mensajes_completar(
+                texto, [(a.nombre, a.postura_sugerida.value) for a, _ in actores], cuotas
+            ),
             semilla + 1 + intento,
         )
         nuevos, avisos = deduplicar([a for a, _ in actores] + list(extra.actores))
@@ -286,7 +312,7 @@ async def construir_grafo(
             rol=a.rol,
             descripcion=a.descripcion,
             objetivo=a.objetivo,
-            postura_sugerida=a.postura_sugerida,
+            postura_sugerida=a.valor_postura,
             cita=a.cita,
             origen=origen,
         )

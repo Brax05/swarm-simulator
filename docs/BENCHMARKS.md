@@ -48,6 +48,20 @@ Medido el 2026-11-28 con `scripts/benchmark.py`. Cada fila: peticiones medidas c
 **Resultado:** El mejor 7B (28.1 turnos/min) no alcanza el 60 % del mejor 3B (56.4).
 <!-- benchmark-inferencia:fin -->
 
+### Construcción del grafo (M5)
+
+Medido el 2026-11-28 en `laptop-6gb` con `qwen2.5:7b` en el rol `extraccion` (paralelo 3, caché f16: el 7B queda ~88 % en GPU). Incluye la carga del modelo en la primera corrida.
+
+| Escenario | N | Llamadas al LLM | Tiempo |
+|---|---|---|---|
+| minera_valle | 20 | 3 | 69,8 s |
+| reforma_universidad | 20 | 2 | 62,6 s |
+| huelga_reparto | 20 | 2 | 64,3 s |
+
+Objetivo de diseño: < 60 s. Se supera en ~10 %, y se acepta porque es un paso único por corrida. CA-01 (N = 12): recall 100 / 86 / 100 %; con `qwen2.5:3b`, 75 / 57 / 86 % (ADR-002).
+
+Distribución de sesgos iniciales resultante (gate de M6): [docs/img/sesgos_escenarios.png](img/sesgos_escenarios.png).
+
 ### Simulación completa (M9)
 
 Por medir.

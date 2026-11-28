@@ -16,12 +16,14 @@ from app.graph_builder import (
     cita_en_texto,
     clave_nombre,
     construir_grafo,
+    cuotas_postura,
     deduplicar,
     normalizar_relaciones,
 )
 from app.llm_client import crear_cliente
 from app.llm_mock import LlamadaMock, MockLLM
-from app.schemas import ActorExtraido, Origen, RelacionExtraida
+from app.prompts import mensajes_completar
+from app.schemas import ActorExtraido, Origen, PosturaSugerida, RelacionExtraida
 
 PERFIL = cargar_perfil("laptop-6gb")
 ESCENARIOS = Path(__file__).resolve().parents[1] / "escenarios"
@@ -34,7 +36,7 @@ TEXTO = (
 )
 
 
-def actor(nombre: str, rol: str, cita: str, postura: float = 0.0) -> dict[str, Any]:
+def actor(nombre: str, rol: str, cita: str, postura: str = "dividido") -> dict[str, Any]:
     return {
         "nombre": nombre,
         "rol": rol,
@@ -51,16 +53,18 @@ def rel(origen: str, destino: str, tipo: str = "alianza", peso: float = 0.5) -> 
 
 EXTRACCION = {
     "actores": [
-        actor("Minera Andalí", "empresa", "La empresa Minera Andalí presentó el proyecto", 0.9),
+        actor("Minera Andalí", "empresa",
+              "La empresa Minera Andalí presentó el proyecto", "muy_a_favor"),
         actor("Sindicato de Mineros", "sindicato",
-              "El Sindicato de Mineros respalda la iniciativa", 0.7),
+              "El Sindicato de Mineros respalda la iniciativa", "a_favor"),
         actor("Asociación de Regantes", "agricultores",
-              "La Asociación de Regantes rechaza la faena", -0.8),
-        actor("Colectivo Torcaza", "ambiental", "El Colectivo Torcaza coordina marchas", -0.9),
+              "La Asociación de Regantes rechaza la faena", "muy_en_contra"),
+        actor("Colectivo Torcaza", "ambiental",
+              "El Colectivo Torcaza coordina marchas", "muy_en_contra"),
         actor("Municipalidad de Quillahue", "municipio",
-              "La Municipalidad de Quillahue se inclina a favor", 0.5),
-        actor("la minera andali", "empresa", "Minera Andalí presentó", 0.9),
-        actor("Cámara de Turismo", "comercio", "La Cámara de Turismo pide una pausa", 0.0),
+              "La Municipalidad de Quillahue se inclina a favor", "a_favor"),
+        actor("la minera andali", "empresa", "Minera Andalí presentó", "muy_a_favor"),
+        actor("Cámara de Turismo", "comercio", "La Cámara de Turismo pide una pausa", "dividido"),
     ],
     "relaciones": [
         rel("Sindicato de Mineros", "Minera Andalí", "dependencia", 0.7),
@@ -75,7 +79,10 @@ EXTRACCION = {
 
 def completar(nombres: list[str], conectar_a: str = "Minera Andalí") -> dict[str, Any]:
     return {
-        "actores": [actor(n, f"rol {i % 3}", "", 0.2 * (i % 3 - 1)) for i, n in enumerate(nombres)],
+        "actores": [
+            actor(n, f"rol {i % 3}", "", ("en_contra", "dividido", "a_favor")[i % 3])
+            for i, n in enumerate(nombres)
+        ],
         "relaciones": [rel(n, conectar_a, "informacion", 0.4) for n in nombres],
     }
 
@@ -292,3 +299,55 @@ async def test_ca01_escenarios_reales(escenario: str) -> None:
     recall = len(extraidos & esperados) / len(esperados)
     print(f"\n{escenario}: {len(r.actores)} actores, recall {recall:.0%}, {r.advertencias}")
     assert recall >= 0.6
+
+
+# --- Postura verbal y cuotas de completado (ADR-006) ---------------------------------------
+
+
+def test_postura_numerica_se_rechaza() -> None:
+    with pytest.raises(ValueError):
+        ActorExtraido.model_validate(actor("X", "r", "", 2))  # type: ignore[arg-type]
+
+
+def test_postura_verbal_tiene_valor_simetrico() -> None:
+    def valor(p: str) -> float:
+        return ActorExtraido.model_validate(actor("X", "r", "", p)).valor_postura
+
+    assert valor("dividido") == 0.0
+    assert valor("muy_a_favor") == -valor("muy_en_contra") > valor("a_favor") > 0
+
+
+P = PosturaSugerida
+
+
+@pytest.mark.parametrize(
+    ("existentes", "faltan", "esperado"),
+    [
+        ([], 3, {-1: 1, 1: 1, 0: 1}),
+        ([P.A_FAVOR] * 4 + [P.EN_CONTRA], 4, {-1: 2, 1: 0, 0: 2}),
+        ([P.MUY_A_FAVOR, P.A_FAVOR, P.DIVIDIDO], 2, {-1: 2, 1: 0, 0: 0}),
+        ([P.EN_CONTRA, P.A_FAVOR, P.DIVIDIDO], 0, {-1: 0, 1: 0, 0: 0}),
+    ],
+)
+def test_cuotas_equilibran_los_lados(
+    existentes: list[PosturaSugerida], faltan: int, esperado: dict[int, int]
+) -> None:
+    cuotas = cuotas_postura(existentes, faltan)
+    assert cuotas == esperado and sum(cuotas.values()) == faltan
+
+
+def test_prompt_de_completado_pide_las_cuotas() -> None:
+    mensajes = mensajes_completar("texto", [("Minera", "muy_a_favor")], {-1: 2, 1: 0, 0: 1})
+    pedido = mensajes[-1]["content"]
+    assert "Minera (muy_a_favor)" in pedido
+    assert "exactamente 3 actores nuevos" in pedido
+    assert "en contra: 2" in pedido and "divididos o neutrales: 1" in pedido
+    assert "a favor" not in pedido.split("actores nuevos")[-1]
+
+
+async def test_completado_usa_cuotas_segun_lo_extraido() -> None:
+    mock = MockLLM(PERFIL, guion=guion_con(EXTRACCION, completar(["Uno", "Dos", "Tres"])))
+    await construir_grafo(TEXTO, 9, mock, semilla=1)
+    pedido = mock.prompts_de("extraccion")[1]
+    # extraídos: 3 a favor, 2 en contra, 1 dividido → los 3 nuevos quedan 3 / 3 / 3
+    assert pedido.endswith("relaciones: en contra: 1; divididos o neutrales: 2.")

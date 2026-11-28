@@ -81,3 +81,30 @@ Servidor: `OLLAMA_NUM_PARALLEL=3`, `num_ctx=3072`, caché KV f16, flash attentio
 - Con paralelo 3 y caché f16, el 7B queda ~88 % en GPU. Es aceptable para una llamada única, no para turnos.
 - **Riesgo abierto:** un modelo de 3B podría sostener peor la persona o declarar posturas incoherentes con su texto. Lo medirá la métrica de coherencia en el gate de M9 (CA-02). Si no cumple, la alternativa medida es `qwen2.5:7b` con paralelo 2 y caché q8_0 (27,4 turnos/min, p95 5,8 s, 100 % en GPU).
 - `scripts/benchmark.py` solo reescribe `agentes` y `juez`; `extraccion` y `analista` se cambian a mano con una nueva medición de calidad.
+
+---
+
+## ADR-006 — Postura sugerida verbal y cuotas de postura al completar actores
+
+**Fecha:** 2026-11-28 · **Estado:** aceptada · **Módulo:** M5 (detectado en el gate de M6)
+
+**Contexto:** al graficar los sesgos iniciales de los 3 escenarios reales (gate de M6) aparecieron dos problemas:
+
+1. El 7B devolvía `postura_sugerida` mayor que 1 en 2 de 3 extracciones. Es el mismo caso que ADR-004: la gramática de Ollama impone el tipo pero no el rango. Cada error costaba un reintento de ~60 s, y los valores recortados a ±1 indicaban que el modelo no usaba bien la escala.
+2. Los actores inferidos por el paso de completado caían casi todos del mismo lado: 6 de 6 a favor en *reforma_universidad* y 4 de 5 en *huelga_reparto*. La instrucción "varía las posturas" no bastaba, y la población quedaba sesgada antes de empezar.
+
+**Decisión:**
+
+- `postura_sugerida` pasa a ser una de 5 etiquetas: `muy_en_contra`, `en_contra`, `dividido`, `a_favor` y `muy_a_favor` (−0,85 · −0,5 · 0 · 0,5 · 0,85). El valor numérico se calcula en código (`ActorExtraido.valor_postura`). Los extremos quedan en ±0,85 para dejar margen al ruido de la fábrica de agentes.
+- El paso de completado recibe la postura de cada actor existente y una **cuota por lado** calculada en código (`cuotas_postura`). Cada actor nuevo va al lado menos representado, desempatando primero hacia los polos para que haya bandos.
+
+**Resultado (mismos escenarios, 12 agentes):**
+
+| | Antes | Después |
+|---|---|---|
+| Respuestas fuera de rango | 2 de 3 extracciones con reintento | 0 |
+| Zonas en contra / centro / a favor | 2/7/3 · 2/2/8 · 2/4/6 | 4/4/4 en los tres |
+| Recall de CA-01 | 100 / 86 / 100 % | 100 / 86 / 100 % |
+| Tiempo de CA-01 (3 escenarios) | 195 s | 141 s |
+
+**Consecuencias:** la cuota equilibra los **actores inferidos**, no los extraídos. Si el texto describe un conflicto muy desbalanceado, lo extraído lo conserva, y el completado solo añade contrapeso plausible. Se pierde la granularidad fina de la postura inicial, que de todos modos venía de un número inventado por el modelo; el ruido N(0; 0,1) de M6 vuelve a diferenciar a los agentes.

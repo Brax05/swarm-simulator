@@ -33,13 +33,13 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M2 | Cliente LLM (multi-endpoint) y MockLLM | M1 | 1 | CA-13 (parcial) | ✅ |
 | M3 | Benchmark de hardware ⚑ compuerta de decisión | M2 | 1 | CA-10 (parcial) | ✅ |
 | M4 | Regla de opinión (`stance.py`) | M1 · *paralelizable con M2–M3* | 2 | — | ✅ |
-| M5 | Graph Builder | M2, M3 | 2 | CA-01 | ⬜ |
-| M6 | Agent Factory | M4, M5 | 2 | CA-01 | ⬜ |
+| M5 | Graph Builder | M2, M3 | 2 | CA-01 | ✅ |
+| M6 | Agent Factory | M4, M5 | 2 | CA-01 | ✅ |
 | M7 | Persistencia y bus de eventos | M1 · *paralelizable con M4–M6* | 3 | — | ✅ |
 | M8 | Métricas por ronda | M4 | 3 | — | ✅ |
-| M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | ⬜ |
+| M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | 🟡 motor listo; faltan componentes reales, CLI y corridas CA-02 |
 | M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ⬜ |
-| M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ⬜ |
+| M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ⬜ |
 | M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ⬜ |
 | M13 | Frontend: visualización y controles | M12 | 5 | CA-03, CA-04 | ⬜ |
@@ -211,7 +211,7 @@ class Decision(BaseModel):              # lo que devuelve el LLM en cada turno
     # validador: RESPONDER exige objetivo_id; PUBLICAR/RESPONDER exigen contenido no vacío
 ```
 
-**Extracción** (la usa M5): `ActorExtraido` (nombre, rol, descripcion, objetivo, postura_sugerida ∈ [-1, 1], cita), `RelacionExtraida` (origen, destino, tipo, peso ∈ [0, 1]), `Extraccion` (actores, relaciones).
+**Extracción** (la usa M5): `ActorExtraido` (nombre, rol, descripcion, objetivo, postura_sugerida ∈ {muy_en_contra, en_contra, dividido, a_favor, muy_a_favor} (ADR-006), cita), `RelacionExtraida` (origen, destino, tipo, peso ∈ [0, 1]), `Extraccion` (actores, relaciones).
 
 **Protocolo** (§6):
 
@@ -517,11 +517,11 @@ def discretizar(x, c, tau) -> Postura
 
 ### Tareas
 
-- [ ] Escribir los 3 escenarios (2–3 párrafos cada uno, con ≥ 6 actores explícitos).
-- [ ] Prompts de extracción y de completado, con un ejemplo en el prompt (few-shot corto).
-- [ ] Implementar el pipeline completo.
-- [ ] `construir_payload_init(grafo, perfiles, estados)` → `SimulationInit`.
-- [ ] Pruebas con `MockLLM` en modo guion:
+- [x] Escribir los 3 escenarios (2–3 párrafos cada uno, con ≥ 6 actores explícitos).
+- [x] Prompts de extracción y de completado, con un ejemplo en el prompt (few-shot corto).
+- [x] Implementar el pipeline completo.
+- [x] `construir_payload_init(grafo, perfiles, estados)` → `SimulationInit`.
+- [x] Pruebas con `MockLLM` en modo guion:
   - Nombres duplicados con distinta grafía.
   - Relación hacia un actor inexistente.
   - Grafo desconectado → queda conectado.
@@ -529,13 +529,13 @@ def discretizar(x, c, tau) -> Postura
   - Completado hasta N = 20.
   - Recorte cuando hay más de N actores.
   - Cita inexistente → `inferido`.
-- [ ] Prueba real (manual, marcada `@pytest.mark.gpu` y excluida del CI): los 3 escenarios con el modelo elegido en M3.
+- [x] Prueba real (manual, marcada `@pytest.mark.gpu` y excluida del CI): los 3 escenarios con el modelo elegido en M3.
 
 ### Terminado cuando…
 
-- [ ] **CA-01:** en los 3 escenarios reales hay ≥ 10 agentes, ≥ 3 roles distintos, 100 % de perfiles válidos y el origen etiquetado.
-- [ ] El grafo siempre es conexo, con grado mínimo ≥ 2.
-- [ ] El tiempo de construcción se mide y se anota (el objetivo es < 60 s para N = 20).
+- [x] **CA-01:** en los 3 escenarios reales hay ≥ 10 agentes, ≥ 3 roles distintos, 100 % de perfiles válidos y el origen etiquetado.
+- [x] El grafo siempre es conexo, con grado mínimo ≥ 2.
+- [x] El tiempo de construcción se mide y se anota (el objetivo es < 60 s para N = 20). **Medido: 63–70 s** con el 7B (docs/BENCHMARKS.md). Se acepta: es un paso único por corrida.
 
 **Estimación:** 2 días.
 
@@ -553,7 +553,7 @@ def discretizar(x, c, tau) -> Postura
 
 | Parámetro | Regla |
 |---|---|
-| `sesgo_inicial` | `postura_sugerida + N(0; 0,1)`, acotado a [-1, 1] |
+| `sesgo_inicial` | valor de `postura_sugerida` (ADR-006) `+ N(0; 0,1)`, acotado a [-1, 1] |
 | `susceptibilidad` | `Beta(2, 3)` → media ~0,4 |
 | `terquedad` | `Beta(2, 4)` → media ~0,33. Se escala ×1,3 si el actor es institucional (rol con "empresa", "gobierno", "municipio", "rector"…; la lista está en la configuración) |
 | `apertura` | `U(0,6; 1,6)` |
@@ -569,9 +569,9 @@ def discretizar(x, c, tau) -> Postura
 
 ### Tareas
 
-- [ ] Implementar `crear_poblacion(actores, grafo, semilla, opciones) -> list[PerfilAgente]`.
-- [ ] Generar ids estables (`a01`…`aNN`) en el orden de los actores.
-- [ ] Pruebas:
+- [x] Implementar `crear_poblacion(actores, grafo, semilla, opciones) -> list[PerfilAgente]`.
+- [x] Generar ids estables (`a01`…`aNN`) en el orden de los actores.
+- [x] Pruebas:
   - Misma semilla → perfiles idénticos.
   - Semilla distinta → perfiles distintos.
   - Todos los rangos válidos.
@@ -581,8 +581,8 @@ def discretizar(x, c, tau) -> Postura
 
 ### Terminado cuando…
 
-- [ ] Pruebas en verde y cobertura ≥ 90 %.
-- [ ] En los 3 escenarios reales, la distribución de sesgos se grafica y se revisa a ojo (se guarda en `docs/img/`).
+- [x] Pruebas en verde y cobertura ≥ 90 %.
+- [x] En los 3 escenarios reales, la distribución de sesgos se grafica y se revisa a ojo (se guarda en `docs/img/`).
 
 **Estimación:** 1 día.
 

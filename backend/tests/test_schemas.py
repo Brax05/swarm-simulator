@@ -248,7 +248,7 @@ def test_extraccion_valida_y_tipos_de_relacion() -> None:
                     "rol": "empresa",
                     "descripcion": "Empresa del proyecto",
                     "objetivo": "Aprobar el proyecto",
-                    "postura_sugerida": 0.9,
+                    "postura_sugerida": "muy_a_favor",
                     "cita": "Minera Andalí presentó el proyecto",
                 }
             ],
