@@ -30,7 +30,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 |---|---|---|---|---|---|
 | M0 | Entorno y esqueleto del repositorio | — | 1 | — | ✅ |
 | M1 | Configuración, perfiles de hardware y esquemas | M0 | 1 | CA-13 (parcial) | ✅ |
-| M2 | Cliente LLM (multi-endpoint) y MockLLM | M1 | 1 | CA-13 (parcial) | ⬜ |
+| M2 | Cliente LLM (multi-endpoint) y MockLLM | M1 | 1 | CA-13 (parcial) | ✅ |
 | M3 | Benchmark de hardware ⚑ compuerta de decisión | M2 | 1 | CA-10 (parcial) | ⬜ |
 | M4 | Regla de opinión (`stance.py`) | M1 · *paralelizable con M2–M3* | 2 | — | ⬜ |
 | M5 | Graph Builder | M2, M3 | 2 | CA-01 | ⬜ |
