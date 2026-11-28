@@ -8,7 +8,7 @@ Uso (desde backend/):
         [--intervenciones ../experimentos/intervenciones/rumor_central.yaml] [--gemela]
     uv run python -m app.cli listar
     uv run python -m app.cli eventos RUN_ID [--desde 0] [--json]
-    uv run python -m app.cli informe RUN_ID [--narrativa] [--json]
+    uv run python -m app.cli informe RUN_ID [--narrativa] [--json] [--exportar [CARPETA]]
 
 `--evento` es `ronda:texto:dirección:intensidad` (dirección en [-1, 1], intensidad en [0, 1]) y
 se puede repetir. Sin `--mock` hace falta `ollama serve` con el perfil activo (`SIM_PERFIL`).
@@ -30,11 +30,13 @@ from app.bus import BusEventos
 from app.componentes import componentes_por_defecto
 from app.config import ParametrosRegla, Settings
 from app.database import Repositorio
+from app.informe import exportar
 from app.intervenciones import ErrorIntervencion, cargar_intervenciones
 from app.llm_client import crear_cliente
 from app.schemas import Envoltura, EstadoRumor, Intervencion, Postura
 from app.simulator import ConfigCorrida, EventoExterno, Simulacion
 
+CARPETA_REPORTES = Path(__file__).resolve().parents[2] / "reportes"
 ORDEN_POSTURAS = (Postura.A_FAVOR, Postura.NEUTRAL, Postura.ESCEPTICO, Postura.EN_CONTRA)
 MAX_CONTENIDO = 90
 
@@ -242,7 +244,13 @@ async def eventos(settings: Settings, run_id: str, desde: int, como_json: bool =
     return 0
 
 
-async def informe(settings: Settings, run_id: str, con_narrativa: bool, como_json: bool) -> int:
+async def informe(
+    settings: Settings,
+    run_id: str,
+    con_narrativa: bool,
+    como_json: bool,
+    carpeta: Path | None = None,
+) -> int:
     """Rehace el resumen calculado de una corrida guardada y, si se pide, la narrativa."""
     repo = await Repositorio.abrir(settings.db_path)
     try:
@@ -264,6 +272,7 @@ async def informe(settings: Settings, run_id: str, con_narrativa: bool, como_jso
         finally:
             await cliente.cerrar()
     final = informe_final(resumen, narrativa, narrativa_pedida=con_narrativa)
+    escritos = exportar(resumen, final, carpeta) if carpeta is not None else []
     if como_json:
         datos = {
             "resumen": resumen.model_dump(mode="json"),
@@ -279,6 +288,11 @@ async def informe(settings: Settings, run_id: str, con_narrativa: bool, como_jso
         print(f"  Ronda {punto.round}: {punto.descripcion}")
     for limitacion in final.limitaciones:
         print(f"  Limitación: {limitacion}")
+    perfil = resumen.config.get("perfil", {})
+    print(f"Hardware: perfil {perfil.get('nombre', '?')}, medido el {perfil.get('medido_en', '?')} "
+          "(docs/BENCHMARKS.md).")  # fmt: skip
+    for ruta in escritos:
+        print(f"Exportado: {ruta}")
     print(final.aviso)
     return 0
 
@@ -310,6 +324,10 @@ def construir_parser() -> argparse.ArgumentParser:
     i.add_argument("run_id")
     i.add_argument("--narrativa", action="store_true", help="pedir la narrativa al analista (LLM)")
     i.add_argument("--json", action="store_true", help="resumen e informe en JSON")
+    i.add_argument(
+        "--exportar", nargs="?", const="", metavar="CARPETA",
+        help="escribe informe.json y los gráficos (por defecto en reportes/RUN_ID)",
+    )  # fmt: skip
     return parser
 
 
@@ -325,7 +343,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.comando == "listar":
             return asyncio.run(listar(Settings()))
         if args.comando == "informe":
-            return asyncio.run(informe(Settings(), args.run_id, args.narrativa, args.json))
+            carpeta = None
+            if args.exportar is not None:
+                carpeta = Path(args.exportar) if args.exportar else CARPETA_REPORTES / args.run_id
+            return asyncio.run(informe(Settings(), args.run_id, args.narrativa, args.json, carpeta))
         return asyncio.run(eventos(Settings(), args.run_id, args.desde, args.json))
     except (ErrorArgumento, ErrorIntervencion) as error:
         print(error, file=sys.stderr)

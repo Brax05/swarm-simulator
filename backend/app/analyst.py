@@ -52,6 +52,10 @@ AVISO = (
 UMBRAL_CONSENSO = 0.6
 UMBRAL_PERSUASION_FUERTE = 0.6
 """Una evaluación de "bastante" (0,75) o "mucho" (1,0) cuenta para la influencia efectiva."""
+LIMITACION_NARRATIVA = (
+    "Los textos del informe los redacta un modelo de lenguaje a partir del resumen calculado y "
+    "pueden contener imprecisiones: las cifras de los gráficos y tablas son las de referencia."
+)
 MAX_LIDERES = 3
 MAX_INFLEXIONES = 2
 LIMITACIONES_FIJAS = (
@@ -68,6 +72,7 @@ class AgenteResumen(BaseModel):
     rol: str
     origen: str
     puntaje_inicial: float
+    postura_inicial: Postura | None = None
     trayectoria: list[float]
     """Puntaje `x` al cerrar cada ronda (índice 0 = ronda 1)."""
     postura_final: Postura
@@ -161,6 +166,7 @@ def resumir(eventos: Sequence[Envoltura]) -> ResumenCorrida:
             rol=n.rol,
             origen=n.origen.value,
             puntaje_inicial=n.puntaje,
+            postura_inicial=n.postura,
             trayectoria=trayectorias[n.id],
             postura_final=finales.get(n.id, n.postura),
             respuestas_recibidas=respuestas[n.id],
@@ -257,8 +263,13 @@ FICTICIA con agentes sintéticos. Respondes solo con el JSON pedido, en español
 
 Reglas:
 - Usa SOLO los datos del resumen que se te entrega. No inventes cifras, agentes ni rondas.
+- Las direcciones de los cambios ya vienen escritas ("subió", "bajó", "se movió hacia…"): \
+cópialas tal cual, no las deduzcas comparando cifras.
+- No inventes causas. Si el resumen no registra un evento o una intervención, no supongas \
+uno; puedes decir que el resumen no explica la causa del cambio.
 - No presentes los resultados como predicciones sobre personas reales.
-- "resumen": 3 a 5 oraciones sobre cómo evolucionaron las posturas y por qué.
+- "resumen": 2 o 3 oraciones sobre el cambio total entre el inicio y el final (está calculado \
+en el resumen). NO describas ronda por ronda: de eso se ocupan los puntos de inflexión.
 - "consensos": acuerdos o mayorías que muestra el resumen (puede ser una lista vacía).
 - "lideres": para cada id indicado, una oración sobre por qué influyó.
 - "puntos_inflexion": para cada ronda indicada, una oración sobre qué cambió.
@@ -266,8 +277,30 @@ Reglas:
 que dominó la dinámica)."""
 
 
+def _cambios(antes: dict[Postura, float], despues: dict[Postura, float]) -> str:
+    """Cambios por postura en puntos porcentuales, ya calculados y con su dirección."""
+    partes = []
+    for p in Postura:
+        delta = round((despues.get(p, 0.0) - antes.get(p, 0.0)) * 100)
+        if delta:
+            partes.append(f"{p.value} {'subió' if delta > 0 else 'bajó'} {abs(delta)} pp")
+    return "; ".join(partes) if partes else "sin cambios"
+
+
+def _direccion(desde: float, hasta: float) -> str:
+    delta = hasta - desde
+    if abs(delta) < 0.05:
+        return "se mantuvo estable"
+    return f"se movió {'hacia a favor' if delta > 0 else 'hacia en contra'} ({delta:+.2f})"
+
+
 def texto_resumen(r: ResumenCorrida) -> str:
-    """El resumen en texto compacto: es lo único que ve el analista."""
+    """El resumen en texto compacto: es lo único que ve el analista.
+
+    Los cambios van ya calculados y con su dirección en palabras ("bajó 20 pp"), para que el
+    modelo no tenga que restar distribuciones: en la revisión de CA-08, al hacerlo él mismo,
+    invertía direcciones ("aumentó la neutralidad" cuando bajó).
+    """
 
     def dist(d: dict[Postura, float]) -> str:
         return ", ".join(f"{p.value} {v:.0%}" for p, v in d.items())
@@ -276,11 +309,21 @@ def texto_resumen(r: ResumenCorrida) -> str:
         f"Corrida de {len(r.agentes)} agentes y {r.rondas_completadas} rondas.",
         f"Distribución inicial: {dist(r.distribucion_inicial)}.",
     ]
+    previa = r.distribucion_inicial
     for ronda, media in zip(r.rondas, r.medias, strict=True):
         lineas.append(
-            f"Ronda {ronda.round}: {dist(ronda.distribucion)}; entropía {ronda.entropia:.2f}; "
-            f"media de x {media:+.2f}."
+            f"Ronda {ronda.round}: {dist(ronda.distribucion)}. Cambios respecto de la anterior: "
+            f"{_cambios(previa, ronda.distribucion)}. Entropía {ronda.entropia:.2f}; media de x "
+            f"{media:+.2f}."
         )
+        previa = ronda.distribucion
+    if r.rondas:
+        lineas.append(
+            "Cambio total entre el inicio y el final: "
+            f"{_cambios(r.distribucion_inicial, r.rondas[-1].distribucion)}."
+        )
+    if not r.intervenciones:
+        lineas.append("No hubo eventos externos ni intervenciones registrados en esta corrida.")
     for i in r.intervenciones:
         lineas.append(f"Ronda {i.round}, {i.tipo.lower()}: {i.detalle}")
     for e in r.efectos_eventos:
@@ -288,14 +331,23 @@ def texto_resumen(r: ResumenCorrida) -> str:
                       f"cambio medio de x {e.cambio_medio:.2f}.")  # fmt: skip
     for lider in r.lideres:
         a = r.agente(lider)
+        final_x = a.trayectoria[-1] if a.trayectoria else a.puntaje_inicial
+        inicial = a.postura_inicial.value if a.postura_inicial else "?"
         lineas.append(
-            f"Líder {a.id} ({a.nombre}, {a.rol}): {a.respuestas_recibidas} respuestas "
-            f"recibidas, influencia efectiva {a.influencia_efectiva:.2f}, postura final "
-            f"{a.postura_final.value}."
+            f"Líder {a.id} ({a.nombre}, {a.rol}): empezó {inicial} (x {a.puntaje_inicial:+.2f}) "
+            f"y terminó {a.postura_final.value} (x {final_x:+.2f}): "
+            f"{_direccion(a.puntaje_inicial, final_x)}. {a.respuestas_recibidas} respuestas "
+            f"recibidas; influencia efectiva {a.influencia_efectiva:.2f} (cuánto se movieron "
+            "quienes dijeron que sus mensajes los convencieron)."
         )
+    por_ronda = {x.round: x for x in r.rondas}
     for p in r.puntos_inflexion:
-        lineas.append(f"Inflexión en la ronda {p.round}: distancia {p.distancia:.2f} respecto "
-                      f"de la anterior, cambio de entropía {p.cambio_entropia:+.2f}.")  # fmt: skip
+        anterior = por_ronda.get(p.round - 1)
+        antes = anterior.distribucion if anterior else r.distribucion_inicial
+        lineas.append(
+            f"Inflexión en la ronda {p.round} (distancia {p.distancia:.2f} respecto de la "
+            f"anterior): {_cambios(antes, por_ronda[p.round].distribucion)}."
+        )
     for rid, m in r.rumores.items():
         adopcion = list(m["adopcion"].values())
         final = adopcion[-1] if adopcion else 0
@@ -382,6 +434,8 @@ def informe_final(
         for p in resumen.puntos_inflexion
     ]
     limitaciones = list(LIMITACIONES_FIJAS) + list(datos.get("limitaciones") or [])
+    if narrativa is not None:
+        limitaciones.append(LIMITACION_NARRATIVA)
     if narrativa is None and narrativa_pedida:
         limitaciones.append(
             "Informe sin narrativa: el analista no respondió; solo cifras calculadas."

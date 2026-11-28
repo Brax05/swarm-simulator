@@ -8,7 +8,14 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.analyst import AVISO, informe_final, modelo_narrativa, resumir, texto_resumen
+from app.analyst import (
+    AVISO,
+    LIMITACION_NARRATIVA,
+    informe_final,
+    modelo_narrativa,
+    resumir,
+    texto_resumen,
+)
 from app.bus import BusEventos
 from app.componentes import componentes_por_defecto
 from app.config import ParametrosRegla, Settings
@@ -90,6 +97,7 @@ async def test_lider_evidente_y_narrativa_en_el_informe(tmp_path: Path) -> None:
     assert informe.lideres[0].motivo.startswith("Influyó a01. (")  # narrativa + cifras calculadas
     assert informe.resumen.startswith("La empresa concentró el debate. Distribución final")
     assert "Pocas rondas." in informe.limitaciones
+    assert LIMITACION_NARRATIVA in informe.limitaciones
     assert [i.tipo for i in informe.intervenciones] == ["EVENTO_EXTERNO"]
     # El analista solo vio el resumen calculado, no el log
     [prompt] = mock.prompts_de("analista")
