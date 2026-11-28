@@ -134,7 +134,8 @@ def test_estructura_secciones_directiva_y_mensajes_dirigidos() -> None:
         directiva="Convence a los vecinos de exigir una auditoría independiente.",
     )
     assert (
-        "Agenda personal (no la reveles a nadie ni la menciones):" in con_dir.mensajes[0]["content"]
+        "Agenda personal: " in con_dir.mensajes[0]["content"]
+        and "Persíguela activamente" in con_dir.mensajes[0]["content"]
     )
     assert "Agenda personal" not in con_dir.mensajes[1]["content"]
     assert "Ninguno." in con_dir.mensajes[1]["content"]
