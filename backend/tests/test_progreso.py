@@ -16,6 +16,7 @@ from scripts.progreso import (
     duracion,
     estado_bateria,
     informe,
+    raiz_principal,
     ultimo_inicio_en_registro,
 )
 
@@ -79,3 +80,7 @@ def test_registro_y_formatos(tmp_path: Path) -> None:
     assert ultimo_inicio_en_registro(tmp_path / "no_existe.log") is None
     assert barra(0.5, 10) == "█████░░░░░"
     assert (duracion(150), duracion(3 * 3600 + 300)) == ("2 min", "3 h 05 min")
+
+
+def test_fuera_de_un_repositorio_usa_la_carpeta_dada(tmp_path: Path) -> None:
+    assert raiz_principal(tmp_path) == tmp_path

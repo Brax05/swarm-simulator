@@ -17,15 +17,35 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import subprocess
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from scripts.experimentos import RAIZ, RESULTADOS, cargar_experimento, clave, grilla
+from scripts.experimentos import RAIZ, cargar_experimento, clave, grilla
 
-EXPERIMENTOS = RAIZ / "experimentos"
-REGISTRO = RAIZ / "backend" / "data" / "bateria.log"
+
+def raiz_principal(desde: Path = RAIZ) -> Path:
+    """La carpeta principal del repositorio, aunque esto se ejecute desde otro worktree.
+
+    La batería escribe sus resultados en la carpeta principal; un worktree (por ejemplo, el de
+    Claude o el de Gemini) no los tiene, y el progreso se vería siempre en 0.
+    """
+    try:
+        comun = subprocess.run(
+            ["git", "-C", str(desde), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True, text=True, check=True, timeout=5,
+        ).stdout.strip()  # fmt: skip
+    except (OSError, subprocess.SubprocessError):
+        return desde
+    return Path(comun).parent if comun else desde
+
+
+PRINCIPAL = raiz_principal()
+EXPERIMENTOS = PRINCIPAL / "experimentos"
+RESULTADOS = EXPERIMENTOS / "resultados"
+REGISTRO = PRINCIPAL / "backend" / "data" / "bateria.log"
 ORDEN = (
     "e1_regla", "e5_sensibilidad", "e2_repeticion", "e3_modelo",
     "e6_posicion_minera_valle", "e6_posicion_huelga_reparto",
@@ -225,7 +245,8 @@ def main() -> None:
         return
     try:
         while True:
-            pie = f"\n\nSe actualiza cada {args.seguir} s · Ctrl+C para salir"
+            pie = (f"\n\nResultados en {RESULTADOS}\n"
+                   f"Se actualiza cada {args.seguir} s · Ctrl+C para salir")  # fmt: skip
             print("\033[2J\033[H" + mostrar() + pie, flush=True)
             time.sleep(args.seguir)
     except KeyboardInterrupt:
