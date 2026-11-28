@@ -53,12 +53,16 @@ export function LiveFeed({ acciones, onSeleccionarAgente, intervenciones = [] }:
     );
   }, [accionesVisibles, intervenciones, filtroAgente, filtroAccion]);
 
+  // Dónde dejó la lista el último desplazamiento automático.
+  const posicionAutomaticaRef = useRef<number>(0);
+
   useEffect(() => {
     const el = listaRef.current;
     if (!el || !seguirAlFinalRef.current) {
       return;
     }
     el.scrollTop = el.scrollHeight;
+    posicionAutomaticaRef.current = el.scrollTop;
   }, [elementos.length]);
 
   function manejarScroll() {
@@ -66,8 +70,16 @@ export function LiveFeed({ acciones, onSeleccionarAgente, intervenciones = [] }:
     if (!el) {
       return;
     }
+    // El evento de un desplazamiento automático llega tarde: si entretanto se agregaron
+    // publicaciones, la lista ya no está "en el fondo", pero el usuario no subió. Solo se deja
+    // de seguir el final si la lista quedó por encima de donde la dejó el desplazamiento
+    // automático, y se vuelve a seguir al bajar hasta el fondo.
     const distanciaAlFondo = el.scrollHeight - el.scrollTop - el.clientHeight;
-    seguirAlFinalRef.current = distanciaAlFondo <= UMBRAL_FONDO_PX;
+    const subioElUsuario = el.scrollTop < posicionAutomaticaRef.current - 1;
+    seguirAlFinalRef.current = distanciaAlFondo <= UMBRAL_FONDO_PX || !subioElUsuario;
+    if (!seguirAlFinalRef.current) {
+      posicionAutomaticaRef.current = Infinity;
+    }
   }
 
   return (
