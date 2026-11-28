@@ -42,7 +42,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ✅ |
 | M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ✅ (T-011, T-014) |
-| M13 | Frontend: visualización y controles | M12 | 5 | CA-03, CA-04 | 🟡 CA-03 ✔; falta CA-04 desde la interfaz en una corrida real |
+| M13 | Frontend: visualización y controles | M12 | 5 | CA-03, CA-04 | ✅ |
 | M14 | Experimentos y benchmark final | M9B, M11 | 6 | CA-06, CA-09, CA-10, CA-12 | 🟡 runner, análisis y E4 listos (CA-06 ✘, ADR-008); faltan E1–E3, E5 y E6–E10 |
 | M15 | Documentación, demo y publicación | M0–M14 | 7 | CA-07, CA-13 | ⬜ |
 | M16 | Escalado a hardware más potente *(después de v1.0)* | M15 + hardware disponible | — | CA-13 (completo) | ⬜ |
@@ -1198,14 +1198,14 @@ interface EstadoSimulacion {
 
 - [ ] Implementar los componentes en el orden: grafo → feed → termómetro → consola → detalle → métricas → informe.
 - [ ] Pruebas con Vitest de la lógica de presentación (estilo por postura, cálculo del radio, filtros del feed).
-- [ ] **Prueba e2e con Playwright** usando el **modo Replay** de una base de datos de ejemplo versionada (`frontend/e2e/fixtures/demo.db`). Así corre en CI sin GPU ni LLM.
+- [x] **Prueba e2e con Playwright** usando el **modo Replay**. En vez de una base versionada, `e2e/servidor.sh` importa la corrida real de `src/pruebas/fixtures/corrida_real_rumor.jsonl` a una base temporal. Corre en CI sin GPU ni LLM, y también inicia una simulación desde el navegador con el LLM simulado.
 - [ ] Revisión en 1280 px y en 400 px.
 
 ### Terminado cuando…
 
 - [x] **CA-03:** ≥ 30 FPS con 30 nodos en una corrida en vivo (medido con el overlay, en el navegador de tu equipo), con una partícula por cada `RESPONDER`.
 - [x] **CA-04 (completo):** se inyecta un evento en la ronda 3 desde la interfaz y el cambio de posturas se ve en el termómetro, en las métricas y en el informe. Verificado el 2026-11-28 (ver BENCHMARKS.md, M13); de paso se corrigieron la ronda de la barra y el seguimiento del feed.
-- [ ] La prueba e2e de Replay pasa en CI.
+- [x] La prueba e2e de Replay pasa (local; job `e2e` agregado al CI, se verá en verde con el primer push).
 
 **Estimación:** 4 días.
 

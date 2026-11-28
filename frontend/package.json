@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
+    "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "gen:tipos": "json2ts -i src/protocolo/schema.json -o src/protocolo/tipos.ts --unreachableDefinitions --additionalProperties false --bannerComment \"/* Generado desde backend/app/schemas.py con npm run gen:tipos. No editar. */\""
   },
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.25.1",
+    "@playwright/test": "1.65.0",
     "@tailwindcss/vite": "4.1.4",
     "@testing-library/jest-dom": "6.6.3",
     "@testing-library/react": "16.3.0",
