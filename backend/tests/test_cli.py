@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -95,6 +96,11 @@ def test_simular_listar_y_eventos_con_mock(
     assert main(["eventos", run_id, "--desde", "1"]) == 0
     lineas = capsys.readouterr().out.splitlines()
     assert lineas[0].startswith("#2 ") and any("── Ronda 2" in x for x in lineas)
+
+    assert main(["eventos", run_id, "--json"]) == 0
+    envolturas = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
+    assert [e["seq"] for e in envolturas] == list(range(1, len(envolturas) + 1))
+    assert envolturas[0]["type"] == "SIMULATION_INIT" and envolturas[-1]["type"] == "FINAL_REPORT"
 
     assert main(["eventos", "no-existe"]) == 1
 
