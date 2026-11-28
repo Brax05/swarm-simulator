@@ -325,3 +325,37 @@ async def test_rendimiento_10000_eventos_en_menos_de_5s(tmp_path: Path) -> None:
         assert duracion < 5.0, f"10 000 eventos tardaron {duracion:.3f} s (límite 5.0 s)"
     finally:
         await repo.cerrar()
+
+
+async def test_si_el_commit_falla_no_queda_un_evento_huerfano(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """El INSERT se ejecuta pero el commit falla: el evento no debe guardarse más tarde."""
+    repo = await Repositorio.abrir(tmp_path / "fallo_commit.db")
+    try:
+        run_id = nuevo_run_id()
+        await repo.crear_simulacion(run_id, "Texto", 1, {})
+        await repo.anexar_evento(run_id, _error(1))
+
+        commit_real = repo._conn.commit
+        fallo_pendiente = True
+
+        async def commit_con_fallo() -> None:
+            nonlocal fallo_pendiente
+            if fallo_pendiente:
+                fallo_pendiente = False
+                raise sqlite3.OperationalError("commit interrumpido")
+            await commit_real()
+
+        monkeypatch.setattr(repo._conn, "commit", commit_con_fallo)
+        with pytest.raises(sqlite3.OperationalError, match="commit interrumpido"):
+            await repo.anexar_evento(run_id, _error(2))
+
+        reintento = await repo.anexar_evento(run_id, _error(3))
+        assert reintento.seq == 2
+        eventos = [e async for e in repo.eventos_desde(run_id)]
+        assert [e.seq for e in eventos] == [1, 2]
+        assert eventos[1].payload == _error(3)  # el evento fallido no reapareció
+    finally:
+        await repo.cerrar()

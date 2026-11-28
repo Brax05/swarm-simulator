@@ -180,14 +180,20 @@ class Repositorio:
             )
 
             async with self._lock_escritura:
-                await self._conn.execute(
-                    """
-                    INSERT INTO events (run_id, seq, tipo, ts, payload)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
-                    (run_id, siguiente_seq, envoltura.type, ts, payload_json),
-                )
-                await self._conn.commit()
+                try:
+                    await self._conn.execute(
+                        """
+                        INSERT INTO events (run_id, seq, tipo, ts, payload)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
+                        (run_id, siguiente_seq, envoltura.type, ts, payload_json),
+                    )
+                    await self._conn.commit()
+                except Exception:
+                    # Sin esto, un INSERT ejecutado cuyo commit falló quedaría en la transacción
+                    # abierta y el siguiente commit lo guardaría con un seq que se reutilizará.
+                    await self._conn.rollback()
+                    raise
 
             self._contadores_seq[run_id] = siguiente_seq
             return envoltura
