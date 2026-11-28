@@ -125,3 +125,39 @@ def test_simular_listar_y_eventos_con_mock(
 def test_evento_mal_formado_sale_con_codigo_2(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["simular", "--escenario", str(ESCENARIO), "--mock", "--evento", "malo"]) == 2
     assert "Evento inválido" in capsys.readouterr().err
+
+
+FIXTURES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "pruebas" / "fixtures"
+
+
+def test_importar_corrida_exportada_es_identica(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("SIM_DB_PATH", str(tmp_path / "demo.db"))
+    archivo = FIXTURES / "corrida_real_rumor.jsonl"
+    assert main(["importar", str(archivo)]) == 0
+    run_id = json.loads(archivo.read_text(encoding="utf-8").splitlines()[0])["run_id"]
+    assert run_id in capsys.readouterr().out
+    assert main(["eventos", run_id, "--json"]) == 0
+    reexportado = capsys.readouterr().out.splitlines()
+    originales = archivo.read_text(encoding="utf-8").splitlines()
+    assert [json.loads(x) for x in reexportado] == [json.loads(x) for x in originales]
+    assert main(["listar"]) == 0
+    assert "completada" in capsys.readouterr().out
+    assert main(["importar", str(archivo)]) == 1  # ya existe
+
+
+@pytest.mark.parametrize(
+    ("contenido", "mensaje"),
+    [("", "vacío"), ("no es json", "línea 1"), ("__saltar__", "seq")],
+)
+def test_importar_rechaza_archivos_invalidos(
+    tmp_path: Path, contenido: str, mensaje: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    if contenido == "__saltar__":  # falta el evento 2
+        lineas = (FIXTURES / "corrida_real_rumor.jsonl").read_text(encoding="utf-8").splitlines()
+        contenido = "\n".join([lineas[0], *lineas[2:]])
+    ruta = tmp_path / "malo.jsonl"
+    ruta.write_text(contenido, encoding="utf-8")
+    assert main(["importar", str(ruta)]) == 2
+    assert mensaje in capsys.readouterr().err

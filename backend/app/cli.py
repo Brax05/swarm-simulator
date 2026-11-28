@@ -9,6 +9,7 @@ Uso (desde backend/):
     uv run python -m app.cli listar
     uv run python -m app.cli eventos RUN_ID [--desde 0] [--json]
     uv run python -m app.cli informe RUN_ID [--narrativa] [--json] [--exportar [CARPETA]]
+    uv run python -m app.cli importar ARCHIVO.jsonl
 
 `--evento` es `ronda:texto:dirección:intensidad` (dirección en [-1, 1], intensidad en [0, 1]) y
 se puede repetir. Sin `--mock` hace falta `ollama serve` con el perfil activo (`SIM_PERFIL`).
@@ -25,6 +26,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from app.analyst import informe_final, narrar, resumir, texto_resumen
 from app.bus import BusEventos
 from app.componentes import componentes_por_defecto
@@ -33,7 +36,14 @@ from app.database import Repositorio
 from app.informe import exportar
 from app.intervenciones import ErrorIntervencion, cargar_intervenciones
 from app.llm_client import crear_cliente
-from app.schemas import Envoltura, EstadoRumor, Intervencion, Postura
+from app.schemas import (
+    ADAPTADOR_ENVOLTURA,
+    Envoltura,
+    EstadoRumor,
+    Intervencion,
+    Postura,
+    SimulationInit,
+)
 from app.simulator import ConfigCorrida, EventoExterno, Simulacion
 
 CARPETA_REPORTES = Path(__file__).resolve().parents[2] / "reportes"
@@ -297,6 +307,48 @@ async def informe(
     return 0
 
 
+def leer_jsonl(texto: str, nombre: str) -> list[Envoltura]:
+    """Valida una corrida exportada con `eventos --json`: una sola corrida, seq 1, 2, 3…"""
+    envolturas = []
+    for n, linea in enumerate(texto.splitlines(), start=1):
+        if not linea.strip():
+            continue
+        try:
+            envolturas.append(ADAPTADOR_ENVOLTURA.validate_json(linea))
+        except ValidationError as error:
+            raise ErrorArgumento(f"{nombre}, línea {n}: no es una envoltura válida") from error
+    if not envolturas:
+        raise ErrorArgumento(f"{nombre} está vacío")
+    if len({e.run_id for e in envolturas}) != 1:
+        raise ErrorArgumento(f"{nombre} mezcla eventos de varias corridas")
+    if [e.seq for e in envolturas] != list(range(1, len(envolturas) + 1)):
+        raise ErrorArgumento(f"{nombre}: los seq deben ser 1, 2, 3… sin huecos")
+    if not isinstance(envolturas[0].payload, SimulationInit):
+        raise ErrorArgumento(f"{nombre}: el primer evento debe ser SIMULATION_INIT")
+    return envolturas
+
+
+async def importar(settings: Settings, envolturas: list[Envoltura], origen: str) -> int:
+    """Carga una corrida exportada para verla con Replay (por ejemplo, la demo sin GPU)."""
+    run_id = envolturas[0].run_id
+    init = envolturas[0].payload
+    assert isinstance(init, SimulationInit)
+    repo = await Repositorio.abrir(settings.db_path)
+    try:
+        if await repo.obtener_simulacion(run_id) is not None:
+            print(f"La corrida {run_id} ya está en {settings.db_path}.", file=sys.stderr)
+            return 1
+        config = init.config | {"importada_de": origen}
+        await repo.crear_simulacion(run_id, f"(importada de {origen})", init.semilla, config)
+        await repo.importar_eventos(envolturas)
+        terminada = envolturas[-1].type == "FINAL_REPORT"
+        await repo.actualizar_estado(run_id, "completada" if terminada else "cancelada")
+    finally:
+        await repo.cerrar()
+    print(f"Importada {run_id}: {len(envolturas)} eventos en {settings.db_path}.")
+    return 0
+
+
 def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m app.cli", description=__doc__,
@@ -320,6 +372,8 @@ def construir_parser() -> argparse.ArgumentParser:
     e.add_argument("run_id")
     e.add_argument("--desde", type=int, default=0, help="mostrar solo eventos con seq mayor")
     e.add_argument("--json", action="store_true", help="una envoltura JSON por línea (JSONL)")
+    m = sub.add_parser("importar", help="carga una corrida exportada con eventos --json")
+    m.add_argument("archivo", type=Path)
     i = sub.add_parser("informe", help="resumen calculado de una corrida guardada (M11)")
     i.add_argument("run_id")
     i.add_argument("--narrativa", action="store_true", help="pedir la narrativa al analista (LLM)")
@@ -342,6 +396,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return asyncio.run(simular(args, texto, intervenciones))
         if args.comando == "listar":
             return asyncio.run(listar(Settings()))
+        if args.comando == "importar":
+            texto = args.archivo.read_text(encoding="utf-8")
+            envolturas = leer_jsonl(texto, args.archivo.name)
+            return asyncio.run(importar(Settings(), envolturas, args.archivo.name))
         if args.comando == "informe":
             carpeta = None
             if args.exportar is not None:
