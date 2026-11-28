@@ -1,0 +1,12 @@
+# Experimento de juguete para probar el runner con --mock (no usar para resultados).
+nombre: prueba_minima
+descripcion: "Dos condiciones, un escenario, dos semillas; con gemela"
+agentes: 6
+rondas: 3
+escenarios: [minera_valle]
+semillas: [1, 2]
+gemela: true
+condiciones:
+  - id: control
+  - id: rumor
+    intervenciones: intervenciones/rumor_central.yaml
