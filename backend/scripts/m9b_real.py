@@ -12,8 +12,9 @@ Para cada uno guarda un resumen en `docs/benchmarks/m9b/<experimento>.json`. Ade
 
 - **Adherencia:** un juez evalúa cada publicación del agente con directiva (¿la cumple?).
 - **Juez de rumores:** se clasifican **todas** las publicaciones desde que existe el rumor (no
-  solo las candidatas del prefiltro) y se guardan en `docs/benchmarks/m9b/juez.jsonl`, con una
-  columna vacía `etiqueta_humana` para etiquetar a mano 50 y medir el acierto. También muestra
+  solo las candidatas del prefiltro) y se guardan en
+  `docs/benchmarks/m9b/juez_<experimento>.jsonl`, con una columna vacía `etiqueta_humana`
+  para etiquetar a mano 50 y medir el acierto. También muestra
   cuántas publicaciones que el juez marca como mención no habían pasado el prefiltro.
 
 Requiere `ollama serve` con el perfil activo. Uso (desde backend/):
@@ -222,7 +223,6 @@ async def principal(experimentos: list[str], agentes: int, rondas: int) -> None:
     settings = Settings()
     SALIDA.mkdir(parents=True, exist_ok=True)
     repo = await Repositorio.abrir(SALIDA / "m9b.db")
-    todas: list[dict[str, Any]] = []
     try:
         for nombre in experimentos:
             print(f"[{nombre}] corriendo…", flush=True)
@@ -230,7 +230,11 @@ async def principal(experimentos: list[str], agentes: int, rondas: int) -> None:
             (SALIDA / f"{nombre}.json").write_text(
                 json.dumps(asdict(resultado), ensure_ascii=False, indent=2), encoding="utf-8"
             )
-            todas += filas
+            ruta_juez = SALIDA / f"juez_{nombre}.jsonl"
+            with ruta_juez.open("w", encoding="utf-8") as archivo:
+                for fila in filas:
+                    archivo.write(json.dumps(fila, ensure_ascii=False) + "\n")
+            print(f"  {len(filas)} publicaciones clasificadas en {ruta_juez.name}", flush=True)
             r = resultado
             print(f"  {r.estado}: intervenido {r.agente_intervenido}, puntajes "
                   f"{[round(x, 2) for x in r.puntajes_intervenido]}", flush=True)  # fmt: skip
@@ -245,10 +249,6 @@ async def principal(experimentos: list[str], agentes: int, rondas: int) -> None:
                       "fuera del prefiltro", flush=True)  # fmt: skip
     finally:
         await repo.cerrar()
-    with (SALIDA / "juez.jsonl").open("w", encoding="utf-8") as archivo:
-        for fila in todas:
-            archivo.write(json.dumps(fila, ensure_ascii=False) + "\n")
-    print(f"\n{len(todas)} publicaciones clasificadas en {SALIDA / 'juez.jsonl'}")
 
 
 def main() -> None:
