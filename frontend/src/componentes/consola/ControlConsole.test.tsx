@@ -161,3 +161,17 @@ describe('ControlConsole', () => {
     });
   });
 });
+
+describe('ControlConsole con datos que llegan después', () => {
+  it('toma el primer escenario cuando llegan por REST', () => {
+    const props = {
+      modelos: [], maxAgentes: 30, enCurso: false, pausado: false, simulaciones: [], onEnviar: () => undefined,
+    };
+    const { rerender } = render(<ControlConsole escenarios={[]} {...props} />);
+    expect(screen.getByLabelText('Texto semilla')).toHaveValue('');
+    const texto = 'Texto del escenario de prueba, con más de cincuenta caracteres para ser válido.';
+    rerender(<ControlConsole escenarios={[{ id: 'minera_valle', titulo: 'Minera', texto }]} {...props} />);
+    expect(screen.getByLabelText('Texto semilla')).toHaveValue(texto);
+  });
+});
+

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Comando, Variante } from '../../protocolo/tipos';
 import { FormularioIntervenciones, type AgenteElegible } from './FormularioIntervenciones';
 
@@ -83,6 +83,14 @@ export function ControlConsole({
   const primerEscenario = escenarios[0];
   const [escenarioId, setEscenarioId] = useState<string>(primerEscenario?.id ?? '');
   const [textoSemilla, setTextoSemilla] = useState<string>(primerEscenario?.texto ?? '');
+  // Con el backend real los escenarios llegan por REST después de montar: si todavía no se
+  // eligió ninguno, se toma el primero (si no, el texto quedaba vacío y "Iniciar" fallaba).
+  useEffect(() => {
+    if (!escenarioId && primerEscenario) {
+      setEscenarioId(primerEscenario.id);
+      setTextoSemilla((previo) => previo || primerEscenario.texto);
+    }
+  }, [primerEscenario, escenarioId]);
   const [agentesInput, setAgentesInput] = useState<string>(
     String(Math.min(20, Math.max(minAgentes, maxAgentes))),
   );
