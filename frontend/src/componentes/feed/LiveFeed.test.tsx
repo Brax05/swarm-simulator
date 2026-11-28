@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { AccionVista } from '../../estado/vista';
@@ -85,5 +85,60 @@ describe('LiveFeed', () => {
     expect(items).toHaveLength(300);
     expect(items[0]).toHaveTextContent('Publicación número 51');
     expect(items[299]).toHaveTextContent('Publicación número 350');
+  });
+
+  describe('sigue el final de la lista', () => {
+    // jsdom no calcula layout: se simulan la altura del contenido y la posición del scroll.
+    function simularScroll(lista: HTMLElement) {
+      const medidas = { top: 0, alto: 0 };
+      Object.defineProperty(lista, 'scrollTop', {
+        configurable: true,
+        get: () => medidas.top,
+        set: (v: number) => {
+          medidas.top = v;
+        },
+      });
+      Object.defineProperty(lista, 'scrollHeight', { configurable: true, get: () => medidas.alto });
+      Object.defineProperty(lista, 'clientHeight', { configurable: true, get: () => 460 });
+      return medidas;
+    }
+
+    it('aunque el evento de scroll llegue después de nuevas publicaciones', () => {
+      const acciones = Array.from({ length: 10 }, (_, i) => crearAccion(i + 1));
+      const { rerender } = render(<LiveFeed acciones={acciones.slice(0, 2)} />);
+      const lista = screen.getByRole('list', { name: /Publicaciones/i }).parentElement!;
+      const medidas = simularScroll(lista);
+
+      medidas.alto = 1000;
+      rerender(<LiveFeed acciones={acciones.slice(0, 3)} />);
+      expect(medidas.top).toBe(1000);
+
+      // Llegan más publicaciones antes del evento de scroll del desplazamiento anterior.
+      medidas.alto = 2000;
+      fireEvent.scroll(lista);
+      rerender(<LiveFeed acciones={acciones.slice(0, 4)} />);
+      expect(medidas.top).toBe(2000);
+    });
+
+    it('deja de seguirlo si el usuario sube, y vuelve al bajar hasta el fondo', () => {
+      const acciones = Array.from({ length: 10 }, (_, i) => crearAccion(i + 1));
+      const { rerender } = render(<LiveFeed acciones={acciones.slice(0, 2)} />);
+      const lista = screen.getByRole('list', { name: /Publicaciones/i }).parentElement!;
+      const medidas = simularScroll(lista);
+
+      medidas.alto = 1000;
+      rerender(<LiveFeed acciones={acciones.slice(0, 3)} />);
+      medidas.top = 200; // el usuario sube a leer
+      fireEvent.scroll(lista);
+      medidas.alto = 1500;
+      rerender(<LiveFeed acciones={acciones.slice(0, 4)} />);
+      expect(medidas.top).toBe(200);
+
+      medidas.top = 1500 - 460; // baja hasta el fondo
+      fireEvent.scroll(lista);
+      medidas.alto = 1800;
+      rerender(<LiveFeed acciones={acciones.slice(0, 5)} />);
+      expect(medidas.top).toBe(1800);
+    });
   });
 });

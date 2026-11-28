@@ -119,7 +119,8 @@ export function useFuenteReal(): DatosVista {
     onEnviar({
       type: 'REPLAY',
       run_id: runId,
-      velocidad: Number.isFinite(velocidad) ? velocidad : 5,
+      // El backend acepta de 0,25× a 10×: un enlace fuera de rango se ajusta en vez de fallar.
+      velocidad: Number.isFinite(velocidad) ? Math.min(10, Math.max(0.25, velocidad)) : 5,
     });
   }, [conexion, replayPedido]); // eslint-disable-line react-hooks/exhaustive-deps
 
