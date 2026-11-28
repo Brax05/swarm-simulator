@@ -1,22 +1,22 @@
-# Configuración elegida por scripts/benchmark.py el 2026-11-28 (ver docs/BENCHMARKS.md y ADR-002).
-# agentes/juez: los fija el benchmark (muchas llamadas por ronda → rendimiento).
-# extraccion/analista: elegidos por calidad (una llamada por corrida); el benchmark no los toca.
+# Medido el 2026-11-28 (docs/BENCHMARKS.md). Decisión en ADR-002 (revisada tras la primera
+# simulación real): qwen2.5:7b en todos los roles, paralelo 2, caché KV q8_0, 100 % en GPU.
+# El benchmark ya no reescribe este archivo salvo con --actualizar-perfil.
 nombre: laptop-6gb
 descripcion: NVIDIA RTX 3060 Laptop 6 GB + 32 GB RAM
 endpoints:
 - url: http://localhost:11434
   backend: ollama
-  paralelo: 3
+  paralelo: 2
 modelos:
-  agentes: qwen2.5:3b
+  agentes: qwen2.5:7b
   extraccion: qwen2.5:7b
-  juez: qwen2.5:3b
+  juez: qwen2.5:7b
   analista: qwen2.5:7b
 num_ctx: 3072
 max_agentes: 30
 entorno_servidor:
-  OLLAMA_NUM_PARALLEL: '3'
+  OLLAMA_NUM_PARALLEL: '2'
   OLLAMA_MAX_LOADED_MODELS: '1'
   OLLAMA_FLASH_ATTENTION: '1'
-  OLLAMA_KV_CACHE_TYPE: f16
+  OLLAMA_KV_CACHE_TYPE: q8_0
 medido_en: '2026-11-28'

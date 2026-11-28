@@ -402,6 +402,12 @@ def main() -> None:
     parser.add_argument(
         "--no-escribir", action="store_true", help="no tocar BENCHMARKS.md ni el perfil"
     )
+    parser.add_argument(
+        "--actualizar-perfil",
+        action="store_true",
+        help="escribir la ganadora en el perfil (por defecto no: la elección final también "
+        "considera la calidad medida en M9, ADR-002)",
+    )
     args = parser.parse_args()
 
     if servidor_activo(f"http://127.0.0.1:{args.puerto}"):
@@ -451,7 +457,9 @@ def main() -> None:
     ARCHIVO_BENCHMARKS.write_text(
         reemplazar_seccion(texto, tabla_markdown(mediciones, ganadora, razon)), encoding="utf-8"
     )
-    if ganadora:
+    if ganadora and not args.actualizar_perfil:
+        print(f"Perfil {args.perfil} sin cambios (usa --actualizar-perfil para escribirla).")
+    elif ganadora:
         perfil = perfil_con_ganadora(cargar_perfil(args.perfil), ganadora)
         cabecera = (
             f"# Configuración elegida por scripts/benchmark.py el {ganadora.fecha} "
