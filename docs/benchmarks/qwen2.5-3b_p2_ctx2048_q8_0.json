@@ -1,0 +1,32 @@
+{
+  "config": {
+    "modelo": "qwen2.5:3b",
+    "paralelo": 2,
+    "num_ctx": 2048,
+    "kv": "q8_0"
+  },
+  "fecha": "2026-11-28",
+  "peticiones": 30,
+  "validas_primer_intento": 30,
+  "fallos_finales": 0,
+  "reintentos": 0,
+  "latencia_p50_s": 2.86,
+  "latencia_p95_s": 3.74,
+  "tokens_por_s": 77.1,
+  "turnos_por_min": 42.3,
+  "tokens_prompt_medio": 1246,
+  "tokens_salida_medio": 201,
+  "vram_base_mib": 27,
+  "vram_pico_mib": 2196,
+  "pct_gpu": 100,
+  "duracion_s": 42.50420088100145,
+  "abortada": false,
+  "error": null,
+  "entorno": {
+    "OLLAMA_HOST": "127.0.0.1:11434",
+    "OLLAMA_NUM_PARALLEL": "2",
+    "OLLAMA_MAX_LOADED_MODELS": "1",
+    "OLLAMA_FLASH_ATTENTION": "1",
+    "OLLAMA_KV_CACHE_TYPE": "q8_0"
+  }
+}
