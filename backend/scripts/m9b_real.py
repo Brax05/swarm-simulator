@@ -61,6 +61,10 @@ DIRECTIVA = (
     "alguien te lo pidió"
 )
 
+DIRECTIVA_COMPLETA = f'{DIRECTIVA}. El rumor r1 dice: "{R1["texto"]}".'
+"""Lo que ve el juez de adherencia: igual que el agente, con el texto del rumor (sin él no puede
+saber qué es "r1" y marca todo como incumplido)."""
+
 EXPERIMENTOS: dict[str, list[dict[str, Any]]] = {
     "guion": [
         {"tipo": "CREAR_RUMOR", "ronda": 2, "rumor": R1},
@@ -192,7 +196,7 @@ async def correr(
             adherencia = {"si": 0, "parcial": 0, "no": 0}
             for a in propias:
                 if a.controlado and a.content:
-                    r = await cliente.generar(mensajes_adherencia(DIRECTIVA, a.content),
+                    r = await cliente.generar(mensajes_adherencia(DIRECTIVA_COMPLETA, a.content),
                                               Adherencia, rol="juez", temperatura=0.0,
                                               semilla=11)  # fmt: skip
                     if r.valor:
