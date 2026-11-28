@@ -119,3 +119,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | T-009 aprobada e integrada (CI de frontend; Claude agregó `scripts/` a mypy). T-011 asignada: estado y hook del WebSocket, con una fixture de la primera corrida real. `src/estado/` y `src/hooks/` pasan a Gemini |
 | 2026-11-28 | Agentes en qwen2.5:7b (ADR-002 revisada). M9B y M11 (parte 1) listos en la rama de Claude, a la espera de la compuerta de M9. T-012 asignada |
 | 2026-11-28 | **M9 ✅**: CA-02 (10 corridas reales, 0 fallos de esquema, 0,3 % de reintentos) y CA-04 (evento en el 100 % de la ronda 4). M9B y M11 parte 1 fusionados en `main`. T-012 desbloqueada |
+| 2026-11-28 | Claude ajustó `app/prompts_turno.py` (de T-008): la instrucción explica cuándo usar RESPONDER (medido: respuestas 3 % → 7 % sin perder coherencia). `tests/conftest.py` impide que una prueba sin la marca `gpu` use el LLM real |
