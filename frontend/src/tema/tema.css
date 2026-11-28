@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  /* Superficies y tipografía — Modo claro (contraste AA >= 4.5:1) */
+  --bg-pagina: #f8fafc;
+  --bg-superficie: #ffffff;
+  --bg-elevado: #f1f5f9;
+  --texto-principal: #0f172a;
+  --texto-secundario: #475569;
+  --borde-suave: #cbd5e1;
+  --foco-anillo: #1d4ed8;
+
+  /* Aviso fijo de simulación (§16) */
+  --aviso-bg: #fef3c7;
+  --aviso-borde: #b45309;
+  --aviso-texto: #78350f;
+
+  /* Colores canónicos por postura (§9) */
+  --postura-a-favor: #10B981;
+  --postura-en-contra: #EF4444;
+  --postura-neutral: #64748B;
+  --postura-esceptico: #F59E0B;
+
+  /* Fondos y textos accesibles (AA) para indicadores de postura */
+  --postura-a-favor-fondo: #ecfdf5;
+  --postura-a-favor-texto: #065f46;
+  --postura-en-contra-fondo: #fef2f2;
+  --postura-en-contra-texto: #991b1b;
+  --postura-neutral-fondo: #f1f5f9;
+  --postura-neutral-texto: #334155;
+  --postura-esceptico-fondo: #fffbeb;
+  --postura-esceptico-texto: #92400e;
+
+  /* Estilo de borde por postura (§9 — accesibilidad sin depender solo del color) */
+  --borde-a-favor: solid;
+  --borde-en-contra: double;
+  --borde-neutral: dotted;
+  --borde-esceptico: dashed;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-pagina: #0b1120;
+    --bg-superficie: #111827;
+    --bg-elevado: #1e293b;
+    --texto-principal: #f8fafc;
+    --texto-secundario: #cbd5e1;
+    --borde-suave: #334155;
+    --foco-anillo: #60a5fa;
+
+    --aviso-bg: #451a03;
+    --aviso-borde: #f59e0b;
+    --aviso-texto: #fef3c7;
+
+    --postura-a-favor-fondo: #064e3b;
+    --postura-a-favor-texto: #a7f3d0;
+    --postura-en-contra-fondo: #7f1d1d;
+    --postura-en-contra-texto: #fecaca;
+    --postura-neutral-fondo: #1e293b;
+    --postura-neutral-texto: #e2e8f0;
+    --postura-esceptico-fondo: #78350f;
+    --postura-esceptico-texto: #fde68a;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-pagina);
+  color: var(--texto-principal);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--foco-anillo);
+  outline-offset: 2px;
+}
+
+/* Indicadores accesibles de postura (color + forma de borde) */
+.postura-a-favor {
+  border-color: var(--postura-a-favor);
+  border-style: var(--borde-a-favor);
+  border-width: 2px;
+  background-color: var(--postura-a-favor-fondo);
+  color: var(--postura-a-favor-texto);
+}
+
+.postura-en-contra {
+  border-color: var(--postura-en-contra);
+  border-style: var(--borde-en-contra);
+  border-width: 4px;
+  background-color: var(--postura-en-contra-fondo);
+  color: var(--postura-en-contra-texto);
+}
+
+.postura-neutral {
+  border-color: var(--postura-neutral);
+  border-style: var(--borde-neutral);
+  border-width: 2px;
+  background-color: var(--postura-neutral-fondo);
+  color: var(--postura-neutral-texto);
+}
+
+.postura-esceptico {
+  border-color: var(--postura-esceptico);
+  border-style: var(--borde-esceptico);
+  border-width: 2px;
+  background-color: var(--postura-esceptico-fondo);
+  color: var(--postura-esceptico-texto);
+}
