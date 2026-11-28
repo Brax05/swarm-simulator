@@ -32,28 +32,30 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 ✅ | `✅ INTEGRADA` |
 | T-005 | Persistencia y bus de eventos (es el módulo M7) | M7 | Gemini | M1 ✅ | `✅ INTEGRADA` |
 | T-006 | Componentes de visualización: grafo, feed y termómetro (M13, parte 1) | M13 | Gemini | T-004 ✅, tipos ✅ | `CAMBIOS` (zoom, altura y etiquetas del grafo) |
-| T-007 | Piezas puras del motor: memoria y selección de mensajes (M9) | M9 | Gemini | M1 ✅ | `ASIGNADA · Gemini` |
-| T-008 | Constructor de prompts de turno con presupuesto de tokens (M9) | M9 | Gemini | M1 ✅, T-002 ✅ | `ASIGNADA · Gemini` |
+| T-007 | Piezas puras del motor: memoria y selección de mensajes (M9) | M9 | Gemini | M1 ✅ | `✅ INTEGRADA` |
+| T-008 | Constructor de prompts de turno con presupuesto de tokens (M9) | M9 | Gemini | M1 ✅, T-002 ✅ | `✅ INTEGRADA` |
 | T-009 | CI del frontend y control de esquemas al día | M12 | Gemini | T-004 ✅ | `ASIGNADA · Gemini` |
 | T-010 | Consola de control, panel de métricas e informe final (M13, parte 2) | M13 | Gemini | T-006 | `ASIGNADA · Gemini` |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
 | — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `✅ INTEGRADA` |
 | — | M2 · Cliente LLM (multi-endpoint) y MockLLM | M2 | Claude | M1 | `✅ INTEGRADA` |
-| — | M3 · Benchmark de hardware | M3 | Claude | M2, T-002 | `ASIGNADA · Claude` (midiendo) |
+| — | M3 · Benchmark de hardware | M3 | Claude | M2, T-002 | `✅ INTEGRADA` (ADR-002) |
 | — | M4 · Regla de opinión | M4 | Claude | M1 | `✅ INTEGRADA` |
-| — | M5 · Graph Builder | M5 | Claude | M2, M3 | `ASIGNADA · Claude` (falta prueba real con GPU) |
-| — | M6 · Agent Factory | M6 | Claude | M4, M5 | `ASIGNADA · Claude` (falta prueba real con GPU) |
+| — | M5 · Graph Builder | M5 | Claude | M2, M3 | `✅ INTEGRADA` (CA-01 real, ADR-006) |
+| — | M6 · Agent Factory | M6 | Claude | M4, M5 | `✅ INTEGRADA` |
 | — | M8 · Métricas por ronda | M8 | Claude | M4 | `✅ INTEGRADA` |
+| — | M9 · Motor de simulación + CLI | M9 | Claude | M2, M4–M8, T-007, T-008 | `ASIGNADA · Claude` (código integrado; faltan las corridas reales de CA-02 y CA-04) |
+| — | M10 · API WebSocket, Replay y reconexión | M10 | Claude | M7, M9 | `✅ INTEGRADA` |
 
 ## Cola de Gemini
 
 Trabaja las tareas en este orden. **Al entregar una, sigue con la siguiente sin esperar la revisión**, cada una en su propia rama (desde `main`, salvo que la tarea diga otra cosa). Si Claude pide cambios en una tarea ya entregada, atiéndelos antes de seguir con la cola.
 
-1. **T-006**: componentes de visualización (en curso).
-2. **T-007**: memoria y selección de mensajes. Prioritaria: desbloquea M9.
-3. **T-008**: prompts de turno. Prioritaria: desbloquea M9.
-4. **T-009**: CI del frontend.
-5. **T-010**: consola, métricas e informe (rama desde `gemini/T-006`).
+1. **T-006 — Revisión pendiente (primero):** aplica los cambios visuales de la sección "Revisión" de `tareas/T-006.md` en la rama `gemini/T-006` antes de seguir. T-010 se apoya en ella.
+2. **T-009**: CI del frontend (en curso).
+3. **T-010**: consola, métricas e informe (rama desde `gemini/T-006` ya revisada).
+
+T-007 y T-008 quedaron integradas sin cambios.
 
 Historial del orden anterior: T-001 → T-002 → T-003 → T-004 → T-005 (todas integradas).
 
@@ -107,3 +109,5 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | Tipos TypeScript del protocolo en main (adelanto de M12). T-006 asignada a Gemini |
 | 2026-11-28 | Cola de Gemini ampliada: T-007, T-008 (piezas del motor M9), T-009 (CI) y T-010 (resto de M13) |
 | 2026-11-28 | T-006 revisada: código y pruebas aprobados; cambios visuales pedidos en el grafo (zoom, altura, colisión de etiquetas) |
+| 2026-11-28 | M3 integrado: agentes y juez en qwen2.5:3b, extracción y analista en 7B (ADR-002). M5, M6, M9 (motor) y M10 integrados; ADR-006 (postura verbal y cuotas) tras el gate de M6 |
+| 2026-11-28 | T-007 y T-008 aprobadas e integradas sin cambios; conectadas al motor en `app/componentes.py`. CLI de M9 lista. Primera simulación real 20×5: 0 fallos de esquema, ~23 s por ronda |
