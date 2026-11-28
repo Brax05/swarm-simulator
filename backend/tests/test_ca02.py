@@ -65,3 +65,13 @@ def test_reemplazar_seccion_inserta_y_luego_reemplaza() -> None:
     segunda = reemplazar_seccion(primera, f"{MARCA_INICIO}\nnuevo\n{MARCA_FIN}")
     assert "Por medir." not in primera and "viejo" not in segunda and "nuevo" in segunda
     assert segunda.count(MARCA_INICIO) == 1 and "### Otra" in segunda
+
+
+def test_cambio_de_posturas_por_el_evento() -> None:
+    from scripts.ca02 import cambio_posturas
+
+    antes = {"A_FAVOR": 0.4, "NEUTRAL": 0.3, "ESCEPTICO": 0.0, "EN_CONTRA": 0.3}
+    despues = {"A_FAVOR": 0.2, "NEUTRAL": 0.2, "ESCEPTICO": 0.2, "EN_CONTRA": 0.4}
+    texto = cambio_posturas([_resultado(distribucion_r2=antes, distribucion_r4=despues)])
+    assert texto.endswith("A_FAVOR -20 pp, EN_CONTRA +10 pp, NEUTRAL -10 pp, ESCEPTICO +20 pp.")
+    assert cambio_posturas([_resultado()]) == ""
