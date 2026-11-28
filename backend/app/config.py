@@ -1,4 +1,4 @@
-"""Configuración y perfiles de hardware (README §11.6).
+"""Configuración y perfiles de hardware (ARQUITECTURA §11.6).
 
 Regla de oro: ningún valor que dependa del hardware (modelo, paralelismo, contexto, máximo
 de agentes, URL del servidor) se escribe fuera del perfil. Así, pasar a otra GPU, a un servidor
@@ -119,7 +119,7 @@ def cargar_perfil(nombre: str, directorio: Path = DIR_PERFILES) -> PerfilHardwar
 
 
 class ParametrosRegla(BaseModel):
-    """Parámetros de la regla de opinión (README §5.3–5.4). Se guardan en cada corrida."""
+    """Parámetros de la regla de opinión (ARQUITECTURA §5.3–5.4). Se guardan en cada corrida."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -157,7 +157,7 @@ class Settings(BaseSettings):
 def configuracion_corrida(
     settings: Settings, perfil: PerfilHardware, regla: ParametrosRegla
 ) -> dict[str, Any]:
-    """Instantánea JSON de la configuración, para guardarla con cada corrida (README §3)."""
+    """Instantánea JSON de la configuración, para guardarla con cada corrida (ARQUITECTURA §3)."""
     return {
         "settings": settings.model_dump(mode="json"),
         "perfil": perfil.model_dump(mode="json"),

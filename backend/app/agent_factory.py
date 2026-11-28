@@ -1,4 +1,4 @@
-"""Población sintética heterogénea a partir de los actores (README §5.1, PLAN M6).
+"""Población sintética heterogénea a partir de los actores (ARQUITECTURA §5.1, PLAN M6).
 
 Convierte cada actor del grafo en un `PerfilAgente` con parámetros sorteados de distribuciones
 fijas, reproducibles con la semilla de la corrida:
@@ -165,7 +165,7 @@ def construir_payload_init(
     semilla: int,
     config: dict[str, Any],
 ) -> SimulationInit:
-    """Payload de `SIMULATION_INIT`: topología inicial, estados y advertencias (README §6.1)."""
+    """Payload de `SIMULATION_INIT`: topología, estados y advertencias (ARQUITECTURA §6.1)."""
     ids = {p.id for p in poblacion.perfiles}
     nodos = [
         NodoInit(

@@ -1,4 +1,4 @@
-"""Regla de opinión y discretización, como funciones puras (README §5.3–5.4).
+"""Regla de opinión y discretización, como funciones puras (ARQUITECTURA §5.3–5.4).
 
 Combina tres modelos clásicos de dinámica de opinión con la persuasión evaluada por el LLM:
 
@@ -10,7 +10,7 @@ Combina tres modelos clásicos de dinámica de opinión con la persuasión evalu
 - **Persuasión:** el LLM califica cada mensaje; un mensaje que no convence no presiona.
 
 Sin I/O ni LLM: todo se puede probar de forma exhaustiva. Las variantes `minima` (DeGroot de la
-v1.1) y `solo_prompt` existen para los experimentos de control (README §10).
+v1.1) y `solo_prompt` existen para los experimentos de control (ARQUITECTURA §10).
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ class RumorCreido:
 def calcular_efecto_rumores(
     x_i: float, susceptibilidad_i: float, rumores: Sequence[RumorCreido]
 ) -> float:
-    """Término de rumores de la regla (README §5.6): `s · Σ fuerza · (dirección − x)`.
+    """Término de rumores de la regla (ARQUITECTURA §5.6): `s · Σ fuerza · (dirección − x)`.
 
     Se suma al delta antes de acotarlo por `delta_max`, igual que los eventos externos. Un
     rumor ya alineado con la opinión del agente (`dirección == x`) no lo mueve.
@@ -149,7 +149,7 @@ def aplicar_regla(
     params: ParametrosRegla,
     efecto_rumores: float = 0.0,
 ) -> ResultadoRegla:
-    """Regla completa (README §5.3).
+    """Regla completa (ARQUITECTURA §5.3).
 
     `delta = s · presión + terquedad · (x⁰ − x) + externo + rumores`, acotado a ±`delta_max`.
     `efecto_rumores` lo calcula M9B; por defecto no hay.
@@ -231,8 +231,9 @@ def actualizar_confianza(
 ) -> float:
     """`c ← c + γ · (acuerdo − 0,5)`, acotado a [0, 1].
 
-    `acuerdo` es la fracción de mensajes cuyo autor está en la misma zona que el agente (README
-    §5.4; "misma zona" generaliza "mismo signo" y resuelve el caso x = 0). Sin mensajes, no cambia.
+    `acuerdo` es la fracción de mensajes cuyo autor está en la misma zona que el agente
+    (ARQUITECTURA §5.4; "misma zona" generaliza "mismo signo" y resuelve el caso x = 0).
+    Sin mensajes, no cambia.
     """
     if not mensajes:
         return c
@@ -242,7 +243,7 @@ def actualizar_confianza(
 
 
 def discretizar(x: float, c: float, tau: float, umbral_confianza: float = 0.5) -> Postura:
-    """Postura discreta (README §5.4): fuera del centro según el signo; en el centro, NEUTRAL
+    """Postura discreta (ARQUITECTURA §5.4): fuera del centro según el signo; en el centro, NEUTRAL
     si la confianza alcanza el umbral y ESCEPTICO si no."""
     z = zona(x, tau)
     if z == 1:

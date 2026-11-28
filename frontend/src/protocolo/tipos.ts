@@ -239,7 +239,7 @@ export type Ts6 = number;
 export type Type14 = "RUMOR_UPDATE";
 export type V8 = 1;
 /**
- * Estados por rumor, al estilo de los modelos epidemiológicos (README §5.6).
+ * Estados por rumor, al estilo de los modelos epidemiológicos (ARQUITECTURA §5.6).
  *
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "EstadoRumor".
@@ -350,7 +350,7 @@ export interface Rumor {
   veracidad: Veracidad;
 }
 /**
- * Parámetros de la regla de opinión (README §5.3–5.4). Se guardan en cada corrida.
+ * Parámetros de la regla de opinión (ARQUITECTURA §5.3–5.4). Se guardan en cada corrida.
  *
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "ParametrosRegla".

@@ -1,4 +1,4 @@
-"""Aplicación FastAPI: WebSocket /ws y API REST (README §6, PLAN M10).
+"""Aplicación FastAPI: WebSocket /ws y API REST (ARQUITECTURA §6, PLAN M10).
 
 - **Una simulación activa a la vez:** es una herramienta de un solo usuario.
 - **Eventos en vivo:** se reparten a los clientes **unidos** a la corrida: quien la inició con
@@ -321,7 +321,7 @@ class Conexion:
         e.tarea = asyncio.create_task(self._correr(e.simulacion, gemela=comando.gemela))
 
     async def _correr(self, simulacion: Simulacion, *, gemela: bool) -> str:
-        """Ejecuta la corrida y, si se pidió, su gemela a continuación (README §5.7). Mientras
+        """Ejecuta la corrida y, si se pidió, su gemela a continuación (ARQUITECTURA §5.7). Mientras
         corre la gemela, es la simulación activa (pausa, eventos y RESUME apuntan a ella)."""
         run_id = await simulacion.ejecutar()
         estado = await self.estado.repo.obtener_simulacion(run_id)

@@ -1,4 +1,4 @@
-"""Agentes controlados, guiones e implantes (README §5.6, PLAN M9B).
+"""Agentes controlados, guiones e implantes (ARQUITECTURA §5.6, PLAN M9B).
 
 `GestorIntervenciones` guarda las intervenciones programadas y las que llegan en vivo, y las
 aplica al inicio de cada ronda, **antes** de la instantánea. El motor le pregunta, turno a

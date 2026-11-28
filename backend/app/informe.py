@@ -1,4 +1,4 @@
-"""Exportación del informe: JSON y gráficos PNG estáticos (README §10, PLAN M11 / T-012)."""
+"""Exportación del informe: JSON y gráficos PNG estáticos (ARQUITECTURA §10, PLAN M11 / T-012)."""
 
 from __future__ import annotations
 

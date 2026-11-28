@@ -1,4 +1,4 @@
-"""Métricas por ronda: entropía, polarización, homogeneización y más (README §10, PLAN M8).
+"""Métricas por ronda: entropía, polarización, homogeneización y más (ARQUITECTURA §10, PLAN M8).
 
 Funciones puras, sin LLM. Las usan el simulador (`ROUND_SUMMARY`), el informe final (M11) y
 los experimentos (M14).
@@ -173,7 +173,7 @@ def resumen_ronda(
     calculadas: Sequence[Postura],
     duracion_s: float,
 ) -> RoundSummary:
-    """Payload completo de `ROUND_SUMMARY` (README §6.1)."""
+    """Payload completo de `ROUND_SUMMARY` (ARQUITECTURA §6.1)."""
     distribucion = distribucion_posturas(posturas)
     return RoundSummary(
         round=ronda,
@@ -205,7 +205,7 @@ def a_filas(resumen: RoundSummary) -> list[tuple[str | None, str, float]]:
 
 
 # ---------------------------------------------------------------------------
-# Rumores e intervenciones (M9B, README §10)
+# Rumores e intervenciones (M9B, ARQUITECTURA §10)
 # ---------------------------------------------------------------------------
 
 
@@ -308,6 +308,6 @@ def divergencia_previa(efectos: Sequence[EfectoRonda], ronda_intervencion: int) 
     """Mayor distancia entre la corrida y su gemela **antes** de la intervención.
 
     Debe quedar bajo la dispersión base del experimento de reproducibilidad (E4); si no, el par
-    no sirve para medir el efecto (README §5.7).
+    no sirve para medir el efecto (ARQUITECTURA §5.7).
     """
     return max((e.distancia for e in efectos if e.round < ronda_intervencion), default=0.0)

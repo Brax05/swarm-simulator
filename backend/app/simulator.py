@@ -1,4 +1,4 @@
-"""Motor de rondas sincrónicas con instantánea y buffer de orden (README §5.2, PLAN M9).
+"""Motor de rondas sincrónicas con instantánea y buffer de orden (ARQUITECTURA §5.2, PLAN M9).
 
 Una corrida:
 
@@ -186,7 +186,7 @@ class ConfigCorrida:
     base: BaseCorrida | None = None
     """Si se indica, no se extrae el grafo ni se crea la población (corrida gemela)."""
     gemela_de: str | None = None
-    """`run_id` de la corrida intervenida de la que esta es la gemela (README §5.7)."""
+    """`run_id` de la corrida intervenida de la que esta es la gemela (ARQUITECTURA §5.7)."""
 
 
 @dataclass(frozen=True)
@@ -270,7 +270,7 @@ class Simulacion:
     # --- control externo ---------------------------------------------------
 
     def inyectar_evento(self, texto: str, direccion: float, intensidad: float) -> str:
-        """Encola un evento externo; rige desde la ronda siguiente (README §6.2)."""
+        """Encola un evento externo; rige desde la ronda siguiente (ARQUITECTURA §6.2)."""
         evento = EventoExterno(
             id=f"e{len(self._pendientes) + len(self._activos) + 1}",
             texto=texto,
@@ -293,7 +293,7 @@ class Simulacion:
 
     def gemela(self) -> Simulacion:
         """La corrida contrafactual: misma semilla, grafo, población y configuración, sin
-        intervenciones (README §5.7). Se llama después de `ejecutar()`."""
+        intervenciones (ARQUITECTURA §5.7). Se llama después de `ejecutar()`."""
         if self.grafo is None or self.poblacion is None:
             raise RuntimeError("La gemela se crea después de ejecutar la corrida intervenida")
         config = replace(

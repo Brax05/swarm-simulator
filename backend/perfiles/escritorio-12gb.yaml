@@ -1,4 +1,4 @@
-# Plantilla para una GPU de 12 GB (README §11.6). Hipótesis sin medir:
+# Plantilla para una GPU de 12 GB (ARQUITECTURA §11.6). Hipótesis sin medir:
 # antes de usarlo, ejecutar `scripts/benchmark.py --perfil escritorio-12gb` y fijar medido_en.
 nombre: escritorio-12gb
 descripcion: GPU de escritorio de 12 GB (RTX 3060 12 GB / RTX 4070) — sin medir

@@ -1,6 +1,6 @@
 # Plan de implementación por módulos
 
-Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está en [README.md](README.md) (v1.3); las referencias `§N` apuntan a sus secciones.
+Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) (hasta M14 era el `README.md`; "§N del README" en este plan se refiere a esa especificación).
 
 ---
 

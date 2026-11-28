@@ -1,4 +1,4 @@
-"""Reproducción de corridas guardadas sin invocar al LLM (README §7, PLAN M10).
+"""Reproducción de corridas guardadas sin invocar al LLM (ARQUITECTURA §7, PLAN M10).
 
 Lee el log de eventos de la corrida y lo reenvía **tal como está guardado** (mismas envolturas,
 mismos `seq` y `ts`), respetando los intervalos originales divididos por la velocidad, con un
