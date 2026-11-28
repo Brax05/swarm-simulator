@@ -46,6 +46,7 @@ from app.graph_builder import ErrorExtraccion, ResultadoGrafo, construir_grafo
 from app.intervenciones import Control, ErrorIntervencion, GestorIntervenciones
 from app.llm_client import ClienteLLM, LLMNoDisponible, resumir_errores
 from app.prompts_turno import EventoTurno, MensajeTurno
+from app.rumores import SeguimientoRumores, con_rumores, juzgar
 from app.schemas import (
     Accion,
     AgentAction,
@@ -65,8 +66,10 @@ from app.seleccion import Publicacion
 from app.stance import (
     EventoActivo,
     MensajeRecibido,
+    RumorCreido,
     actualizar_confianza,
     actualizar_puntaje,
+    calcular_efecto_rumores,
     discretizar,
 )
 
@@ -191,6 +194,8 @@ class ResultadoTurno:
     intentos_llm: list[int]
     validas_llm: list[bool]
     controlado: ModoControl | None = None
+    rumores_recibidos: dict[str, list[str]] = field(default_factory=dict)
+    """Rumor → autores de los mensajes etiquetados que el agente recibió en este turno."""
 
 
 def validar_turno(valor: BaseModel) -> list[str]:
@@ -250,6 +255,7 @@ class Simulacion:
         self.memorias: dict[str, MemoriaAgente] = {}
         self.publicaciones: dict[int, list[Publicacion]] = {}
         self.intervenciones = GestorIntervenciones(config.intervenciones)
+        self.rumores = SeguimientoRumores()
         self._centralidad: dict[str, float] = {}
 
     # --- control externo ---------------------------------------------------
@@ -353,6 +359,9 @@ class Simulacion:
         )  # fmt: skip
         for aplicada in aplicadas:
             await self.bus.publicar(self.run_id, aplicada)
+        ids = [p.id for p in self.poblacion.perfiles]
+        for rumor in self.intervenciones.rumores.values():
+            self.rumores.registrar(rumor, ids)
         self._activar_eventos(ronda)
         instantanea = {k: v.model_copy() for k, v in self.estados.items()}
         orden = [p.id for p in self.poblacion.perfiles]
@@ -373,6 +382,7 @@ class Simulacion:
             raise
 
         self._cerrar_ronda(ronda, resultados)
+        llamadas_juez = await self._cerrar_rumores(ronda, resultados)
         resumen = resumen_ronda(
             ronda=ronda,
             posturas=[e.postura for e in self.estados.values()],
@@ -400,6 +410,8 @@ class Simulacion:
         ]
         if coherencia_prompt is not None:
             filas.append((None, "coherencia_prompt", coherencia_prompt))
+        if self.rumores.activos:
+            filas.append((None, "llamadas_juez", float(llamadas_juez)))
         filas += [(r.agente_id, "puntaje", r.x_nuevo) for r in resultados]
         await self.repo.guardar_metricas(self.run_id, ronda, filas)
         await self.bus.publicar(self.run_id, resumen)
@@ -431,6 +443,31 @@ class Simulacion:
                     Publicacion(r.agente_id, ronda, d.accion, d.contenido, d.objetivo_id)
                 )
         self.publicaciones[ronda] = publicaciones
+
+    async def _cerrar_rumores(self, ronda: int, resultados: list[ResultadoTurno]) -> int:
+        """Juez, estados y cascada de los rumores activos. Devuelve las llamadas al juez."""
+        if not self.rumores.activos:
+            return 0
+        recibidos = {r.agente_id: r.rumores_recibidos for r in resultados if r.rumores_recibidos}
+        guionadas = {
+            agente: rid
+            for agente, rid in self.intervenciones.rumores_guionados(ronda).items()
+            if rid in self.rumores.rumores
+        }
+        publicaciones = [p for p in self.publicaciones[ronda] if p.autor_id not in guionadas]
+        candidatas = self.rumores.candidatas(
+            ronda, publicaciones, recibidos, self.intervenciones.directivas()
+        )
+        clasificadas, llamadas = await juzgar(
+            self.cliente, candidatas, self.rumores.rumores,
+            semilla_derivada(self.config.semilla, "juez", ronda),
+        )  # fmt: skip
+        creencias = {r.agente_id: r.decision.creencias for r in resultados if r.decision.creencias}
+        for update in self.rumores.cerrar_ronda(
+            ronda, recibidos, creencias, clasificadas, guionadas
+        ):
+            await self.bus.publicar(self.run_id, update)
+        return llamadas
 
     # --- turno -------------------------------------------------------------
 
@@ -485,12 +522,20 @@ class Simulacion:
             directiva=self.intervenciones.directiva_para(agente),
             num_ctx=self.perfil.num_ctx,
         )
-        esquema = modelo_decision_turno(prompt.ids_mensajes)
+        rumores_recibidos: dict[str, list[str]] = {}
+        for p in elegidas:
+            if p.autor_id in prompt.ids_mensajes:
+                for rid in self.rumores.etiquetas_de(ronda - 1, p.autor_id):
+                    rumores_recibidos.setdefault(rid, []).append(p.autor_id)
+        mensajes = con_rumores(
+            prompt.mensajes, [self.rumores.rumores[r] for r in rumores_recibidos]
+        )
+        esquema = modelo_decision_turno(prompt.ids_mensajes, list(rumores_recibidos))
         intentos: list[int] = []
         validas: list[bool] = []
 
         resultado = await self.cliente.generar(
-            prompt.mensajes, esquema, rol="agentes", temperatura=perfil.temperatura,
+            mensajes, esquema, rol="agentes", temperatura=perfil.temperatura,
             semilla=semilla, validar=validar_turno,
         )  # fmt: skip
         intentos.append(resultado.intentos)
@@ -501,7 +546,7 @@ class Simulacion:
         if decision is not None and decision.accion is not Accion.OBSERVAR:
             recientes = self._recientes(ronda)
             if similitud_maxima(decision.contenido, recientes) > self.settings.umbral_repeticion:
-                mensajes_extra = prompt.mensajes + [
+                mensajes_extra = mensajes + [
                     {"role": "assistant", "content": resultado.valor.model_dump_json()},  # type: ignore[union-attr]
                     {"role": "user", "content": MENSAJE_REPETICION},
                 ]
@@ -539,6 +584,12 @@ class Simulacion:
             for p in elegidas
             if p.autor_id in prompt.ids_mensajes
         ]
+        creidos = self.rumores.creidos(agente, decision.creencias)
+        efecto_rumores = calcular_efecto_rumores(
+            estado.puntaje,
+            perfil.susceptibilidad,
+            [RumorCreido(r.direccion, r.fuerza) for r in creidos],
+        )
         regla_resultado = actualizar_puntaje(
             perfil,
             estado.puntaje,
@@ -547,6 +598,7 @@ class Simulacion:
             ronda,
             regla,
             decision.postura_declarada,
+            efecto_rumores,
         )
         confianza = actualizar_confianza(
             estado.confianza, regla_resultado.x_nuevo, recibidos, regla.gamma, regla.tau
@@ -568,6 +620,7 @@ class Simulacion:
             intentos_llm=intentos,
             validas_llm=validas,
             controlado=control.modo if control else None,
+            rumores_recibidos=rumores_recibidos,
         )
 
     def _turno_guionado(
@@ -640,6 +693,7 @@ class Simulacion:
             fallback=r.fallback,
             repetida=r.repetida,
             controlado=r.controlado,
+            creencias=d.creencias,
         )
 
     def _informe_final(self) -> FinalReport:

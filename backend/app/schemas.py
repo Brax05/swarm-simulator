@@ -19,6 +19,8 @@ from app.config import ParametrosRegla, PerfilHardware
 
 VERSION_PROTOCOLO: Literal[1] = 1
 ID_AGENTE = r"^a\d{2,5}$"
+ID_RUMOR = r"^[a-z][a-z0-9_]{0,19}$"
+"""Un identificador válido: se usa como nombre de campo en el esquema de cada turno."""
 """Ids de agente: `a01` … `a99`, `a100` … (estables en el orden de los actores)."""
 
 # ---------------------------------------------------------------------------
@@ -119,6 +121,19 @@ class Evaluacion(_Estricto):
         return VALOR_PERSUASION[self.persuasion]
 
 
+class ActitudCreencia(StrEnum):
+    """Lo que el agente declara sobre un rumor que recibió (campo dinámico de su decisión)."""
+
+    CREE = "cree"
+    DUDA = "duda"
+    RECHAZA = "rechaza"
+
+
+class CreenciaRumor(_Estricto):
+    rumor_id: str = Field(pattern=ID_RUMOR)
+    actitud: ActitudCreencia
+
+
 class Decision(_Estricto):
     """Lo que devuelve el LLM en cada turno (README §5.2, paso 4)."""
 
@@ -128,6 +143,8 @@ class Decision(_Estricto):
     contenido: str = Field(max_length=600)
     evaluaciones: list[Evaluacion] = Field(default_factory=list, max_length=5)
     postura_declarada: Postura
+    creencias: list[CreenciaRumor] = Field(default_factory=list)
+    """Solo si el agente recibió mensajes con rumores (M9B)."""
 
     @model_validator(mode="after")
     def _coherencia(self) -> Decision:
@@ -147,7 +164,9 @@ class Decision(_Estricto):
 PREFIJO_RESPONDER = "RESPONDER_"
 
 
-def modelo_decision_turno(ids_recibidos: Sequence[str]) -> type[BaseModel]:
+def modelo_decision_turno(
+    ids_recibidos: Sequence[str], rumores: Sequence[str] = ()
+) -> type[BaseModel]:
     """Esquema de salida del LLM para un turno concreto (ADR-005).
 
     La gramática de salida estructurada hace cumplir enumeraciones y campos obligatorios, pero
@@ -159,6 +178,9 @@ def modelo_decision_turno(ids_recibidos: Sequence[str]) -> type[BaseModel]:
     - `evaluaciones` es un objeto con una clave obligatoria por autor, con un nivel de
       `NivelPersuasion`. Así no puede faltar ni sobrar ninguna evaluación.
     - `pensamiento` va primero, para que el modelo razone antes de decidir.
+
+    - `creencia_rumores` (M9B) solo existe si el agente recibió mensajes con rumores: un objeto
+      con una clave obligatoria por rumor y su actitud (`cree`, `duda` o `rechaza`).
 
     La salida se convierte a `Decision` con `decision_desde_turno`.
     """
@@ -178,6 +200,17 @@ def modelo_decision_turno(ids_recibidos: Sequence[str]) -> type[BaseModel]:
             **{i: (NivelPersuasion, ...) for i in ids},
         )
         campos["evaluaciones"] = (evaluaciones, ...)
+    rumores = list(rumores)
+    if rumores:
+        for r in rumores:
+            if not re.fullmatch(ID_RUMOR, r):
+                raise ValueError(f"id de rumor inválido: {r!r}")
+        creencias = create_model(  # type: ignore[call-overload]
+            "CreenciasTurno",
+            __config__=ConfigDict(extra="forbid"),
+            **{r: (ActitudCreencia, ...) for r in dict.fromkeys(rumores)},
+        )
+        campos["creencia_rumores"] = (creencias, ...)
     campos["accion"] = (cast(Any, Literal).__getitem__(acciones), ...)
     campos["contenido"] = (str, Field(max_length=600))
     campos["postura_declarada"] = (Postura, ...)
@@ -208,6 +241,10 @@ def decision_desde_turno(salida: BaseModel) -> Decision:
             "contenido": "" if accion == Accion.OBSERVAR.value else datos["contenido"],
             "evaluaciones": evaluaciones,
             "postura_declarada": datos["postura_declarada"],
+            "creencias": [
+                {"rumor_id": r, "actitud": a}
+                for r, a in (datos.get("creencia_rumores") or {}).items()
+            ],
         }
     )
 
@@ -277,7 +314,6 @@ class Extraccion(_Estricto):
 
 SELECTOR_AGENTE = r"^(a\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\n]{1,60})$"
 """Un id (`a07`) o un selector que se resuelve contra el grafo de la corrida."""
-ID_RUMOR = r"^[a-z0-9_-]{1,20}$"
 
 
 class ModoControl(StrEnum):
@@ -386,14 +422,6 @@ class EstadoRumor(StrEnum):
     RECHAZA = "RECHAZA"
 
 
-class ActitudCreencia(StrEnum):
-    """Lo que el agente declara sobre un rumor que recibió (campo dinámico de su decisión)."""
-
-    CREE = "cree"
-    DUDA = "duda"
-    RECHAZA = "rechaza"
-
-
 class ActitudPublicacion(StrEnum):
     """Lo que hace una publicación con un rumor, según el juez."""
 
@@ -413,11 +441,6 @@ class ClasificacionRumor(_Estricto):
         if self.menciona and self.actitud is None:
             raise ValueError("si menciona el rumor, indica su `actitud`")
         return self
-
-
-class CreenciaRumor(_Estricto):
-    rumor_id: str = Field(pattern=ID_RUMOR)
-    actitud: ActitudCreencia
 
 
 # ---------------------------------------------------------------------------

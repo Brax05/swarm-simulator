@@ -359,7 +359,7 @@
           "$ref": "#/$defs/ActitudCreencia"
         },
         "rumor_id": {
-          "pattern": "^[a-z0-9_-]{1,20}$",
+          "pattern": "^[a-z][a-z0-9_]{0,19}$",
           "title": "Rumor Id",
           "type": "string"
         }
@@ -1333,7 +1333,7 @@
         "rumor_id": {
           "anyOf": [
             {
-              "pattern": "^[a-z0-9_-]{1,20}$",
+              "pattern": "^[a-z][a-z0-9_]{0,19}$",
               "type": "string"
             },
             {
@@ -1595,7 +1595,7 @@
           "type": "number"
         },
         "id": {
-          "pattern": "^[a-z0-9_-]{1,20}$",
+          "pattern": "^[a-z][a-z0-9_]{0,19}$",
           "title": "Id",
           "type": "string"
         },
@@ -1657,7 +1657,7 @@
           "type": "integer"
         },
         "rumor_id": {
-          "pattern": "^[a-z0-9_-]{1,20}$",
+          "pattern": "^[a-z][a-z0-9_]{0,19}$",
           "title": "Rumor Id",
           "type": "string"
         }

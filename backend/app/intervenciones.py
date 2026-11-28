@@ -234,6 +234,18 @@ class GestorIntervenciones:
     def guion(self, ronda: int, agente: str) -> PublicacionGuionada | None:
         return self._guiones.get((ronda, agente))
 
+    def rumores_guionados(self, ronda: int) -> dict[str, str]:
+        """Agente → rumor de su publicación guionada de `ronda` (se etiqueta sin juez)."""
+        return {
+            agente: g.rumor_id
+            for (r, agente), g in self._guiones.items()
+            if r == ronda and g.rumor_id
+        }
+
+    def directivas(self) -> dict[str, str]:
+        """Agente → texto de su directiva activa (para el prefiltro de rumores)."""
+        return {a: c.directiva for a, c in self.controles.items() if c.directiva}
+
     def directiva_para(self, agente: str) -> str | None:
         """La agenda oculta que va en el prompt de `agente` (y en ningún otro)."""
         control = self.controles.get(agente)
