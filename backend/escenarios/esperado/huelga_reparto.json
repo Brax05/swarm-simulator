@@ -1,0 +1,110 @@
+{
+  "escenario": "huelga_reparto",
+  "actores": [
+    {
+      "nombre": "Colectivo de Repartidores Unidos",
+      "rol": "repartidores",
+      "postura_esperada": 0.95,
+      "cita": "El Colectivo de Repartidores Unidos inició un paro indefinido en la ciudad de Puerto Brisa para exigir a la plataforma digital TramoExpress"
+    },
+    {
+      "nombre": "TramoExpress",
+      "rol": "empresa de la app",
+      "postura_esperada": -0.95,
+      "cita": "TramoExpress rechazó de plano la paralización, sostuvo que los repartidores operan como colaboradores independientes y advirtió que podría suspender las cuentas"
+    },
+    {
+      "nombre": "Gremio de Restaurantes de Puerto Brisa",
+      "rol": "restaurantes",
+      "postura_esperada": -0.65,
+      "cita": "El conflicto golpeó de inmediato al Gremio de Restaurantes de Puerto Brisa, cuyos locales dependen en gran medida de los envíos gestionados por TramoExpress"
+    },
+    {
+      "nombre": "Asociación de Consumidores del Litoral",
+      "rol": "asociación de consumidores",
+      "postura_esperada": 0.45,
+      "cita": "La Asociación de Consumidores del Litoral manifestó su respaldo al fondo de las demandas laborales del Colectivo de Repartidores Unidos"
+    },
+    {
+      "nombre": "Comunidad de Clientes Habituales",
+      "rol": "clientes",
+      "postura_esperada": -0.2,
+      "cita": "la Comunidad de Clientes Habituales muestra una postura dividida: varios usuarios empatizan con los trabajadores en bicicleta y motocicleta"
+    },
+    {
+      "nombre": "Radio Costa Abierta",
+      "rol": "prensa",
+      "postura_esperada": 0.0,
+      "cita": "Radio Costa Abierta transmite en vivo las movilizaciones y entrevista tanto a los repartidores como a los vecinos, manteniendo una línea informativa neutral"
+    },
+    {
+      "nombre": "Alcaldía de Puerto Brisa",
+      "rol": "gobierno local",
+      "postura_esperada": 0.1,
+      "cita": "la Alcaldía de Puerto Brisa convocó una mesa de mediación sin tomar partido abierto por ninguno de los bandos"
+    }
+  ],
+  "relaciones": [
+    {
+      "origen": "Colectivo de Repartidores Unidos",
+      "destino": "TramoExpress",
+      "tipo": "conflicto",
+      "peso": 0.95
+    },
+    {
+      "origen": "Gremio de Restaurantes de Puerto Brisa",
+      "destino": "TramoExpress",
+      "tipo": "dependencia",
+      "peso": 0.85
+    },
+    {
+      "origen": "Gremio de Restaurantes de Puerto Brisa",
+      "destino": "Colectivo de Repartidores Unidos",
+      "tipo": "conflicto",
+      "peso": 0.7
+    },
+    {
+      "origen": "Asociación de Consumidores del Litoral",
+      "destino": "Colectivo de Repartidores Unidos",
+      "tipo": "alianza",
+      "peso": 0.55
+    },
+    {
+      "origen": "Asociación de Consumidores del Litoral",
+      "destino": "Comunidad de Clientes Habituales",
+      "tipo": "informacion",
+      "peso": 0.7
+    },
+    {
+      "origen": "Comunidad de Clientes Habituales",
+      "destino": "TramoExpress",
+      "tipo": "dependencia",
+      "peso": 0.6
+    },
+    {
+      "origen": "Radio Costa Abierta",
+      "destino": "Colectivo de Repartidores Unidos",
+      "tipo": "informacion",
+      "peso": 0.65
+    },
+    {
+      "origen": "Radio Costa Abierta",
+      "destino": "Comunidad de Clientes Habituales",
+      "tipo": "informacion",
+      "peso": 0.75
+    },
+    {
+      "origen": "Alcaldía de Puerto Brisa",
+      "destino": "TramoExpress",
+      "tipo": "jerarquia",
+      "peso": 0.65
+    },
+    {
+      "origen": "Alcaldía de Puerto Brisa",
+      "destino": "Colectivo de Repartidores Unidos",
+      "tipo": "jerarquia",
+      "peso": 0.6
+    }
+  ],
+  "rumor_candidato": "entre los repartidores empezó a circular el rumor sin confirmar de que TramoExpress estaría probando un algoritmo que asigna menos pedidos a quienes participaron en asambleas sindicales."
+}
