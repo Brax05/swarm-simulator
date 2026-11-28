@@ -33,7 +33,13 @@ from app.agent_factory import OpcionesPoblacion, Poblacion, construir_payload_in
 from app.bus import BusEventos
 from app.config import ParametrosRegla, PerfilHardware, Settings, configuracion_corrida
 from app.database import Repositorio, nuevo_run_id
-from app.evaluation import a_filas, distribucion_posturas, resumen_ronda, similitud_maxima
+from app.evaluation import (
+    a_filas,
+    coherencia,
+    distribucion_posturas,
+    resumen_ronda,
+    similitud_maxima,
+)
 from app.graph_builder import ErrorExtraccion, ResultadoGrafo, construir_grafo
 from app.llm_client import ClienteLLM, LLMNoDisponible
 from app.prompts_turno import EventoTurno, MensajeTurno
@@ -326,6 +332,13 @@ class Simulacion:
         )
         intentos = [i for r in resultados for i in r.intentos_llm]
         validas = [v for r in resultados for v in r.validas_llm]
+        # La coherencia del resumen compara con la postura *después* de la regla, que el modelo
+        # no puede conocer al escribir. Esta compara con la que vio en su prompt: la diferencia
+        # entre ambas separa "el modelo ignora su postura" de "la regla lo movió en este turno".
+        coherencia_prompt = coherencia(
+            [r.decision.postura_declarada for r in resultados],
+            [instantanea[r.agente_id].postura for r in resultados],
+        )
         filas = a_filas(resumen) + [
             (None, "llamadas_llm", float(len(intentos))),
             (None, "reintentos_llm", float(sum(i - 1 for i in intentos))),
@@ -333,6 +346,8 @@ class Simulacion:
             (None, "fallbacks", float(sum(r.fallback for r in resultados))),
             (None, "repetidas", float(sum(r.repetida for r in resultados))),
         ]
+        if coherencia_prompt is not None:
+            filas.append((None, "coherencia_prompt", coherencia_prompt))
         filas += [(r.agente_id, "puntaje", r.x_nuevo) for r in resultados]
         await self.repo.guardar_metricas(self.run_id, ronda, filas)
         await self.bus.publicar(self.run_id, resumen)

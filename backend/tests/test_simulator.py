@@ -366,6 +366,33 @@ async def test_memorias_y_metricas(tmp_path: Path) -> None:
     await repo.cerrar()
 
 
+async def test_coherencia_con_la_postura_vista_en_el_prompt(tmp_path: Path) -> None:
+    """Si el modelo declara siempre la postura que vio, `coherencia_prompt` es 1 aunque la
+    regla mueva a algunos agentes en el turno (y la coherencia del resumen quede bajo 1)."""
+    vistas: dict[tuple[int, str], str] = {}
+
+    class Registro(RegistroPrompts):
+        def __call__(self, **kw: Any) -> PromptSimple:
+            vistas[(kw["ronda"], kw["perfil"].id)] = kw["estado"].postura.value
+            return super().__call__(**kw)
+
+    def declarar_la_vista(llamada: LlamadaMock) -> dict[str, Any]:
+        ronda = int(llamada.texto_prompt.split("Ronda ", 1)[1].split()[0])
+        agente = llamada.mensajes[0]["content"].removeprefix("Agente ")
+        return {"pensamiento": "p", **_evaluaciones_todas(llamada, "mucho"), "accion": "PUBLICAR",
+                "contenido": f"texto {llamada.semilla}",
+                "postura_declarada": vistas[(ronda, agente)]}  # fmt: skip
+
+    mock = MockLLM(PERFIL, guion=guion_base(declarar_la_vista))
+    sim, repo, _ = await correr(tmp_path, mock=mock, registro=Registro(), n=10, rondas=3)
+    metricas = await repo.metricas(sim.run_id)
+    await repo.cerrar()
+    por_ronda = {m["ronda"]: m["valor"] for m in metricas if m["nombre"] == "coherencia_prompt"}
+    assert por_ronda == {1: 1.0, 2: 1.0, 3: 1.0}
+    resumen = [m["valor"] for m in metricas if m["nombre"] == "coherencia"]
+    assert min(resumen) < 1.0  # con persuasión "mucho", la regla mueve a alguien
+
+
 async def test_extraccion_fallida_marca_la_corrida(tmp_path: Path) -> None:
     mock = MockLLM(PERFIL, tasa_invalida=1.0)
     sim, repo, _ = await correr(tmp_path, mock=mock)
