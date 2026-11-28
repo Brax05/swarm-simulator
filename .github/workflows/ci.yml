@@ -56,3 +56,33 @@ jobs:
         run: |
           npm run gen:tipos
           git diff --exit-code -- src/protocolo/tipos.ts
+
+  e2e:
+    # Replay de una corrida real y una simulación con el LLM simulado, en Chromium: sin GPU.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: |
+          (cd ../backend && uv sync --locked)
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Pruebas e2e
+        run: npm run e2e
+      - name: Trazas de las pruebas fallidas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trazas-e2e
+          path: frontend/test-results/
