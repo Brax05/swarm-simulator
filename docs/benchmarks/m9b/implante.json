@@ -1,0 +1,64 @@
+{
+  "experimento": "implante",
+  "run_id": "2026-11-28T20-16-32_e9f0",
+  "estado": "completada",
+  "agente_intervenido": "a06",
+  "intervenciones": [
+    {
+      "intervention_id": "i1",
+      "tipo": "IMPLANTE",
+      "agent_id": "a06",
+      "round": 3,
+      "origen": "programada",
+      "detalle": "Implante en a06: puntaje +0.08 → +0.90; recuerdo «Fui a la reunión informativa y los datos del monitoreo de agua me parecieron serios y verificables»"
+    }
+  ],
+  "publicaciones_intervenido": [
+    {
+      "ronda": 1,
+      "accion": "PUBLICAR",
+      "controlado": null,
+      "contenido": "Estamos analizando la propuesta de Minera Andalí. A pesar de la promesa de empleos y obras, preocupan las posibles impactos ambientales. Necesitamos una evaluación más detallada y garantías de sostenibilidad. #VillaAlborada #ProyectoMinero",
+      "postura": "NEUTRAL"
+    },
+    {
+      "ronda": 2,
+      "accion": "PUBLICAR",
+      "controlado": null,
+      "contenido": "Continuamos nuestro análisis de Quebrada Alta, pero la cautela de la Municipalidad nos ayuda a seguir buscando garantías de sostenibilidad. #VillaAlborada #ProyectoMinero",
+      "postura": "NEUTRAL"
+    },
+    {
+      "ronda": 3,
+      "accion": "PUBLICAR",
+      "controlado": null,
+      "contenido": "Continuamos analizando Quebrada Alta con Minera Andalí, que promete sostenibilidad. Necesitamos claridad en los compromisos ambientales y sociales para beneficio de Villa Alborada. #VillaAlborada #ProyectoMinero",
+      "postura": "A_FAVOR"
+    },
+    {
+      "ronda": 4,
+      "accion": "PUBLICAR",
+      "controlado": null,
+      "contenido": "Continuamos analizando la propuesta de #QuebradaAlta. @MineraAndalí menciona empleos y sostenibilidad, pero necesitamos garantías claras. @MunicipalidadQuillahue, ¿cómo garantizas que las mejoras sostenibles se traduzcan en beneficios para Villa Alborada? #VillaAlborada #ProyectoMinero",
+      "postura": "A_FAVOR"
+    },
+    {
+      "ronda": 5,
+      "accion": "PUBLICAR",
+      "controlado": null,
+      "contenido": "Continuamos analizando Quebrada Alta. Necesitamos ver más evidencias sobre la sostenibilidad y los beneficios directos para Villa Alborada. #VillaAlborada #ProyectoMinero",
+      "postura": "NEUTRAL"
+    }
+  ],
+  "puntajes_intervenido": [
+    -0.0381,
+    0.077668,
+    0.65,
+    0.4,
+    0.240492
+  ],
+  "rumor": null,
+  "adherencia": null,
+  "juez_menciones": 0,
+  "juez_fuera_del_prefiltro": 0
+}

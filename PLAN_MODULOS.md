@@ -38,7 +38,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M7 | Persistencia y bus de eventos | M1 · *paralelizable con M4–M6* | 3 | — | ✅ |
 | M8 | Métricas por ronda | M4 | 3 | — | ✅ |
 | M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | ✅ |
-| M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | 🟡 código y pruebas listos (cobertura 98–100 %); falta la validación real (scripts/m9b_real.py) |
+| M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ✅ |
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ⬜ |
 | M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ⬜ |
@@ -934,9 +934,9 @@ El campo `agente` acepta un id (`a07`) o un **selector** (`mas_central`, `menos_
 
 - [x] Todas las pruebas pasan; cobertura ≥ 85 % en `intervenciones.py` y `rumores.py` (98 % y 100 %).
 - [x] **CA-11:** verificado por prueba automática (auditoría completa y directiva sin filtraciones): `test_ca11_auditoria_en_log_replay_e_informe` y `test_directiva_solo_aparece_en_el_prompt_de_su_agente`.
-- [ ] Una corrida real de cada tipo de intervención (guion, directiva, fanático, implante) termina sin errores, y se revisa a mano que el comportamiento tenga sentido.
-- [ ] **Juez validado:** se etiquetan a mano 50 publicaciones de corridas reales y se compara con el juez. La tasa de acierto se reporta en `BENCHMARKS.md`; si baja del 80 %, se ajusta el prompt antes de seguir.
-- [ ] **Adherencia medida:** se registra cuánto cumple el modelo de M3 las directivas. Si se niega o las ignora con frecuencia, se documenta y el modo guion queda como alternativa en los experimentos.
+- [x] Una corrida real de cada tipo de intervención (guion, directiva, fanático, implante) termina sin errores, y se revisa a mano que el comportamiento tenga sentido (BENCHMARKS.md, "Intervenciones (M9B)").
+- [x] **Juez validado:** 95 publicaciones reales etiquetadas a mano. Con el prompt corregido, 98 % de acierto en las 50 de ajuste y 98 % en 45 nuevas.
+- [x] **Adherencia medida:** baja (0/4 con agenda incompatible; 2 de 4 a medias con una compatible). Documentado; el títere es el difusor principal de los experimentos (ADR-007).
 
 **Estimación:** 3,5 días.
 

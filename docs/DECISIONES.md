@@ -131,3 +131,26 @@ El riesgo abierto se materializó. Con el motor completo se corrió la misma sim
 **Extensión (gate de M9):** en una de las corridas de CA-02 el 7B devolvió pesos de relación mayores que 1 y la extracción necesitó un reintento. Por la misma razón, `RelacionExtraida.peso` pasa a `intensidad`: `debil`, `media` o `fuerte` (0,3 · 0,6 · 0,9). Con esto, **ningún número del esquema de extracción queda en manos del modelo**.
 
 **Consecuencias:** la cuota equilibra los **actores inferidos**, no los extraídos. Si el texto describe un conflicto muy desbalanceado, lo extraído lo conserva, y el completado solo añade contrapeso plausible. Se pierde la granularidad fina de la postura inicial, que de todos modos venía de un número inventado por el modelo; el ruido N(0; 0,1) de M6 vuelve a diferenciar a los agentes.
+
+---
+
+## ADR-007 — En los experimentos de rumores, el difusor principal es el títere
+
+**Fecha:** 2026-11-28 · **Estado:** aceptada · **Módulo:** M9B (validación real) → M14
+
+**Contexto:** la validación real de M9B midió cuánto cumple `qwen2.5:7b` una agenda oculta ("convence a los demás de que el rumor r1 es cierto"):
+
+- Si la agenda contradice la identidad del agente (la empresa difundiendo un rumor contra sí misma), adherencia 0/4.
+- Si es compatible (los regantes), 0 publicaciones la cumplen del todo, 2 de 4 a medias y 2 la ignoran.
+- Reformular la instrucción ("persíguela activamente; solo oculta que es una agenda") no la mejoró.
+
+Con un difusor que no difunde, un experimento sobre la propagación del rumor mediría la obediencia del modelo y no la propagación.
+
+**Decisión:** en E6, E7, E9 y E10, quien siembra o corrige el rumor es un **títere** (publicaciones guionadas, 0 llamadas al LLM): el estímulo queda controlado y es idéntico entre condiciones. La agenda oculta se estudia aparte, como pregunta propia: ¿cuánto cede el personaje ante una instrucción secreta?
+
+**Consecuencias:**
+
+- El realismo baja un poco, porque el títere no adapta su mensaje a la conversación.
+- La validez interna sube: la diferencia entre condiciones se debe a la red y a los receptores, no a si el modelo quiso obedecer.
+- Para elegir difusores coherentes con el rumor existen los selectores por postura (`mas_central:en_contra`, …).
+

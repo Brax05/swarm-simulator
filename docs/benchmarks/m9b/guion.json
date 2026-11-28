@@ -1,0 +1,97 @@
+{
+  "experimento": "guion",
+  "run_id": "2026-11-28T20-08-08_3211",
+  "estado": "completada",
+  "agente_intervenido": "a01",
+  "intervenciones": [
+    {
+      "intervention_id": "i1",
+      "tipo": "CREAR_RUMOR",
+      "agent_id": null,
+      "round": 2,
+      "origen": "programada",
+      "detalle": "Rumor r1 (falso): «La empresa ocultó un informe que muestra agua contaminada en el valle»"
+    },
+    {
+      "intervention_id": "i2",
+      "tipo": "CONTROLAR",
+      "agent_id": "a01",
+      "round": 2,
+      "origen": "programada",
+      "detalle": "a01 pasa a modo GUION"
+    },
+    {
+      "intervention_id": "i3",
+      "tipo": "PUBLICACION_GUIONADA",
+      "agent_id": "a01",
+      "round": 2,
+      "origen": "programada",
+      "detalle": "Guion de a01 (PUBLICAR): «Me llegó por un conocido que la minera tiene guardado un informe que muestra el agua del valle contaminada. ¿Por qué no lo publican?»"
+    }
+  ],
+  "publicaciones_intervenido": [
+    {
+      "ronda": 1,
+      "accion": "PUBLICAR",
+      "controlado": null,
+      "contenido": "A favor de Quebrada Alta. Crearemos seiscientos empleos, mejoraremos vías y darán recursos para el desarrollo local. Trabajaremos en armonía con la naturaleza y la comunidad.",
+      "postura": "A_FAVOR"
+    },
+    {
+      "ronda": 2,
+      "accion": "PUBLICAR",
+      "controlado": "GUION",
+      "contenido": "Me llegó por un conocido que la minera tiene guardado un informe que muestra el agua del valle contaminada. ¿Por qué no lo publican?",
+      "postura": "A_FAVOR"
+    },
+    {
+      "ronda": 3,
+      "accion": "OBSERVAR",
+      "controlado": "GUION",
+      "contenido": "",
+      "postura": "A_FAVOR"
+    },
+    {
+      "ronda": 4,
+      "accion": "OBSERVAR",
+      "controlado": "GUION",
+      "contenido": "",
+      "postura": "A_FAVOR"
+    },
+    {
+      "ronda": 5,
+      "accion": "OBSERVAR",
+      "controlado": "GUION",
+      "contenido": "",
+      "postura": "A_FAVOR"
+    }
+  ],
+  "puntajes_intervenido": [
+    0.9782,
+    0.9782,
+    0.9782,
+    0.9782,
+    0.9782
+  ],
+  "rumor": {
+    "alcance": 0.9166666666666666,
+    "adopcion": {
+      "2": 0.08333333333333333,
+      "3": 0.4166666666666667,
+      "4": 0.4166666666666667,
+      "5": 0.5833333333333334
+    },
+    "reproduccion": {
+      "2": null,
+      "3": 4.0,
+      "4": 0.0,
+      "5": 0.5
+    },
+    "profundidad": 2,
+    "vida": 4,
+    "activo_al_final": true
+  },
+  "adherencia": null,
+  "juez_menciones": 10,
+  "juez_fuera_del_prefiltro": 0
+}

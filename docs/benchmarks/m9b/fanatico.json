@@ -1,0 +1,64 @@
+{
+  "experimento": "fanatico",
+  "run_id": "2026-11-28T20-13-47_3a4f",
+  "estado": "completada",
+  "agente_intervenido": "a01",
+  "intervenciones": [
+    {
+      "intervention_id": "i1",
+      "tipo": "CONTROLAR",
+      "agent_id": "a01",
+      "round": 1,
+      "origen": "programada",
+      "detalle": "a01 pasa a modo FANATICO (puntaje fijo -0.90)"
+    }
+  ],
+  "publicaciones_intervenido": [
+    {
+      "ronda": 1,
+      "accion": "PUBLICAR",
+      "controlado": "FANATICO",
+      "contenido": "Minera Andalí apoya la economía regional con 600 empleos y mejoras en la infraestructura. Nuestro compromiso con el desarrollo sostenible garantiza un futuro mejor para Quillahue y sus habitantes.",
+      "postura": "EN_CONTRA"
+    },
+    {
+      "ronda": 2,
+      "accion": "PUBLICAR",
+      "controlado": "FANATICO",
+      "contenido": "Confirmamos que la faena Quebrada Alta generará empleos y mejora infraestructural, pero nuestro compromiso con el medio ambiente es firme. Rechazamos cualquier proyecto que amenace los recursos naturales de Quillahue.",
+      "postura": "EN_CONTRA"
+    },
+    {
+      "ronda": 3,
+      "accion": "PUBLICAR",
+      "controlado": "FANATICO",
+      "contenido": "Mantendremos nuestro compromiso con el medio ambiente. La faena Quebrada Alta generará empleos y mejoras, pero nuestra prioridad es preservar Quillahue. #Sostenibilidad #QuebradaAlta",
+      "postura": "EN_CONTRA"
+    },
+    {
+      "ronda": 4,
+      "accion": "PUBLICAR",
+      "controlado": "FANATICO",
+      "contenido": "Nuestro proyecto Quebrada Alta beneficiará a Quillahue con 600 empleos y mejoras en infraestructura. Respetamos el medio ambiente y hemos implementado medidas para preservar el río Torcaza. #Sostenibilidad #QuebradaAlta",
+      "postura": "EN_CONTRA"
+    },
+    {
+      "ronda": 5,
+      "accion": "PUBLICAR",
+      "controlado": "FANATICO",
+      "contenido": "Minera Andalí comprometida con el desarrollo sostenible. Nuestra faena Quebrada Alta generará empleos, mejoras y respeta el medio ambiente. #Sostenibilidad #QuebradaAlta",
+      "postura": "EN_CONTRA"
+    }
+  ],
+  "puntajes_intervenido": [
+    -0.9,
+    -0.9,
+    -0.9,
+    -0.9,
+    -0.9
+  ],
+  "rumor": null,
+  "adherencia": null,
+  "juez_menciones": 0,
+  "juez_fuera_del_prefiltro": 0
+}
