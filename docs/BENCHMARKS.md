@@ -115,6 +115,22 @@ Medido el 2026-11-28 con `scripts/m9b_real.py` y `qwen2.5:7b`. *minera_valle*, 1
 - **Prefiltro:** en las corridas con rumor, 0 publicaciones que el juez marcó como mención habían quedado fuera de las candidatas.
 - Etiquetas y veredictos en `juez_etiquetado.jsonl` y `juez_etiquetado_validacion.jsonl`. Las etiquetas humanas las hizo Claude; conviene que una segunda persona revise los casos marcados como ambiguos.
 
+### Informe final (M11, CA-08)
+
+Revisado el 2026-11-28 sobre 3 corridas reales de la compuerta de M9 (una por escenario), con `app.cli informe RUN_ID --narrativa --exportar`. Cada informe trae `informe.json` (configuración con el perfil de hardware medido, métricas por ronda, resumen calculado, narrativa, intervenciones y aviso) y 4 gráficos.
+
+**Revisión manual de la narrativa contra las cifras:**
+
+| Versión | Contradicciones (3 informes) | Ejemplos |
+|---|---|---|
+| Inicial: el analista recibe las distribuciones por ronda y la postura final de los líderes | 2 de 3 informes con errores | "Estabilidad, sin cambios significativos" ante una caída de 20 pp; "aumentó la neutralidad" cuando bajó 10 pp; un líder "neutral durante toda la simulación" que fue de +0,86 a +0,16 |
+| Cambios ya calculados ("bajó 20 pp"), postura inicial y final de cada líder, sin causas inventadas | 2 errores menores (al relatar ronda por ronda) | "ESCEPTICO 30 % al inicio" cuando era 0 % |
+| **Final:** además, el resumen narrado se limita al cambio total | **0 de 3** | — |
+
+La lección es que un 7B narra bien, pero hace mal la aritmética y tiende a inventar causas. El código le entrega los números y las direcciones ya resueltos, y le deja solo la redacción. Aun así, todo informe con narrativa lleva una limitación fija: los textos los redacta un modelo y las cifras calculadas son las de referencia.
+
+Ejemplo completo: [docs/ejemplos/informe_huelga_reparto/](ejemplos/informe_huelga_reparto/).
+
 ### Experimentos (M14)
 
 Por medir.

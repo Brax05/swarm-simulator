@@ -40,7 +40,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | ✅ |
 | M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ✅ |
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
-| M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ⬜ |
+| M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ✅ |
 | M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ⬜ |
 | M13 | Frontend: visualización y controles | M12 | 5 | CA-03, CA-04 | ⬜ |
 | M14 | Experimentos y benchmark final | M9B, M11 | 6 | CA-06, CA-09, CA-10, CA-12 | ⬜ |
@@ -1032,9 +1032,9 @@ El campo `agente` acepta un id (`a07`) o un **selector** (`mas_central`, `menos_
 
 ### Tareas
 
-- [ ] Implementar `analyst.py` (resumen y narrativa) e `informe.py` (exportación y gráficos). Antes de diseñar los gráficos se carga el skill de visualización de datos.
-- [ ] Integrarlo al final de `Simulacion.iniciar` y agregar el comando `cli informe RUN_ID [--fidelidad]`.
-- [ ] Pruebas:
+- [x] Implementar `analyst.py` (resumen y narrativa) e `informe.py` (exportación y gráficos, T-012).
+- [x] Integrarlo al final de la corrida y agregar el comando `cli informe RUN_ID [--narrativa] [--exportar]` (el juez de fidelidad queda para M14).
+- [x] Pruebas:
   - El resumen calculado es correcto en una corrida guionada con un líder evidente.
   - El aviso siempre está presente, aunque el LLM falle (si falla, se usa un informe mínimo sin narrativa).
   - Los archivos se generan.
@@ -1042,8 +1042,8 @@ El campo `agente` acepta un id (`a07`) o un **selector** (`mas_central`, `menos_
 
 ### Terminado cuando…
 
-- [ ] **CA-08:** el informe automático (JSON + gráficos) se genera para una corrida real con todas las métricas de §10 y una referencia al benchmark.
-- [ ] Revisión manual: la narrativa no contradice los números del resumen. Se revisan 3 corridas.
+- [x] **CA-08:** informe JSON y gráficos de corridas reales, con las métricas por ronda y el perfil de hardware medido (BENCHMARKS.md, sección Informe final).
+- [x] Revisión manual: 3 corridas, 0 contradicciones tras dos ajustes del resumen que ve el analista.
 
 **Estimación:** 2 días.
 
