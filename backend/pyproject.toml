@@ -63,6 +63,7 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra -m 'not gpu'"
 markers = ["gpu: requiere GPU y Ollama en ejecución (excluida del CI)"]
 

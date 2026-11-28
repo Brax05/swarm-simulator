@@ -279,6 +279,8 @@ class AgentAction(_Estricto):
     new_stance: Postura
     score: float = Field(ge=-1, le=1)
     declared_stance: Postura
+    evaluaciones: list[Evaluacion] = Field(default_factory=list)
+    """Cuánto convenció al agente cada mensaje que recibió (para M11 y el detalle del agente)."""
     eventos_en_contexto: list[str] = Field(default_factory=list)
     reintentos: int = Field(default=0, ge=0)
     fallback: bool = False

@@ -70,6 +70,18 @@ export type V = 1;
 export type Accion = "PUBLICAR" | "RESPONDER" | "OBSERVAR";
 export type AgentId = string;
 export type Content = string;
+export type AutorId = string;
+/**
+ * Escala con la que el LLM califica cada mensaje recibido (ADR-004).
+ *
+ * Se usa una lista cerrada en lugar de un número porque la gramática de salida estructurada
+ * hace cumplir los valores de una enumeración, pero no los rangos numéricos.
+ *
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "NivelPersuasion".
+ */
+export type NivelPersuasion = "nada" | "poco" | "algo" | "bastante" | "mucho";
+export type Evaluaciones = Evaluacion[];
 export type EventosEnContexto = string[];
 export type Fallback = boolean;
 export type Reintentos = number;
@@ -262,6 +274,7 @@ export interface AgentAction {
   agent_id: AgentId;
   content: Content;
   declared_stance: Postura;
+  evaluaciones?: Evaluaciones;
   eventos_en_contexto?: EventosEnContexto;
   fallback?: Fallback;
   new_stance: Postura;
@@ -272,6 +285,14 @@ export interface AgentAction {
   score: Score;
   target_id?: TargetId;
   thought: Thought;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "Evaluacion".
+ */
+export interface Evaluacion {
+  autor_id: AutorId;
+  persuasion: NivelPersuasion;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema

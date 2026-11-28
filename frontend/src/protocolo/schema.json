@@ -27,6 +27,13 @@
         "declared_stance": {
           "$ref": "#/$defs/Postura"
         },
+        "evaluaciones": {
+          "items": {
+            "$ref": "#/$defs/Evaluacion"
+          },
+          "title": "Evaluaciones",
+          "type": "array"
+        },
         "eventos_en_contexto": {
           "items": {
             "type": "string"
@@ -379,6 +386,24 @@
       "title": "ErrorPayload",
       "type": "object"
     },
+    "Evaluacion": {
+      "additionalProperties": false,
+      "properties": {
+        "autor_id": {
+          "title": "Autor Id",
+          "type": "string"
+        },
+        "persuasion": {
+          "$ref": "#/$defs/NivelPersuasion"
+        }
+      },
+      "required": [
+        "autor_id",
+        "persuasion"
+      ],
+      "title": "Evaluacion",
+      "type": "object"
+    },
     "FinalReport": {
       "additionalProperties": false,
       "properties": {
@@ -482,6 +507,18 @@
       ],
       "title": "LiderEmergente",
       "type": "object"
+    },
+    "NivelPersuasion": {
+      "description": "Escala con la que el LLM califica cada mensaje recibido (ADR-004).\n\nSe usa una lista cerrada en lugar de un número porque la gramática de salida estructurada\nhace cumplir los valores de una enumeración, pero no los rangos numéricos.",
+      "enum": [
+        "nada",
+        "poco",
+        "algo",
+        "bastante",
+        "mucho"
+      ],
+      "title": "NivelPersuasion",
+      "type": "string"
     },
     "NodoInit": {
       "additionalProperties": false,
