@@ -272,6 +272,155 @@ class Extraccion(_Estricto):
 
 
 # ---------------------------------------------------------------------------
+# Intervenciones y rumores (README §5.6, PLAN M9B)
+# ---------------------------------------------------------------------------
+
+SELECTOR_AGENTE = r"^(a\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\n]{1,60})$"
+"""Un id (`a07`) o un selector que se resuelve contra el grafo de la corrida."""
+ID_RUMOR = r"^[a-z0-9_-]{1,20}$"
+
+
+class ModoControl(StrEnum):
+    GUION = "GUION"
+    """Títere: publica exactamente el texto del operador, sin LLM. Sin guion, observa."""
+    DIRECTIVA = "DIRECTIVA"
+    """Agenda oculta: sigue siendo un LLM, con una instrucción que solo él ve."""
+    FANATICO = "FANATICO"
+    """Postura fija: la regla de opinión no se le aplica."""
+
+
+class Rumor(_Estricto):
+    id: str = Field(pattern=ID_RUMOR)
+    texto: str = Field(min_length=5, max_length=400)
+    veracidad: Literal["falso", "verdadero", "no_verificable"]
+    direccion: float = Field(ge=-1, le=1)
+    """Hacia dónde empuja la opinión de quien lo cree."""
+    fuerza: float = Field(default=0.5, ge=0, le=1)
+
+
+class _IntervencionBase(_Estricto):
+    id: str | None = Field(default=None, min_length=1, max_length=40)
+    """Si falta, el motor asigna `i1`, `i2`… en el orden en que llegan."""
+    ronda: int = Field(ge=1)
+    """Ronda desde la que rige. Las que llegan en vivo rigen desde la ronda siguiente."""
+    origen: Literal["programada", "en_vivo"] = "programada"
+
+
+class ControlarAgente(_IntervencionBase):
+    tipo: Literal["CONTROLAR"] = "CONTROLAR"
+    agente: str = Field(pattern=SELECTOR_AGENTE)
+    modo: ModoControl
+    directiva: str | None = Field(default=None, min_length=5, max_length=600)
+    x_fijo: float | None = Field(default=None, ge=-1, le=1)
+    """Solo FANATICO: puntaje fijo; si falta, conserva el que tenga al aplicarse."""
+
+    @model_validator(mode="after")
+    def _segun_modo(self) -> ControlarAgente:
+        if self.modo is ModoControl.DIRECTIVA and not self.directiva:
+            raise ValueError("el modo DIRECTIVA requiere `directiva`")
+        if self.modo is not ModoControl.DIRECTIVA and self.directiva:
+            raise ValueError("`directiva` solo se usa en el modo DIRECTIVA")
+        if self.modo is not ModoControl.FANATICO and self.x_fijo is not None:
+            raise ValueError("`x_fijo` solo se usa en el modo FANATICO")
+        return self
+
+
+class LiberarAgente(_IntervencionBase):
+    tipo: Literal["LIBERAR"] = "LIBERAR"
+    agente: str = Field(pattern=SELECTOR_AGENTE)
+
+
+class PublicacionGuionada(_IntervencionBase):
+    """Lo que publica un agente en modo GUION en `ronda`."""
+
+    tipo: Literal["PUBLICACION_GUIONADA"] = "PUBLICACION_GUIONADA"
+    agente: str = Field(pattern=SELECTOR_AGENTE)
+    accion: Literal[Accion.PUBLICAR, Accion.RESPONDER] = Accion.PUBLICAR
+    objetivo: str | None = Field(default=None, pattern=SELECTOR_AGENTE)
+    contenido: str = Field(min_length=1, max_length=600)
+    rumor_id: str | None = Field(default=None, pattern=ID_RUMOR)
+    """Si la publicación difunde un rumor, se etiqueta directamente (sin juez)."""
+
+    @model_validator(mode="after")
+    def _objetivo(self) -> PublicacionGuionada:
+        if (self.accion is Accion.RESPONDER) != (self.objetivo is not None):
+            raise ValueError("RESPONDER requiere `objetivo`, y PUBLICAR no lo admite")
+        return self
+
+
+class Implante(_IntervencionBase):
+    """Modifica a un agente sin que lo sepa: su puntaje, un recuerdo falso o ambos."""
+
+    tipo: Literal["IMPLANTE"] = "IMPLANTE"
+    agente: str = Field(pattern=SELECTOR_AGENTE)
+    puntaje: float | None = Field(default=None, ge=-1, le=1)
+    recuerdo: str | None = Field(default=None, min_length=5, max_length=600)
+
+    @model_validator(mode="after")
+    def _algo_que_implantar(self) -> Implante:
+        if self.puntaje is None and self.recuerdo is None:
+            raise ValueError("un implante requiere `puntaje`, `recuerdo` o ambos")
+        return self
+
+
+class CrearRumor(_IntervencionBase):
+    tipo: Literal["CREAR_RUMOR"] = "CREAR_RUMOR"
+    rumor: Rumor
+
+
+Intervencion = Annotated[
+    ControlarAgente | LiberarAgente | PublicacionGuionada | Implante | CrearRumor,
+    Field(discriminator="tipo"),
+]
+ADAPTADOR_INTERVENCION: TypeAdapter[Intervencion] = TypeAdapter(Intervencion)
+
+
+class EstadoRumor(StrEnum):
+    """Estados por rumor, al estilo de los modelos epidemiológicos (README §5.6)."""
+
+    IGNORANTE = "IGNORANTE"
+    EXPUESTO = "EXPUESTO"
+    CREYENTE = "CREYENTE"
+    DIFUSOR = "DIFUSOR"
+    DUDOSO = "DUDOSO"
+    RECHAZA = "RECHAZA"
+
+
+class ActitudCreencia(StrEnum):
+    """Lo que el agente declara sobre un rumor que recibió (campo dinámico de su decisión)."""
+
+    CREE = "cree"
+    DUDA = "duda"
+    RECHAZA = "rechaza"
+
+
+class ActitudPublicacion(StrEnum):
+    """Lo que hace una publicación con un rumor, según el juez."""
+
+    AFIRMA = "afirma"
+    DUDA = "duda"
+    DESMIENTE = "desmiente"
+
+
+class ClasificacionRumor(_Estricto):
+    """Salida del juez para una publicación y un rumor."""
+
+    menciona: bool
+    actitud: ActitudPublicacion | None = None
+
+    @model_validator(mode="after")
+    def _actitud_si_menciona(self) -> ClasificacionRumor:
+        if self.menciona and self.actitud is None:
+            raise ValueError("si menciona el rumor, indica su `actitud`")
+        return self
+
+
+class CreenciaRumor(_Estricto):
+    rumor_id: str = Field(pattern=ID_RUMOR)
+    actitud: ActitudCreencia
+
+
+# ---------------------------------------------------------------------------
 # Protocolo: payloads de eventos (README §6.1)
 # ---------------------------------------------------------------------------
 
@@ -320,6 +469,50 @@ class AgentAction(_Estricto):
     reintentos: int = Field(default=0, ge=0)
     fallback: bool = False
     repetida: bool = False
+    controlado: ModoControl | None = None
+    """Modo de control del agente en este turno (M9B), o `None` si actúa libremente."""
+    creencias: list[CreenciaRumor] = Field(default_factory=list)
+    """Lo que el agente declaró sobre los rumores que recibió en este turno (M9B)."""
+
+
+class InterventionApplied(_Estricto):
+    intervention_id: str
+    tipo: Literal["CONTROLAR", "LIBERAR", "PUBLICACION_GUIONADA", "IMPLANTE", "CREAR_RUMOR"]
+    agent_id: str | None = Field(default=None, pattern=ID_AGENTE)
+    """El agente ya resuelto (si la intervención usaba un selector)."""
+    round: int = Field(ge=1)
+    origen: Literal["programada", "en_vivo"]
+    detalle: str
+    """Descripción legible de lo aplicado, para el feed y el informe."""
+
+
+class AristaRumor(_Estricto):
+    origen: str = Field(pattern=ID_AGENTE)
+    destino: str = Field(pattern=ID_AGENTE)
+    round: int = Field(ge=1)
+
+
+class PublicacionRumor(_Estricto):
+    agent_id: str = Field(pattern=ID_AGENTE)
+    actitud: ActitudPublicacion
+    guionada: bool = False
+
+
+class RumorUpdate(_Estricto):
+    rumor_id: str = Field(pattern=ID_RUMOR)
+    round: int = Field(ge=1)
+    estados: dict[EstadoRumor, int]
+    """Cantidad de agentes en cada estado; las seis claves presentes."""
+    publicaciones: list[PublicacionRumor] = Field(default_factory=list)
+    """Publicaciones de la ronda que mencionan el rumor (juez o guion)."""
+    aristas_nuevas: list[AristaRumor] = Field(default_factory=list)
+    """Cascada: de quién lo recibió cada agente que pasó a CREYENTE en esta ronda."""
+
+    @model_validator(mode="after")
+    def _estados_completos(self) -> RumorUpdate:
+        if set(self.estados) != set(EstadoRumor):
+            raise ValueError("estados debe incluir los seis estados")
+        return self
 
 
 class RoundSummary(_Estricto):
@@ -408,13 +601,37 @@ class EnvError(_EnvolturaBase):
     payload: ErrorPayload
 
 
+class EnvInterventionApplied(_EnvolturaBase):
+    type: Literal["INTERVENTION_APPLIED"] = "INTERVENTION_APPLIED"
+    payload: InterventionApplied
+
+
+class EnvRumorUpdate(_EnvolturaBase):
+    type: Literal["RUMOR_UPDATE"] = "RUMOR_UPDATE"
+    payload: RumorUpdate
+
+
 Envoltura = Annotated[
-    EnvSimulationInit | EnvAgentAction | EnvRoundSummary | EnvFinalReport | EnvError,
+    EnvSimulationInit
+    | EnvAgentAction
+    | EnvRoundSummary
+    | EnvFinalReport
+    | EnvError
+    | EnvInterventionApplied
+    | EnvRumorUpdate,
     Field(discriminator="type"),
 ]
 ADAPTADOR_ENVOLTURA: TypeAdapter[Envoltura] = TypeAdapter(Envoltura)
 
-Payload = SimulationInit | AgentAction | RoundSummary | FinalReport | ErrorPayload
+Payload = (
+    SimulationInit
+    | AgentAction
+    | RoundSummary
+    | FinalReport
+    | ErrorPayload
+    | InterventionApplied
+    | RumorUpdate
+)
 
 _ENVOLTURA_POR_PAYLOAD: dict[type[BaseModel], type[_EnvolturaBase]] = {
     SimulationInit: EnvSimulationInit,
@@ -422,6 +639,8 @@ _ENVOLTURA_POR_PAYLOAD: dict[type[BaseModel], type[_EnvolturaBase]] = {
     RoundSummary: EnvRoundSummary,
     FinalReport: EnvFinalReport,
     ErrorPayload: EnvError,
+    InterventionApplied: EnvInterventionApplied,
+    RumorUpdate: EnvRumorUpdate,
 }
 
 
@@ -447,6 +666,10 @@ class StartSimulation(_Estricto):
     modelo: str | None = None
     """Modelo de agentes; `None` usa el del perfil."""
     regla: ParametrosRegla = Field(default_factory=ParametrosRegla)
+    intervenciones: list[Intervencion] = Field(default_factory=list, max_length=200)
+    """Intervenciones programadas, cada una con su ronda (README §5.6)."""
+    gemela: bool = False
+    """Ejecutar después la corrida contrafactual sin intervenciones (README §5.7)."""
 
     def errores_contra_perfil(self, perfil: PerfilHardware) -> list[str]:
         """Validación que depende del hardware activo."""
@@ -483,8 +706,16 @@ class ResumeFromSeq(_Estricto):
     seq: int = Field(ge=0)
 
 
+class Intervenir(_Estricto):
+    """Intervención en vivo sobre la corrida activa. Rige desde la ronda siguiente: el
+    servidor reemplaza `ronda` y marca `origen = "en_vivo"`."""
+
+    type: Literal["INTERVENE"] = "INTERVENE"
+    intervencion: Intervencion
+
+
 Comando = Annotated[
-    StartSimulation | InjectEvent | PauseResume | Replay | ResumeFromSeq,
+    StartSimulation | InjectEvent | PauseResume | Replay | ResumeFromSeq | Intervenir,
     Field(discriminator="type"),
 ]
 ADAPTADOR_COMANDO: TypeAdapter[Comando] = TypeAdapter(Comando)
