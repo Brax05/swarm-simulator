@@ -60,6 +60,8 @@ class RespuestaCruda:
     tokens_prompt: int = 0
     tokens_salida: int = 0
     duracion_generacion_s: float = 0.0
+    duracion_s: float = 0.0
+    """Tiempo de la petición, desde que obtuvo un cupo del servidor hasta la respuesta."""
     endpoint: str = ""
 
 
@@ -71,6 +73,9 @@ class ResultadoLLM(Generic[T]):
     """`None` si se agotaron los reintentos sin una salida válida."""
     intentos: int
     latencia_s: float
+    """Tiempo de servicio: suma de lo que tardaron las peticiones, sin esperas en cola ni pausas."""
+    total_s: float
+    """Tiempo total de `generar`, incluidas las esperas."""
     tokens_prompt: int
     tokens_salida: int
     tokens_por_s: float
@@ -81,6 +86,11 @@ class ResultadoLLM(Generic[T]):
     @property
     def valido(self) -> bool:
         return self.valor is not None
+
+    @property
+    def espera_s(self) -> float:
+        """Tiempo esperando un cupo del servidor o detenido por la pausa."""
+        return max(0.0, self.total_s - self.latencia_s)
 
 
 class ClienteLLM(Protocol):
@@ -155,7 +165,7 @@ class ClienteBase(abc.ABC):
         historial = list(mensajes)
         errores: list[str] = []
         tokens_prompt = tokens_salida = 0
-        duracion_generacion = 0.0
+        duracion_generacion = servicio = 0.0
         endpoint = ""
         inicio = time.perf_counter()
 
@@ -173,6 +183,7 @@ class ClienteBase(abc.ABC):
             tokens_prompt += cruda.tokens_prompt
             tokens_salida += cruda.tokens_salida
             duracion_generacion += cruda.duracion_generacion_s
+            servicio += cruda.duracion_s
             endpoint = cruda.endpoint
 
             valor: T | None = None
@@ -184,7 +195,7 @@ class ClienteBase(abc.ABC):
 
             if valor is not None and not problemas:
                 resultado = self._resultado(
-                    valor, intento, inicio, tokens_prompt, tokens_salida,
+                    valor, intento, inicio, servicio, tokens_prompt, tokens_salida,
                     duracion_generacion, modelo, endpoint, errores,
                 )  # fmt: skip
                 logger.info(
@@ -205,7 +216,7 @@ class ClienteBase(abc.ABC):
 
         intentos = self.max_reintentos + 1
         return self._resultado(
-            None, intentos, inicio, tokens_prompt, tokens_salida,
+            None, intentos, inicio, servicio, tokens_prompt, tokens_salida,
             duracion_generacion, modelo, endpoint, errores,
         )  # fmt: skip
 
@@ -214,6 +225,7 @@ class ClienteBase(abc.ABC):
         valor: T | None,
         intentos: int,
         inicio: float,
+        servicio: float,
         tokens_prompt: int,
         tokens_salida: int,
         duracion_generacion: float,
@@ -224,7 +236,8 @@ class ClienteBase(abc.ABC):
         return ResultadoLLM(
             valor=valor,
             intentos=intentos,
-            latencia_s=time.perf_counter() - inicio,
+            latencia_s=servicio,
+            total_s=time.perf_counter() - inicio,
             tokens_prompt=tokens_prompt,
             tokens_salida=tokens_salida,
             tokens_por_s=tokens_salida / duracion_generacion if duracion_generacion else 0.0,
@@ -336,12 +349,14 @@ class OllamaCliente(ClienteBase):
             if reintento_red:
                 await asyncio.sleep(self.backoff_base_s * 2 ** (reintento_red - 1))
             async with self.pool.reservar() as endpoint:
+                inicio_peticion = time.perf_counter()
                 try:
                     respuesta = await self._http.post(f"{endpoint.url}/api/chat", json=cuerpo)
                 except httpx.TransportError as error:
                     ultimo_error = f"{endpoint.url}: {type(error).__name__}: {error}"
                     logger.warning("llm error de red: %s", ultimo_error)
                     continue
+                duracion = time.perf_counter() - inicio_peticion
             if respuesta.status_code >= 500:
                 ultimo_error = (
                     f"{endpoint.url}: HTTP {respuesta.status_code} {respuesta.text[:200]}"
@@ -359,6 +374,7 @@ class OllamaCliente(ClienteBase):
                 tokens_prompt=int(datos.get("prompt_eval_count", 0)),
                 tokens_salida=int(datos.get("eval_count", 0)),
                 duracion_generacion_s=int(datos.get("eval_duration", 0)) / 1e9,
+                duracion_s=duracion,
                 endpoint=endpoint.url,
             )
         raise LLMNoDisponible(f"Sin respuesta tras {INTENTOS_RED} intentos: {ultimo_error}")
