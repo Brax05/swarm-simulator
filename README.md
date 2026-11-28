@@ -324,6 +324,17 @@ El backend expone `ws://localhost:8000/ws`. Todos los mensajes comparten esta en
 | `IMPLANT` | Modifica a un agente normal: `puntaje` y/o `recuerdo` |
 | `CREATE_RUMOR` | Registra un rumor (texto, veracidad, dirección, fuerza) para seguir su propagación |
 
+### 6.3 Mensajes de control y recepción en vivo
+
+Además de las envolturas con `seq`, el servidor envía **mensajes de control** a un solo cliente. No llevan `seq` ni se guardan en el log:
+
+| Mensaje | Cuándo |
+|---|---|
+| `REPLAY_STATUS` | Enmarca un Replay: `iniciado`, `terminado` (con la cantidad de eventos) o `cancelado` |
+| `COMMAND_ERROR` | Un comando de ese cliente fue inválido o no se pudo aplicar (por ejemplo, `SIMULACION_EN_CURSO`, `FUERA_DEL_PERFIL` o `SIN_SIMULACION`). Siempre recuperable |
+
+**Regla de recepción en vivo:** un cliente recibe los eventos en vivo solo después de **unirse** a la corrida, ya sea iniciándola (`START_SIMULATION`) o con `RESUME_FROM_SEQ`. Para ver desde el principio una corrida que ya está en curso, se usa `seq: 0`; el `run_id` de la corrida activa está en `GET /api/salud`. Así un cliente nunca recibe un evento antes que los anteriores que le faltan.
+
 `START_SIMULATION` acepta además una lista opcional `intervenciones`, con cada intervención y la ronda en que se aplica, y la opción `gemela: true` para ejecutar la corrida contrafactual (§5.7).
 
 ---

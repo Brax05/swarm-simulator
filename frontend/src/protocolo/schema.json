@@ -105,6 +105,58 @@
       "title": "AgentAction",
       "type": "object"
     },
+    "ControlErrorComando": {
+      "additionalProperties": false,
+      "description": "Error de un comando de este cliente (inválido o no aplicable). Es recuperable.",
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/ErrorPayload"
+        },
+        "type": {
+          "const": "COMMAND_ERROR",
+          "default": "COMMAND_ERROR",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "payload"
+      ],
+      "title": "ControlErrorComando",
+      "type": "object"
+    },
+    "ControlReplayStatus": {
+      "additionalProperties": false,
+      "description": "Enmarca un Replay: el cliente sabe que los eventos siguientes son de una reproducción.",
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/ReplayStatusPayload"
+        },
+        "type": {
+          "const": "REPLAY_STATUS",
+          "default": "REPLAY_STATUS",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "payload"
+      ],
+      "title": "ControlReplayStatus",
+      "type": "object"
+    },
     "EnlaceInit": {
       "additionalProperties": false,
       "properties": {
@@ -706,6 +758,42 @@
       "title": "Replay",
       "type": "object"
     },
+    "ReplayStatusPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "estado": {
+          "enum": [
+            "iniciado",
+            "terminado",
+            "cancelado"
+          ],
+          "title": "Estado",
+          "type": "string"
+        },
+        "eventos": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eventos"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "estado",
+        "run_id"
+      ],
+      "title": "ReplayStatusPayload",
+      "type": "object"
+    },
     "ResumeFromSeq": {
       "additionalProperties": false,
       "properties": {
@@ -972,6 +1060,24 @@
       ],
       "title": "Comando"
     },
+    "control": {
+      "discriminator": {
+        "mapping": {
+          "COMMAND_ERROR": "#/$defs/ControlErrorComando",
+          "REPLAY_STATUS": "#/$defs/ControlReplayStatus"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ControlReplayStatus"
+        },
+        {
+          "$ref": "#/$defs/ControlErrorComando"
+        }
+      ],
+      "title": "Control"
+    },
     "envoltura": {
       "discriminator": {
         "mapping": {
@@ -1005,7 +1111,8 @@
   },
   "required": [
     "envoltura",
-    "comando"
+    "comando",
+    "control"
   ],
   "title": "ProtocoloSimulador",
   "type": "object"

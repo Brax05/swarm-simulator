@@ -455,11 +455,42 @@ Comando = Annotated[
 ADAPTADOR_COMANDO: TypeAdapter[Comando] = TypeAdapter(Comando)
 
 
+# ---------------------------------------------------------------------------
+# Protocolo: mensajes de control (sin seq, a un solo cliente, no se guardan)
+# ---------------------------------------------------------------------------
+
+
+class ReplayStatusPayload(_Estricto):
+    estado: Literal["iniciado", "terminado", "cancelado"]
+    run_id: str
+    eventos: int | None = None
+
+
+class ControlReplayStatus(_Estricto):
+    """Enmarca un Replay: el cliente sabe que los eventos siguientes son de una reproducción."""
+
+    v: Literal[1] = VERSION_PROTOCOLO
+    type: Literal["REPLAY_STATUS"] = "REPLAY_STATUS"
+    payload: ReplayStatusPayload
+
+
+class ControlErrorComando(_Estricto):
+    """Error de un comando de este cliente (inválido o no aplicable). Es recuperable."""
+
+    v: Literal[1] = VERSION_PROTOCOLO
+    type: Literal["COMMAND_ERROR"] = "COMMAND_ERROR"
+    payload: ErrorPayload
+
+
+MensajeControl = Annotated[ControlReplayStatus | ControlErrorComando, Field(discriminator="type")]
+
+
 class Protocolo(_Estricto):
     """Contenedor solo para exportar el esquema completo del protocolo al frontend."""
 
     envoltura: Envoltura
     comando: Comando
+    control: MensajeControl
 
 
 # ---------------------------------------------------------------------------
