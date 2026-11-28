@@ -111,6 +111,13 @@ def test_simular_listar_y_eventos_con_mock(
     datos = json.loads(capsys.readouterr().out)
     assert set(datos) == {"resumen", "informe"} and datos["resumen"]["run_id"] == run_id
 
+    carpeta = tmp_path / "reporte"
+    assert main(["informe", run_id, "--exportar", str(carpeta)]) == 0
+    salida_export = capsys.readouterr().out
+    assert "Hardware: perfil laptop-6gb" in salida_export
+    nombres = {p.name for p in carpeta.iterdir()}
+    assert {"informe.json", "posturas.png", "trayectorias.png"} <= nombres
+
     assert main(["informe", "no-existe"]) == 1
     assert main(["eventos", "no-existe"]) == 1
 
