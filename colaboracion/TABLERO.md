@@ -30,6 +30,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-002 | Prompts representativos para el benchmark | M3 | Gemini | T-001 | `✅ INTEGRADA` |
 | T-003 | Stopwords en español + textos de prueba para métricas y rumores | M8, M9B | Gemini | T-001 | `✅ INTEGRADA` |
 | T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 ✅ | `✅ INTEGRADA` |
+| T-005 | Persistencia y bus de eventos (es el módulo M7) | M7 | Gemini | M1 ✅ | `ASIGNADA · Gemini` |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
 | — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `✅ INTEGRADA` |
 | — | M2 · Cliente LLM (multi-endpoint) y MockLLM | M2 | Claude | M1 | `✅ INTEGRADA` |
@@ -82,3 +83,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | T-003 aprobada e integrada. Su análisis de paráfrasis cambió el prefiltro de rumores de M9B |
 | 2026-11-28 | M2 integrado (6390b2d). T-002 aprobada tras su revisión e integrada; Gemini trabaja T-004 en su worktree |
 | 2026-11-28 | T-004 aprobada e integrada (frontend base: Vite, React 19, TS estricto, Tailwind 4). Gemini sin tareas pendientes; Claude en M3 (benchmark en curso) |
+| 2026-11-28 | T-005 (módulo M7 completo) asignada a Gemini |
