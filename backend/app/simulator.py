@@ -29,6 +29,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from pydantic import BaseModel, ValidationError
+
 from app.agent_factory import OpcionesPoblacion, Poblacion, construir_payload_init, crear_poblacion
 from app.bus import BusEventos
 from app.config import ParametrosRegla, PerfilHardware, Settings, configuracion_corrida
@@ -41,7 +43,7 @@ from app.evaluation import (
     similitud_maxima,
 )
 from app.graph_builder import ErrorExtraccion, ResultadoGrafo, construir_grafo
-from app.llm_client import ClienteLLM, LLMNoDisponible
+from app.llm_client import ClienteLLM, LLMNoDisponible, resumir_errores
 from app.prompts_turno import EventoTurno, MensajeTurno
 from app.schemas import (
     Accion,
@@ -177,6 +179,19 @@ class ResultadoTurno:
     repetida: bool
     intentos_llm: list[int]
     validas_llm: list[bool]
+
+
+def validar_turno(valor: BaseModel) -> list[str]:
+    """Reglas que la gramática no puede expresar (p. ej., responder exige texto).
+
+    Se pasa como `validar` al cliente para que un incumplimiento sea un reintento con
+    corrección, y no una excepción que detenga la corrida.
+    """
+    try:
+        decision_desde_turno(valor)
+    except ValidationError as error:
+        return resumir_errores(error)
+    return []
 
 
 def semilla_derivada(*partes: object) -> int:
@@ -435,8 +450,9 @@ class Simulacion:
         validas: list[bool] = []
 
         resultado = await self.cliente.generar(
-            prompt.mensajes, esquema, rol="agentes", temperatura=perfil.temperatura, semilla=semilla
-        )
+            prompt.mensajes, esquema, rol="agentes", temperatura=perfil.temperatura,
+            semilla=semilla, validar=validar_turno,
+        )  # fmt: skip
         intentos.append(resultado.intentos)
         validas.append(resultado.valido)
         repetida = False
@@ -451,7 +467,7 @@ class Simulacion:
                 ]
                 segundo = await self.cliente.generar(
                     mensajes_extra, esquema, rol="agentes",
-                    temperatura=perfil.temperatura, semilla=semilla + 1,
+                    temperatura=perfil.temperatura, semilla=semilla + 1, validar=validar_turno,
                 )  # fmt: skip
                 intentos.append(segundo.intentos)
                 validas.append(segundo.valido)
@@ -513,7 +529,13 @@ class Simulacion:
 
     @staticmethod
     def _decision(valor: Any) -> Decision | None:
-        return decision_desde_turno(valor) if valor is not None else None
+        """`None` (y el turno cae en el respaldo) si no hay salida o no se puede convertir."""
+        if valor is None:
+            return None
+        try:
+            return decision_desde_turno(valor)
+        except ValidationError:
+            return None
 
     def _situacion_inicial(self) -> str:
         texto = self.config.texto_semilla.strip()

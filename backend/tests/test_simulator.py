@@ -454,3 +454,46 @@ def test_semilla_derivada_es_estable() -> None:
     assert semilla_derivada(42, 1, "a01") == semilla_derivada(42, 1, "a01")
     assert semilla_derivada(42, 1, "a01") != semilla_derivada(42, 1, "a02")
     assert 0 <= semilla_derivada("x") < 2**31
+
+
+def _responder_vacio(desde_intento: int | None) -> Any:
+    """Responde con RESPONDER y texto vacío (lo que hizo el 7B real). Si `desde_intento` se
+    indica, a partir de ese intento corrige y publica."""
+
+    def turno(llamada: LlamadaMock) -> dict[str, Any] | None:
+        acciones = llamada.esquema_json["properties"]["accion"]["enum"]
+        responder = [a for a in acciones if a.startswith("RESPONDER_")]
+        if not responder:
+            return None  # ronda 1: sin mensajes, respuesta generada por el mock
+        corrige = desde_intento is not None and llamada.intento >= desde_intento
+        return {"pensamiento": "p", **_evaluaciones_todas(llamada, "algo"),
+                "accion": "PUBLICAR" if corrige else responder[0],
+                "contenido": f"Corrijo {llamada.semilla}." if corrige else "",
+                "postura_declarada": "NEUTRAL"}  # fmt: skip
+
+    return turno
+
+
+async def test_responder_sin_texto_se_reintenta_con_correccion(tmp_path: Path) -> None:
+    mock = MockLLM(PERFIL, guion=guion_base(_responder_vacio(desde_intento=2)))
+    sim, repo, _ = await correr(tmp_path, mock=mock, n=8, rondas=2)
+    acciones = [e.payload for e in await eventos_de(repo, sim.run_id) if e.type == "AGENT_ACTION"]
+    await repo.cerrar()
+    ronda2 = [a for a in acciones if a.round == 2]  # type: ignore[union-attr]
+    assert ronda2 and all(a.reintentos == 1 and not a.fallback for a in ronda2)  # type: ignore[union-attr]
+    correcciones = [p for p in mock.prompts_de("agentes") if "RESPONDER requiere contenido" in p]
+    assert len(correcciones) == len(ronda2)
+
+
+async def test_responder_sin_texto_persistente_cae_en_respaldo_sin_detener_la_corrida(
+    tmp_path: Path,
+) -> None:
+    mock = MockLLM(PERFIL, guion=guion_base(_responder_vacio(desde_intento=None)))
+    sim, repo, _ = await correr(tmp_path, mock=mock, n=8, rondas=2)
+    eventos = await eventos_de(repo, sim.run_id)
+    estado = await repo.obtener_simulacion(sim.run_id)
+    await repo.cerrar()
+    assert estado is not None and estado["estado"] == "completada"
+    assert eventos[-1].type == "FINAL_REPORT"
+    ronda2 = [e.payload for e in eventos if e.type == "AGENT_ACTION" and e.payload.round == 2]  # type: ignore[union-attr]
+    assert ronda2 and all(a.fallback and a.action is Accion.OBSERVAR for a in ronda2)  # type: ignore[union-attr]
