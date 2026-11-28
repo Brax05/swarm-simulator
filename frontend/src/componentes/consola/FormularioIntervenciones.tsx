@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from 'react';
 import {
   FORMULARIO_VACIO,
   SELECTORES_AGENTE,
@@ -6,8 +6,8 @@ import {
   siguienteIdRumor,
   type FormularioIntervencion,
   type TipoIntervencion,
-} from "../../estado/derivados";
-import type { Comando } from "../../protocolo/tipos";
+} from '../../estado/derivados';
+import type { Comando } from '../../protocolo/tipos';
 
 export interface AgenteElegible {
   id: string;
@@ -26,34 +26,34 @@ export interface PropsFormularioIntervenciones {
 
 const TIPOS: { valor: TipoIntervencion; etiqueta: string; ayuda: string }[] = [
   {
-    valor: "CONTROLAR",
-    etiqueta: "Controlar agente",
-    ayuda: "Títere, agenda oculta o fanático.",
+    valor: 'CONTROLAR',
+    etiqueta: 'Controlar agente',
+    ayuda: 'Títere, agenda oculta o fanático.',
   },
   {
-    valor: "LIBERAR",
-    etiqueta: "Liberar agente",
-    ayuda: "Vuelve a su comportamiento normal.",
+    valor: 'LIBERAR',
+    etiqueta: 'Liberar agente',
+    ayuda: 'Vuelve a su comportamiento normal.',
   },
   {
-    valor: "PUBLICACION_GUIONADA",
-    etiqueta: "Publicación guionada",
-    ayuda: "Lo que publica un títere (modo GUION) en la ronda siguiente.",
+    valor: 'PUBLICACION_GUIONADA',
+    etiqueta: 'Publicación guionada',
+    ayuda: 'Lo que publica un títere (modo GUION) en la ronda siguiente.',
   },
   {
-    valor: "IMPLANTE",
-    etiqueta: "Implante",
-    ayuda: "Cambia su opinión o le agrega un recuerdo falso.",
+    valor: 'IMPLANTE',
+    etiqueta: 'Implante',
+    ayuda: 'Cambia su opinión o le agrega un recuerdo falso.',
   },
   {
-    valor: "CREAR_RUMOR",
-    etiqueta: "Crear rumor",
-    ayuda: "Registra un rumor para seguir su propagación.",
+    valor: 'CREAR_RUMOR',
+    etiqueta: 'Crear rumor',
+    ayuda: 'Registra un rumor para seguir su propagación.',
   },
 ];
 
 const CLASE_CAMPO =
-  "rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1.5 text-xs text-[var(--texto-principal)]";
+  'rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1.5 text-xs text-[var(--texto-principal)]';
 
 function direccionEnPalabras(valor: number): string {
   if (valor < -0.2) return `empuja en contra (${valor.toFixed(1)})`;
@@ -72,15 +72,10 @@ function Campo({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="font-medium text-[var(--texto-principal)]">
-        {etiqueta}
-      </span>
+      <span className="font-medium text-[var(--texto-principal)]">{etiqueta}</span>
       {children}
       {error && (
-        <p
-          role="alert"
-          className="text-xs font-medium text-[var(--postura-en-contra)]"
-        >
+        <p role="alert" className="text-xs font-medium text-[var(--postura-en-contra)]">
           {error}
         </p>
       )}
@@ -95,9 +90,7 @@ export function FormularioIntervenciones({
   onEnviar,
 }: PropsFormularioIntervenciones) {
   const [f, setF] = useState<FormularioIntervencion>(FORMULARIO_VACIO);
-  const [errores, setErrores] = useState<
-    Partial<Record<keyof FormularioIntervencion, string>>
-  >({});
+  const [errores, setErrores] = useState<Partial<Record<keyof FormularioIntervencion, string>>>({});
   const [enviado, setEnviado] = useState<string | null>(null);
   const cambiar = <K extends keyof FormularioIntervencion>(
     clave: K,
@@ -115,13 +108,11 @@ export function FormularioIntervenciones({
       return;
     }
     setErrores({});
-    onEnviar({ type: "INTERVENE", intervencion: resultado.intervencion });
-    setEnviado(
-      `${tipo?.etiqueta ?? f.tipo} enviada: rige desde la ronda siguiente.`,
-    );
+    onEnviar({ type: 'INTERVENE', intervencion: resultado.intervencion });
+    setEnviado(`${tipo?.etiqueta ?? f.tipo} enviada: rige desde la ronda siguiente.`);
   };
 
-  const selectorAgente = (clave: "agente" | "objetivo", etiqueta: string) => (
+  const selectorAgente = (clave: 'agente' | 'objetivo', etiqueta: string) => (
     <Campo etiqueta={etiqueta} error={errores[clave]}>
       <select
         aria-label={etiqueta}
@@ -137,7 +128,7 @@ export function FormularioIntervenciones({
             </option>
           ))}
         </optgroup>
-        {clave === "agente" && (
+        {clave === 'agente' && (
           <optgroup label="Selectores (se resuelven en el servidor)">
             {SELECTORES_AGENTE.map((s) => (
               <option key={s.valor} value={s.valor}>
@@ -178,51 +169,41 @@ export function FormularioIntervenciones({
         <span className="text-[var(--texto-secundario)]">{tipo?.ayuda}</span>
       </Campo>
 
-      {f.tipo !== "CREAR_RUMOR" && selectorAgente("agente", "Agente")}
+      {f.tipo !== 'CREAR_RUMOR' && selectorAgente('agente', 'Agente')}
 
-      {f.tipo === "CONTROLAR" && (
+      {f.tipo === 'CONTROLAR' && (
         <>
           <Campo etiqueta="Modo">
             <select
               aria-label="Modo de control"
               value={f.modo}
-              onChange={(e) =>
-                cambiar(
-                  "modo",
-                  e.target.value as FormularioIntervencion["modo"],
-                )
-              }
+              onChange={(e) => cambiar('modo', e.target.value as FormularioIntervencion['modo'])}
               className={CLASE_CAMPO}
             >
-              <option value="GUION">
-                Títere: publica solo lo que le guionas (sin LLM)
-              </option>
+              <option value="GUION">Títere: publica solo lo que le guionas (sin LLM)</option>
               <option value="DIRECTIVA">
                 Agenda oculta: sigue siendo un LLM con una instrucción secreta
               </option>
               <option value="FANATICO">Fanático: su opinión no cambia</option>
             </select>
           </Campo>
-          {f.modo === "DIRECTIVA" && (
+          {f.modo === 'DIRECTIVA' && (
             <Campo etiqueta="Agenda oculta" error={errores.directiva}>
               <textarea
                 aria-label="Agenda oculta"
                 rows={2}
                 value={f.directiva}
-                onChange={(e) => cambiar("directiva", e.target.value)}
+                onChange={(e) => cambiar('directiva', e.target.value)}
                 className={CLASE_CAMPO}
               />
             </Campo>
           )}
-          {f.modo === "FANATICO" && (
-            <Campo
-              etiqueta="Puntaje fijo (−1 a 1; vacío = el actual)"
-              error={errores.xFijo}
-            >
+          {f.modo === 'FANATICO' && (
+            <Campo etiqueta="Puntaje fijo (−1 a 1; vacío = el actual)" error={errores.xFijo}>
               <input
                 aria-label="Puntaje fijo"
                 value={f.xFijo}
-                onChange={(e) => cambiar("xFijo", e.target.value)}
+                onChange={(e) => cambiar('xFijo', e.target.value)}
                 inputMode="decimal"
                 className={CLASE_CAMPO}
               />
@@ -231,17 +212,14 @@ export function FormularioIntervenciones({
         </>
       )}
 
-      {f.tipo === "PUBLICACION_GUIONADA" && (
+      {f.tipo === 'PUBLICACION_GUIONADA' && (
         <>
           <Campo etiqueta="Acción">
             <select
               aria-label="Acción guionada"
               value={f.accion}
               onChange={(e) =>
-                cambiar(
-                  "accion",
-                  e.target.value as FormularioIntervencion["accion"],
-                )
+                cambiar('accion', e.target.value as FormularioIntervencion['accion'])
               }
               className={CLASE_CAMPO}
             >
@@ -249,14 +227,13 @@ export function FormularioIntervenciones({
               <option value="RESPONDER">Responder a un agente</option>
             </select>
           </Campo>
-          {f.accion === "RESPONDER" &&
-            selectorAgente("objetivo", "Destinatario")}
+          {f.accion === 'RESPONDER' && selectorAgente('objetivo', 'Destinatario')}
           <Campo etiqueta="Contenido" error={errores.contenido}>
             <textarea
               aria-label="Contenido guionado"
               rows={2}
               value={f.contenido}
-              onChange={(e) => cambiar("contenido", e.target.value)}
+              onChange={(e) => cambiar('contenido', e.target.value)}
               className={CLASE_CAMPO}
             />
           </Campo>
@@ -264,7 +241,7 @@ export function FormularioIntervenciones({
             <select
               aria-label="Rumor de la publicación"
               value={f.rumorId}
-              onChange={(e) => cambiar("rumorId", e.target.value)}
+              onChange={(e) => cambiar('rumorId', e.target.value)}
               className={CLASE_CAMPO}
             >
               <option value="">Ninguno</option>
@@ -281,10 +258,7 @@ export function FormularioIntervenciones({
                 aria-label="Actitud ante el rumor"
                 value={f.actitudRumor}
                 onChange={(e) =>
-                  cambiar(
-                    "actitudRumor",
-                    e.target.value as FormularioIntervencion["actitudRumor"],
-                  )
+                  cambiar('actitudRumor', e.target.value as FormularioIntervencion['actitudRumor'])
                 }
                 className={CLASE_CAMPO}
               >
@@ -297,17 +271,14 @@ export function FormularioIntervenciones({
         </>
       )}
 
-      {f.tipo === "IMPLANTE" && (
+      {f.tipo === 'IMPLANTE' && (
         <>
-          <Campo
-            etiqueta="Nuevo puntaje (−1 a 1, opcional)"
-            error={errores.puntaje}
-          >
+          <Campo etiqueta="Nuevo puntaje (−1 a 1, opcional)" error={errores.puntaje}>
             <input
               aria-label="Puntaje implantado"
               value={f.puntaje}
               inputMode="decimal"
-              onChange={(e) => cambiar("puntaje", e.target.value)}
+              onChange={(e) => cambiar('puntaje', e.target.value)}
               className={CLASE_CAMPO}
             />
           </Campo>
@@ -319,26 +290,25 @@ export function FormularioIntervenciones({
               aria-label="Recuerdo implantado"
               rows={2}
               value={f.recuerdo}
-              onChange={(e) => cambiar("recuerdo", e.target.value)}
+              onChange={(e) => cambiar('recuerdo', e.target.value)}
               className={CLASE_CAMPO}
             />
           </Campo>
         </>
       )}
 
-      {f.tipo === "CREAR_RUMOR" && (
+      {f.tipo === 'CREAR_RUMOR' && (
         <>
           <p className="text-[var(--texto-secundario)]">
-            Id del rumor: <strong className="font-mono">{idRumorNuevo}</strong>.
-            Escribe solo rumores ficticios sobre el escenario: nunca sobre
-            personas u organizaciones reales.
+            Id del rumor: <strong className="font-mono">{idRumorNuevo}</strong>. Escribe solo
+            rumores ficticios sobre el escenario: nunca sobre personas u organizaciones reales.
           </p>
           <Campo etiqueta="Texto del rumor" error={errores.rumorTexto}>
             <textarea
               aria-label="Texto del rumor"
               rows={2}
               value={f.rumorTexto}
-              onChange={(e) => cambiar("rumorTexto", e.target.value)}
+              onChange={(e) => cambiar('rumorTexto', e.target.value)}
               className={CLASE_CAMPO}
             />
           </Campo>
@@ -348,8 +318,8 @@ export function FormularioIntervenciones({
               value={f.rumorVeracidad}
               onChange={(e) =>
                 cambiar(
-                  "rumorVeracidad",
-                  e.target.value as FormularioIntervencion["rumorVeracidad"],
+                  'rumorVeracidad',
+                  e.target.value as FormularioIntervencion['rumorVeracidad'],
                 )
               }
               className={CLASE_CAMPO}
@@ -359,9 +329,7 @@ export function FormularioIntervenciones({
               <option value="no_verificable">No verificable</option>
             </select>
           </Campo>
-          <Campo
-            etiqueta={`Dirección: ${direccionEnPalabras(f.rumorDireccion)}`}
-          >
+          <Campo etiqueta={`Dirección: ${direccionEnPalabras(f.rumorDireccion)}`}>
             <input
               aria-label="Dirección del rumor"
               type="range"
@@ -369,9 +337,7 @@ export function FormularioIntervenciones({
               max={1}
               step={0.1}
               value={f.rumorDireccion}
-              onChange={(e) =>
-                cambiar("rumorDireccion", Number(e.target.value))
-              }
+              onChange={(e) => cambiar('rumorDireccion', Number(e.target.value))}
             />
           </Campo>
           <Campo etiqueta={`Fuerza: ${f.rumorFuerza.toFixed(1)}`}>
@@ -382,7 +348,7 @@ export function FormularioIntervenciones({
               max={1}
               step={0.1}
               value={f.rumorFuerza}
-              onChange={(e) => cambiar("rumorFuerza", Number(e.target.value))}
+              onChange={(e) => cambiar('rumorFuerza', Number(e.target.value))}
             />
           </Campo>
         </>
@@ -398,8 +364,8 @@ export function FormularioIntervenciones({
         </button>
         <span className="text-[var(--texto-secundario)]">
           {habilitado
-            ? "Rige desde la ronda siguiente."
-            : "Disponible durante una simulación en vivo."}
+            ? 'Rige desde la ronda siguiente.'
+            : 'Disponible durante una simulación en vivo.'}
         </span>
       </div>
       {enviado && (

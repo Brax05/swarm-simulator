@@ -2,12 +2,17 @@ export interface PropsBarraSuperior {
   rondaActual?: number;
   totalRondas?: number;
   estadoConexion?: string;
+  conexionSana?: boolean;
+  /** "En vivo", "Reproducción", "Demo"… */
+  distintivoModo?: string | null;
 }
 
 export function BarraSuperior({
   rondaActual = 0,
   totalRondas = 5,
   estadoConexion = 'Demo local',
+  conexionSana = true,
+  distintivoModo = null,
 }: PropsBarraSuperior) {
   return (
     <header className="border-b border-[var(--borde-suave)] bg-[var(--bg-superficie)]">
@@ -27,11 +32,20 @@ export function BarraSuperior({
             aria-label="Estado de conexión"
           >
             <span
-              className="h-2 w-2 rounded-full bg-[var(--postura-a-favor)]"
+              className={`h-2 w-2 rounded-full ${conexionSana ? 'bg-[var(--postura-a-favor)]' : 'bg-[var(--postura-en-contra)]'}`}
               aria-hidden="true"
             />
             {estadoConexion}
           </span>
+
+          {distintivoModo && (
+            <span
+              aria-label="Modo"
+              className="inline-flex items-center rounded-full border border-[var(--foco-anillo)] px-3 py-1 text-[var(--foco-anillo)]"
+            >
+              {distintivoModo}
+            </span>
+          )}
 
           <span
             className="inline-flex items-center rounded-full border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-3 py-1 text-[var(--texto-principal)]"

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AccionVista, EnlaceVista, NodoVista, ResumenRonda } from '../../estado/vista';
 import { POSTURAS_VISUALES } from '../../tema/posturas';
-import { NetworkGraph } from '../grafo/NetworkGraph';
+import { NetworkGraph, type CapaRumor } from '../grafo/NetworkGraph';
 import { SentimentBar } from '../termometro/SentimentBar';
 
 export interface PropsAreaGrafo {
@@ -12,6 +12,8 @@ export interface PropsAreaGrafo {
   onSeleccionar: (id: string | null) => void;
   rondas: ResumenRonda[];
   controles?: ReactNode;
+  controlados?: Record<string, string>;
+  capaRumor?: CapaRumor | null;
 }
 
 export function AreaGrafo({
@@ -22,6 +24,8 @@ export function AreaGrafo({
   onSeleccionar,
   rondas,
   controles,
+  controlados,
+  capaRumor,
 }: PropsAreaGrafo) {
   const nodoSeleccionado = seleccionado
     ? nodos.find((n) => n.id === seleccionado) ?? null
@@ -52,6 +56,8 @@ export function AreaGrafo({
         ultimaAccion={ultimaAccion}
         seleccionado={seleccionado}
         onSeleccionar={onSeleccionar}
+        controlados={controlados}
+        capaRumor={capaRumor}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--borde-suave)] pt-3">

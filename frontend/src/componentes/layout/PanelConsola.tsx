@@ -20,6 +20,7 @@ export function PanelConsola({
   onEnviar = (cmd) => {
     console.info('[Demo comando]', cmd);
   },
+  ...resto
 }: PropsPanelConsola = {}) {
   return (
     <section
@@ -34,6 +35,7 @@ export function PanelConsola({
         pausado={pausado}
         simulaciones={simulaciones}
         onEnviar={onEnviar}
+        {...resto}
       />
     </section>
   );

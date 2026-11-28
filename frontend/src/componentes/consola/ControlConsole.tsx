@@ -1,9 +1,6 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import type { Comando, Variante } from "../../protocolo/tipos";
-import {
-  FormularioIntervenciones,
-  type AgenteElegible,
-} from "./FormularioIntervenciones";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import type { Comando, Variante } from '../../protocolo/tipos';
+import { FormularioIntervenciones, type AgenteElegible } from './FormularioIntervenciones';
 
 export interface EscenarioDisponible {
   id: string;
@@ -34,28 +31,26 @@ export interface PropsControlConsole {
   puedeIntervenir?: boolean;
 }
 
-type IdPestana = "simulacion" | "intervenciones" | "replay";
+type IdPestana = 'simulacion' | 'intervenciones' | 'replay';
 
 const PESTANAS: ReadonlyArray<{ id: IdPestana; etiqueta: string }> = [
-  { id: "simulacion", etiqueta: "Simulación" },
-  { id: "intervenciones", etiqueta: "Intervenciones" },
-  { id: "replay", etiqueta: "Replay" },
+  { id: 'simulacion', etiqueta: 'Simulación' },
+  { id: 'intervenciones', etiqueta: 'Intervenciones' },
+  { id: 'replay', etiqueta: 'Replay' },
 ];
 
 const DESCRIPCION_VARIANTE: Record<Variante, string> = {
   completa:
-    "Influencia ponderada por persuasión, ancla al sesgo inicial y umbral de confianza.",
-  minima:
-    "Promedio ponderado clásico (DeGroot): tiende a converger al consenso.",
-  solo_prompt:
-    "Sin regla numérica: el puntaje sigue la postura declarada por el modelo.",
+    'Influencia ponderada por persuasión, ancla al sesgo inicial y umbral de confianza.',
+  minima: 'Promedio ponderado clásico (DeGroot): tiende a converger al consenso.',
+  solo_prompt: 'Sin regla numérica: el puntaje sigue la postura declarada por el modelo.',
 };
 
 const VELOCIDADES_REPLAY = [
-  { valor: 0.5, etiqueta: "0,5×" },
-  { valor: 1, etiqueta: "1×" },
-  { valor: 2, etiqueta: "2×" },
-  { valor: 5, etiqueta: "5×" },
+  { valor: 0.5, etiqueta: '0,5×' },
+  { valor: 1, etiqueta: '1×' },
+  { valor: 2, etiqueta: '2×' },
+  { valor: 5, etiqueta: '5×' },
 ] as const;
 
 function describirDireccion(valor: number): string {
@@ -86,19 +81,15 @@ export function ControlConsole({
 
   // Estado del formulario de simulación
   const primerEscenario = escenarios[0];
-  const [escenarioId, setEscenarioId] = useState<string>(
-    primerEscenario?.id ?? "",
-  );
-  const [textoSemilla, setTextoSemilla] = useState<string>(
-    primerEscenario?.texto ?? "",
-  );
+  const [escenarioId, setEscenarioId] = useState<string>(primerEscenario?.id ?? '');
+  const [textoSemilla, setTextoSemilla] = useState<string>(primerEscenario?.texto ?? '');
   const [agentesInput, setAgentesInput] = useState<string>(
     String(Math.min(20, Math.max(minAgentes, maxAgentes))),
   );
-  const [rondasInput, setRondasInput] = useState<string>("5");
-  const [semillaInput, setSemillaInput] = useState<string>("42");
-  const [modelo, setModelo] = useState<string>(modelos[0] ?? "");
-  const [variante, setVariante] = useState<Variante>("completa");
+  const [rondasInput, setRondasInput] = useState<string>('5');
+  const [semillaInput, setSemillaInput] = useState<string>('42');
+  const [modelo, setModelo] = useState<string>(modelos[0] ?? '');
+  const [variante, setVariante] = useState<Variante>('completa');
   const [erroresSim, setErroresSim] = useState<{
     texto?: string;
     agentes?: string;
@@ -107,14 +98,14 @@ export function ControlConsole({
   }>({});
 
   // Estado de inyección de eventos
-  const [textoEvento, setTextoEvento] = useState<string>("");
+  const [textoEvento, setTextoEvento] = useState<string>('');
   const [direccionEvento, setDireccionEvento] = useState<number>(0);
   const [intensidadEvento, setIntensidadEvento] = useState<number>(0.6);
   const [errorEvento, setErrorEvento] = useState<string | null>(null);
 
   // Estado de Replay
   const [runSeleccionado, setRunSeleccionado] = useState<string>(
-    simulaciones[0]?.run_id ?? "",
+    simulaciones[0]?.run_id ?? '',
   );
   const [velocidadReplay, setVelocidadReplay] = useState<number>(1);
 
@@ -125,21 +116,18 @@ export function ControlConsole({
     refsPestanas.current[nuevoIndice]?.focus();
   }
 
-  function manejarTecladoPestana(
-    evento: KeyboardEvent<HTMLButtonElement>,
-    indice: number,
-  ) {
+  function manejarTecladoPestana(evento: KeyboardEvent<HTMLButtonElement>, indice: number) {
     const total = PESTANAS.length;
-    if (evento.key === "ArrowRight") {
+    if (evento.key === 'ArrowRight') {
       evento.preventDefault();
       activarPestana((indice + 1) % total);
-    } else if (evento.key === "ArrowLeft") {
+    } else if (evento.key === 'ArrowLeft') {
       evento.preventDefault();
       activarPestana((indice - 1 + total) % total);
-    } else if (evento.key === "Home") {
+    } else if (evento.key === 'Home') {
       evento.preventDefault();
       activarPestana(0);
-    } else if (evento.key === "End") {
+    } else if (evento.key === 'End') {
       evento.preventDefault();
       activarPestana(total - 1);
     }
@@ -168,27 +156,18 @@ export function ControlConsole({
     }
 
     const agentesNum = Number(agentesInput);
-    if (
-      !Number.isInteger(agentesNum) ||
-      agentesNum < minAgentes ||
-      agentesNum > maxAgentes
-    ) {
+    if (!Number.isInteger(agentesNum) || agentesNum < minAgentes || agentesNum > maxAgentes) {
       nuevosErrores.agentes = `La cantidad de agentes debe estar entre ${minAgentes} y ${maxAgentes}.`;
     }
 
     const rondasNum = Number(rondasInput);
     if (!Number.isInteger(rondasNum) || rondasNum < 1 || rondasNum > 20) {
-      nuevosErrores.rondas = "Las rondas deben estar entre 1 y 20.";
+      nuevosErrores.rondas = 'Las rondas deben estar entre 1 y 20.';
     }
 
     const semillaNum = Number(semillaInput);
-    if (
-      !Number.isInteger(semillaNum) ||
-      semillaNum < 0 ||
-      semillaNum > 2_147_483_647
-    ) {
-      nuevosErrores.semilla =
-        "La semilla debe ser un entero mayor o igual a 0.";
+    if (!Number.isInteger(semillaNum) || semillaNum < 0 || semillaNum > 2_147_483_647) {
+      nuevosErrores.semilla = 'La semilla debe ser un entero mayor o igual a 0.';
     }
 
     setErroresSim(nuevosErrores);
@@ -197,7 +176,7 @@ export function ControlConsole({
     }
 
     onEnviar({
-      type: "START_SIMULATION",
+      type: 'START_SIMULATION',
       texto_semilla: textoSemilla.trim(),
       agentes: agentesNum,
       rondas: rondasNum,
@@ -212,7 +191,7 @@ export function ControlConsole({
       return;
     }
     onEnviar({
-      type: "PAUSE_RESUME",
+      type: 'PAUSE_RESUME',
       pausar: !pausado,
     });
   }
@@ -224,19 +203,17 @@ export function ControlConsole({
     }
     const limpio = textoEvento.trim();
     if (limpio.length < 5 || limpio.length > 500) {
-      setErrorEvento(
-        "El texto del evento debe tener entre 5 y 500 caracteres.",
-      );
+      setErrorEvento('El texto del evento debe tener entre 5 y 500 caracteres.');
       return;
     }
     setErrorEvento(null);
     onEnviar({
-      type: "INJECT_EVENT",
+      type: 'INJECT_EVENT',
       texto: limpio,
       direccion: direccionEvento,
       intensidad: intensidadEvento,
     });
-    setTextoEvento("");
+    setTextoEvento('');
   }
 
   function manejarReplay() {
@@ -245,7 +222,7 @@ export function ControlConsole({
       return;
     }
     onEnviar({
-      type: "REPLAY",
+      type: 'REPLAY',
       run_id: idEfectivo,
       velocidad: velocidadReplay,
     });
@@ -253,10 +230,7 @@ export function ControlConsole({
 
   const agentesSlider = Math.min(
     maxAgentes,
-    Math.max(
-      minAgentes,
-      Number.isFinite(Number(agentesInput)) ? Number(agentesInput) : minAgentes,
-    ),
+    Math.max(minAgentes, Number.isFinite(Number(agentesInput)) ? Number(agentesInput) : minAgentes),
   );
 
   return (
@@ -289,8 +263,8 @@ export function ControlConsole({
                 onKeyDown={(ev) => manejarTecladoPestana(ev, indice)}
                 className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   seleccionada
-                    ? "border-[var(--foco-anillo)] bg-[var(--bg-elevado)] text-[var(--texto-principal)]"
-                    : "border-transparent bg-transparent text-[var(--texto-secundario)] hover:border-[var(--borde-suave)] hover:text-[var(--texto-principal)]"
+                    ? 'border-[var(--foco-anillo)] bg-[var(--bg-elevado)] text-[var(--texto-principal)]'
+                    : 'border-transparent bg-transparent text-[var(--texto-secundario)] hover:border-[var(--borde-suave)] hover:text-[var(--texto-principal)]'
                 }`}
               >
                 {pestana.etiqueta}
@@ -307,13 +281,9 @@ export function ControlConsole({
         tabIndex={0}
         className="text-xs"
       >
-        {pestanaActual.id === "simulacion" && (
+        {pestanaActual.id === 'simulacion' && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <form
-              onSubmit={manejarIniciar}
-              noValidate
-              className="flex flex-col gap-3"
-            >
+            <form onSubmit={manejarIniciar} noValidate className="flex flex-col gap-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1">
                   <span className="font-medium text-[var(--texto-principal)]">
@@ -334,9 +304,7 @@ export function ControlConsole({
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="font-medium text-[var(--texto-principal)]">
-                    Modelo
-                  </span>
+                  <span className="font-medium text-[var(--texto-principal)]">Modelo</span>
                   <select
                     aria-label="Modelo"
                     value={modelo}
@@ -353,9 +321,7 @@ export function ControlConsole({
               </div>
 
               <label className="flex flex-col gap-1">
-                <span className="font-medium text-[var(--texto-principal)]">
-                  Texto semilla
-                </span>
+                <span className="font-medium text-[var(--texto-principal)]">Texto semilla</span>
                 <textarea
                   aria-label="Texto semilla"
                   rows={4}
@@ -364,10 +330,7 @@ export function ControlConsole({
                   className="w-full rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] p-2.5 text-xs leading-relaxed text-[var(--texto-principal)]"
                 />
                 {erroresSim.texto && (
-                  <p
-                    role="alert"
-                    className="text-xs font-medium text-[var(--postura-en-contra)]"
-                  >
+                  <p role="alert" className="text-xs font-medium text-[var(--postura-en-contra)]">
                     {erroresSim.texto}
                   </p>
                 )}
@@ -403,19 +366,14 @@ export function ControlConsole({
                     />
                   </div>
                   {erroresSim.agentes && (
-                    <p
-                      role="alert"
-                      className="text-xs font-medium text-[var(--postura-en-contra)]"
-                    >
+                    <p role="alert" className="text-xs font-medium text-[var(--postura-en-contra)]">
                       {erroresSim.agentes}
                     </p>
                   )}
                 </div>
 
                 <label className="flex flex-col gap-1">
-                  <span className="font-medium text-[var(--texto-principal)]">
-                    Rondas (1–20)
-                  </span>
+                  <span className="font-medium text-[var(--texto-principal)]">Rondas (1–20)</span>
                   <input
                     type="number"
                     aria-label="Rondas"
@@ -426,10 +384,7 @@ export function ControlConsole({
                     className="rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1 text-xs text-[var(--texto-principal)]"
                   />
                   {erroresSim.rondas && (
-                    <p
-                      role="alert"
-                      className="text-xs font-medium text-[var(--postura-en-contra)]"
-                    >
+                    <p role="alert" className="text-xs font-medium text-[var(--postura-en-contra)]">
                       {erroresSim.rondas}
                     </p>
                   )}
@@ -461,10 +416,7 @@ export function ControlConsole({
                     </button>
                   </div>
                   {erroresSim.semilla && (
-                    <p
-                      role="alert"
-                      className="text-xs font-medium text-[var(--postura-en-contra)]"
-                    >
+                    <p role="alert" className="text-xs font-medium text-[var(--postura-en-contra)]">
                       {erroresSim.semilla}
                     </p>
                   )}
@@ -485,13 +437,9 @@ export function ControlConsole({
                   onChange={(e) => setVariante(e.target.value as Variante)}
                   className="rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1.5 text-xs text-[var(--texto-principal)]"
                 >
-                  <option value="completa">
-                    Completa (DeGroot + Friedkin-Johnsen + HK)
-                  </option>
+                  <option value="completa">Completa (DeGroot + Friedkin-Johnsen + HK)</option>
                   <option value="minima">Mínima (solo DeGroot)</option>
-                  <option value="solo_prompt">
-                    Solo prompt (sin regla en código)
-                  </option>
+                  <option value="solo_prompt">Solo prompt (sin regla en código)</option>
                 </select>
                 <p className="text-[11px] text-[var(--texto-secundario)]">
                   {DESCRIPCION_VARIANTE[variante]}
@@ -512,7 +460,7 @@ export function ControlConsole({
                   onClick={manejarPausa}
                   className="rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-3 py-1.5 font-medium text-[var(--texto-principal)] enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {pausado ? "Reanudar" : "Pausar"}
+                  {pausado ? 'Reanudar' : 'Pausar'}
                 </button>
               </div>
             </form>
@@ -545,10 +493,7 @@ export function ControlConsole({
                     className="rounded-md border border-[var(--borde-suave)] bg-[var(--bg-superficie)] px-2.5 py-1.5 text-xs text-[var(--texto-principal)]"
                   />
                   {errorEvento && (
-                    <p
-                      role="alert"
-                      className="text-xs font-medium text-[var(--postura-en-contra)]"
-                    >
+                    <p role="alert" className="text-xs font-medium text-[var(--postura-en-contra)]">
                       {errorEvento}
                     </p>
                   )}
@@ -556,9 +501,7 @@ export function ControlConsole({
 
                 <label className="flex flex-col gap-1">
                   <div className="flex justify-between">
-                    <span className="font-medium text-[var(--texto-principal)]">
-                      Dirección
-                    </span>
+                    <span className="font-medium text-[var(--texto-principal)]">Dirección</span>
                     <span className="text-[var(--texto-secundario)]">
                       {describirDireccion(direccionEvento)}
                     </span>
@@ -581,9 +524,7 @@ export function ControlConsole({
 
                 <label className="flex flex-col gap-1">
                   <div className="flex justify-between">
-                    <span className="font-medium text-[var(--texto-principal)]">
-                      Intensidad
-                    </span>
+                    <span className="font-medium text-[var(--texto-principal)]">Intensidad</span>
                     <span className="text-[var(--texto-secundario)]">
                       {intensidadEvento.toFixed(2)}
                     </span>
@@ -595,9 +536,7 @@ export function ControlConsole({
                     max={1}
                     step={0.05}
                     value={intensidadEvento}
-                    onChange={(e) =>
-                      setIntensidadEvento(Number(e.target.value))
-                    }
+                    onChange={(e) => setIntensidadEvento(Number(e.target.value))}
                   />
                 </label>
               </div>
@@ -613,7 +552,7 @@ export function ControlConsole({
           </div>
         )}
 
-        {pestanaActual.id === "intervenciones" && (
+        {pestanaActual.id === 'intervenciones' && (
           <FormularioIntervenciones
             agentes={agentes}
             rumores={rumores}
@@ -622,7 +561,7 @@ export function ControlConsole({
           />
         )}
 
-        {pestanaActual.id === "replay" && (
+        {pestanaActual.id === 'replay' && (
           <div className="flex flex-col gap-3">
             {simulaciones.length === 0 ? (
               <p className="rounded-lg border border-dashed border-[var(--borde-suave)] bg-[var(--bg-elevado)] p-4 text-[var(--texto-secundario)]">
@@ -643,17 +582,13 @@ export function ControlConsole({
                     </thead>
                     <tbody>
                       {simulaciones.map((sim) => {
-                        const activa =
-                          (runSeleccionado || simulaciones[0]?.run_id) ===
-                          sim.run_id;
+                        const activa = (runSeleccionado || simulaciones[0]?.run_id) === sim.run_id;
                         return (
                           <tr
                             key={sim.run_id}
                             onClick={() => setRunSeleccionado(sim.run_id)}
                             className={`cursor-pointer border-t border-[var(--borde-suave)] ${
-                              activa
-                                ? "bg-[var(--bg-elevado)]"
-                                : "bg-[var(--bg-superficie)]"
+                              activa ? 'bg-[var(--bg-elevado)]' : 'bg-[var(--bg-superficie)]'
                             }`}
                           >
                             <td className="px-3 py-2">
@@ -665,9 +600,7 @@ export function ControlConsole({
                                 onChange={() => setRunSeleccionado(sim.run_id)}
                               />
                             </td>
-                            <td className="px-3 py-2 font-mono">
-                              {sim.run_id}
-                            </td>
+                            <td className="px-3 py-2 font-mono">{sim.run_id}</td>
                             <td className="px-3 py-2">{sim.creado_en}</td>
                             <td className="px-3 py-2">{sim.estado}</td>
                             <td className="px-3 py-2">{sim.eventos}</td>
@@ -680,15 +613,11 @@ export function ControlConsole({
 
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="flex items-center gap-2">
-                    <span className="font-medium text-[var(--texto-principal)]">
-                      Velocidad
-                    </span>
+                    <span className="font-medium text-[var(--texto-principal)]">Velocidad</span>
                     <select
                       aria-label="Velocidad de reproducción"
                       value={String(velocidadReplay)}
-                      onChange={(e) =>
-                        setVelocidadReplay(Number(e.target.value))
-                      }
+                      onChange={(e) => setVelocidadReplay(Number(e.target.value))}
                       className="rounded-md border border-[var(--borde-suave)] bg-[var(--bg-elevado)] px-2.5 py-1.5 text-xs text-[var(--texto-principal)]"
                     >
                       {VELOCIDADES_REPLAY.map((v) => (

@@ -1,12 +1,12 @@
 /// <reference types="vite/client" />
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ForceGraph2D, {
   type ForceGraphMethods,
   type LinkObject,
   type NodeObject,
-} from "react-force-graph-2d";
-import { marcaControl, type AristaRumorVista } from "../../estado/derivados";
-import type { AccionVista, EnlaceVista, NodoVista } from "../../estado/vista";
+} from 'react-force-graph-2d';
+import { marcaControl, type AristaRumorVista } from '../../estado/derivados';
+import type { AccionVista, EnlaceVista, NodoVista } from '../../estado/vista';
 import {
   alfaHalo,
   colorRumor,
@@ -17,7 +17,7 @@ import {
   truncarEtiqueta,
   type CandidataEtiqueta,
   type Rectangulo,
-} from "./logicaGrafo";
+} from './logicaGrafo';
 
 export interface PropsNetworkGraph {
   nodos: NodoVista[];
@@ -44,7 +44,7 @@ interface EnlaceInterno {
   origen: string;
   destino: string;
   peso: number;
-  tipo: EnlaceVista["tipo"];
+  tipo: EnlaceVista['tipo'];
   sintetica?: boolean;
 }
 
@@ -55,16 +55,14 @@ interface CandidataRender extends CandidataEtiqueta {
   texto: string;
 }
 
-function extraerIdExtremo(
-  extremo: string | number | NodoGrafo | undefined,
-): string {
-  if (typeof extremo === "string") {
+function extraerIdExtremo(extremo: string | number | NodoGrafo | undefined): string {
+  if (typeof extremo === 'string') {
     return extremo;
   }
-  if (typeof extremo === "number") {
+  if (typeof extremo === 'number') {
     return String(extremo);
   }
-  return extremo?.id !== undefined ? String(extremo.id) : "";
+  return extremo?.id !== undefined ? String(extremo.id) : '';
 }
 
 export function NetworkGraph({
@@ -77,9 +75,7 @@ export function NetworkGraph({
   capaRumor = null,
 }: PropsNetworkGraph) {
   const contenedorRef = useRef<HTMLDivElement | null>(null);
-  const fgRef = useRef<ForceGraphMethods<NodoGrafo, EnlaceGrafo> | undefined>(
-    undefined,
-  );
+  const fgRef = useRef<ForceGraphMethods<NodoGrafo, EnlaceGrafo> | undefined>(undefined);
   const [dimensiones, setDimensiones] = useState({ ancho: 640, alto: 400 });
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [fps, setFps] = useState<number | null>(null);
@@ -89,13 +85,13 @@ export function NetworkGraph({
     nodes: [],
     links: [],
   });
-  const firmaTopologiaRef = useRef<string>("");
+  const firmaTopologiaRef = useRef<string>('');
   const cantidadNodosRef = useRef<number>(0);
   const pendienteZoomRef = useRef<boolean>(true);
 
   const firmaTopologia = useMemo(() => {
-    const idsNodos = nodos.map((n) => n.id).join(",");
-    const idsEnlaces = enlaces.map((e) => `${e.origen}-${e.destino}`).join(",");
+    const idsNodos = nodos.map((n) => n.id).join(',');
+    const idsEnlaces = enlaces.map((e) => `${e.origen}-${e.destino}`).join(',');
     return `${idsNodos}|${idsEnlaces}`;
   }, [nodos, enlaces]);
 
@@ -126,20 +122,17 @@ export function NetworkGraph({
     return graphDataRef.current;
   }, [nodos, enlaces, firmaTopologia]);
 
-  const visibles = useMemo(
-    () => etiquetasVisibles(nodos, hoverId),
-    [nodos, hoverId],
-  );
+  const visibles = useMemo(() => etiquetasVisibles(nodos, hoverId), [nodos, hoverId]);
 
   const nodoHover = useMemo(
-    () => (hoverId ? (nodos.find((n) => n.id === hoverId) ?? null) : null),
+    () => (hoverId ? nodos.find((n) => n.id === hoverId) ?? null : null),
     [nodos, hoverId],
   );
 
   // Observar dimensiones reales del contenedor acotado.
   useEffect(() => {
     const el = contenedorRef.current;
-    if (!el || typeof ResizeObserver === "undefined") {
+    if (!el || typeof ResizeObserver === 'undefined') {
       return;
     }
     const actualizar = () => {
@@ -148,10 +141,7 @@ export function NetworkGraph({
         const nuevoAncho = Math.floor(rect.width);
         const nuevoAlto = Math.floor(rect.height);
         setDimensiones((prev) => {
-          if (
-            Math.abs(prev.ancho - nuevoAncho) > 24 ||
-            Math.abs(prev.alto - nuevoAlto) > 24
-          ) {
+          if (Math.abs(prev.ancho - nuevoAncho) > 24 || Math.abs(prev.alto - nuevoAlto) > 24) {
             pendienteZoomRef.current = true;
           }
           return prev.ancho === nuevoAncho && prev.alto === nuevoAlto
@@ -175,8 +165,9 @@ export function NetworkGraph({
     if (nodos.length !== cantidadNodosRef.current) {
       cantidadNodosRef.current = nodos.length;
       pendienteZoomRef.current = true;
-      const charge = fgRef.current?.d3Force("charge") as
-        { strength?: (val: number) => void } | undefined;
+      const charge = fgRef.current?.d3Force('charge') as
+        | { strength?: (val: number) => void }
+        | undefined;
       charge?.strength?.(-160);
       const timer = window.setTimeout(() => {
         fgRef.current?.zoomToFit(400, 40);
@@ -212,7 +203,7 @@ export function NetworkGraph({
     }
     ultimoSeqAnimadoRef.current = ultimaAccion.seq;
 
-    if (ultimaAccion.action !== "RESPONDER" || !ultimaAccion.target_id) {
+    if (ultimaAccion.action !== 'RESPONDER' || !ultimaAccion.target_id) {
       return;
     }
 
@@ -265,9 +256,7 @@ export function NetworkGraph({
       const escala = Math.max(0.25, globalScale);
       const radio = radioNodo(nodo.respuestasRecibidas) / Math.sqrt(escala);
       const estilo = estiloPostura(nodo.postura);
-      const estadoRumor = capaRumor
-        ? capaRumor.estados[String(nodo.id)]
-        : undefined;
+      const estadoRumor = capaRumor ? capaRumor.estados[String(nodo.id)] : undefined;
       const relleno = capaRumor ? colorRumor(estadoRumor) : estilo.relleno;
       const ahora = performance.now();
       const alfa = alfaHalo(nodo.ultimoCambio, ahora);
@@ -299,21 +288,15 @@ export function NetworkGraph({
 
       if (estilo.doble) {
         ctx.beginPath();
-        ctx.arc(
-          x,
-          y,
-          Math.max(1.5 / escala, radio - 2.5 / escala),
-          0,
-          Math.PI * 2,
-        );
+        ctx.arc(x, y, Math.max(1.5 / escala, radio - 2.5 / escala), 0, Math.PI * 2);
         ctx.setLineDash([]);
         ctx.stroke();
       }
 
-      if (estadoRumor === "DIFUSOR") {
+      if (estadoRumor === 'DIFUSOR') {
         ctx.beginPath();
         ctx.arc(x, y, radio + 2 / escala, 0, Math.PI * 2);
-        ctx.strokeStyle = "#0f172a";
+        ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 3 / escala;
         ctx.setLineDash([]);
         ctx.stroke();
@@ -334,17 +317,17 @@ export function NetworkGraph({
         ctx.arc(ix, iy, rInsignia, 0, Math.PI * 2);
         ctx.fillStyle = marca.color;
         ctx.fill();
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = '#ffffff';
         ctx.font = `700 ${8 / escala}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         ctx.fillText(marca.letra, ix, iy + 0.5 / escala);
       }
 
       if (seleccionado === nodo.id) {
         ctx.beginPath();
         ctx.arc(x, y, radio + 3.5 / escala, 0, Math.PI * 2);
-        ctx.strokeStyle = "#1D4ED8";
+        ctx.strokeStyle = '#1D4ED8';
         ctx.lineWidth = 2.5 / escala;
         ctx.setLineDash([]);
         ctx.stroke();
@@ -360,30 +343,20 @@ export function NetworkGraph({
     (ctx: CanvasRenderingContext2D, globalScale: number) => {
       if (!capaRumor || capaRumor.aristas.length === 0) return;
       const escala = Math.max(0.25, globalScale);
-      const posiciones = new Map(
-        graphDataRef.current.nodes.map((n) => [String(n.id), n]),
-      );
+      const posiciones = new Map(graphDataRef.current.nodes.map((n) => [String(n.id), n]));
       ctx.save();
-      ctx.strokeStyle = "#c2410c";
-      ctx.fillStyle = "#c2410c";
+      ctx.strokeStyle = '#c2410c';
+      ctx.fillStyle = '#c2410c';
       ctx.lineWidth = 2.5 / escala;
       ctx.setLineDash([]);
       for (const arista of capaRumor.aristas) {
         const a = posiciones.get(arista.origen);
         const b = posiciones.get(arista.destino);
-        if (
-          !a ||
-          !b ||
-          a.x === undefined ||
-          a.y === undefined ||
-          b.x === undefined ||
-          b.y === undefined
-        ) {
+        if (a?.x === undefined || a.y === undefined || b?.x === undefined || b.y === undefined) {
           continue;
         }
         const angulo = Math.atan2(b.y - a.y, b.x - a.x);
-        const rDestino =
-          radioNodo(b.respuestasRecibidas) / Math.sqrt(escala) + 6 / escala;
+        const rDestino = radioNodo(b.respuestasRecibidas) / Math.sqrt(escala) + 6 / escala;
         const fx = b.x - Math.cos(angulo) * rDestino;
         const fy = b.y - Math.sin(angulo) * rDestino;
         ctx.beginPath();
@@ -393,14 +366,8 @@ export function NetworkGraph({
         const punta = 7 / escala;
         ctx.beginPath();
         ctx.moveTo(fx, fy);
-        ctx.lineTo(
-          fx - punta * Math.cos(angulo - 0.45),
-          fy - punta * Math.sin(angulo - 0.45),
-        );
-        ctx.lineTo(
-          fx - punta * Math.cos(angulo + 0.45),
-          fy - punta * Math.sin(angulo + 0.45),
-        );
+        ctx.lineTo(fx - punta * Math.cos(angulo - 0.45), fy - punta * Math.sin(angulo - 0.45));
+        ctx.lineTo(fx - punta * Math.cos(angulo + 0.45), fy - punta * Math.sin(angulo + 0.45));
         ctx.closePath();
         ctx.fill();
       }
@@ -420,8 +387,8 @@ export function NetworkGraph({
 
       ctx.save();
       ctx.font = `600 ${tamFuente}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
 
       let limites: Rectangulo | undefined;
       if (fgRef.current?.screen2GraphCoords) {
@@ -491,12 +458,7 @@ export function NetworkGraph({
         return rect;
       };
 
-      const elegidas = etiquetasSinColision(
-        candidatas,
-        medir,
-        obstaculosNodos,
-        limites,
-      );
+      const elegidas = etiquetasSinColision(candidatas, medir, obstaculosNodos, limites);
 
       for (const c of candidatas) {
         if (!elegidas.has(c.id)) {
@@ -506,9 +468,9 @@ export function NetworkGraph({
         if (!rect) {
           continue;
         }
-        ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
         ctx.fillRect(rect.x1, rect.y1, rect.x2 - rect.x1, rect.y2 - rect.y1);
-        ctx.fillStyle = "#F8FAFC";
+        ctx.fillStyle = '#F8FAFC';
         ctx.fillText(c.texto, (rect.x1 + rect.x2) / 2, rect.y1 + padY);
       }
 
@@ -518,17 +480,11 @@ export function NetworkGraph({
   );
 
   const areaPuntero = useCallback(
-    (
-      nodo: NodoGrafo,
-      color: string,
-      ctx: CanvasRenderingContext2D,
-      globalScale: number,
-    ) => {
+    (nodo: NodoGrafo, color: string, ctx: CanvasRenderingContext2D, globalScale: number) => {
       const x = nodo.x ?? 0;
       const y = nodo.y ?? 0;
       const escala = Math.max(0.25, globalScale);
-      const radio =
-        radioNodo(nodo.respuestasRecibidas) / Math.sqrt(escala) + 4 / escala;
+      const radio = radioNodo(nodo.respuestasRecibidas) / Math.sqrt(escala) + 4 / escala;
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.arc(x, y, radio, 0, Math.PI * 2);
@@ -557,15 +513,13 @@ export function NetworkGraph({
         }}
         onEngineStop={manejarEngineStop}
         linkColor={(link) =>
-          link.sintetica
-            ? "rgba(100, 116, 139, 0.35)"
-            : "rgba(100, 116, 139, 0.65)"
+          link.sintetica ? 'rgba(100, 116, 139, 0.35)' : 'rgba(100, 116, 139, 0.65)'
         }
         linkWidth={(link) => (link.sintetica ? 1 : 1.2 + link.peso * 1.4)}
         linkLineDash={(link) => (link.sintetica ? [4, 4] : null)}
         linkDirectionalParticleWidth={4}
         linkDirectionalParticleSpeed={0.012}
-        linkDirectionalParticleColor={() => "#38BDF8"}
+        linkDirectionalParticleColor={() => '#38BDF8'}
         onNodeHover={(nodo) => setHoverId(nodo ? String(nodo.id) : null)}
         onNodeClick={(nodo) => onSeleccionar(String(nodo.id))}
         onBackgroundClick={() => onSeleccionar(null)}
@@ -578,10 +532,8 @@ export function NetworkGraph({
           data-testid="tooltip-nodo-hover"
           className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-md border border-[var(--borde-suave)] bg-[var(--bg-superficie)]/95 px-2.5 py-1 text-xs text-[var(--texto-principal)] shadow-sm"
         >
-          <span className="font-semibold">{nodoHover.nombre}</span>{" "}
-          <span className="text-[var(--texto-secundario)]">
-            ({nodoHover.rol})
-          </span>
+          <span className="font-semibold">{nodoHover.nombre}</span>{' '}
+          <span className="text-[var(--texto-secundario)]">({nodoHover.rol})</span>
         </div>
       )}
 

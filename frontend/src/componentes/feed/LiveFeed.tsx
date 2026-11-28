@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { AccionVista } from '../../estado/vista';
+import { marcaControl, mezclarFeed } from '../../estado/derivados';
+import type { AccionVista, IntervencionVista } from '../../estado/vista';
 import type { Accion } from '../../protocolo/tipos';
 import { MAPA_POSTURAS_VISUALES } from '../../tema/posturas';
 
 export interface PropsLiveFeed {
   acciones: AccionVista[];
   onSeleccionarAgente?: (id: string) => void;
+  /** Intervenciones y eventos aplicados (M9B); se intercalan al inicio de su ronda. */
+  intervenciones?: IntervencionVista[];
 }
 
 const MAX_ACCIONES_RENDER = 300;
 const UMBRAL_FONDO_PX = 40;
 
-export function LiveFeed({ acciones, onSeleccionarAgente }: PropsLiveFeed) {
+export function LiveFeed({ acciones, onSeleccionarAgente, intervenciones = [] }: PropsLiveFeed) {
   const [filtroAgente, setFiltroAgente] = useState<string>('TODOS');
   const [filtroAccion, setFiltroAccion] = useState<'TODAS' | Accion>('TODAS');
   const listaRef = useRef<HTMLDivElement | null>(null);
@@ -38,13 +41,25 @@ export function LiveFeed({ acciones, onSeleccionarAgente }: PropsLiveFeed) {
     return filtradas.slice(-MAX_ACCIONES_RENDER);
   }, [acciones, filtroAgente, filtroAccion]);
 
+  const elementos = useMemo(() => {
+    const intervencionesVisibles =
+      filtroAccion !== 'TODAS'
+        ? []
+        : intervenciones.filter((i) => filtroAgente === 'TODOS' || i.agent_id === filtroAgente);
+    const primeraRonda = accionesVisibles[0]?.round ?? 0;
+    return mezclarFeed(
+      accionesVisibles,
+      intervencionesVisibles.filter((i) => i.round >= primeraRonda),
+    );
+  }, [accionesVisibles, intervenciones, filtroAgente, filtroAccion]);
+
   useEffect(() => {
     const el = listaRef.current;
     if (!el || !seguirAlFinalRef.current) {
       return;
     }
     el.scrollTop = el.scrollHeight;
-  }, [accionesVisibles.length]);
+  }, [elementos.length]);
 
   function manejarScroll() {
     const el = listaRef.current;
@@ -90,13 +105,33 @@ export function LiveFeed({ acciones, onSeleccionarAgente }: PropsLiveFeed) {
         onScroll={manejarScroll}
         className="max-h-[460px] flex-1 overflow-y-auto pr-1"
       >
-        {accionesVisibles.length === 0 ? (
+        {elementos.length === 0 ? (
           <p className="rounded-lg border border-dashed border-[var(--borde-suave)] bg-[var(--bg-elevado)] p-4 text-center text-xs text-[var(--texto-secundario)]">
             Sin publicaciones para los filtros seleccionados.
           </p>
         ) : (
           <ul className="flex flex-col gap-2.5" aria-label="Publicaciones de la simulación">
-            {accionesVisibles.map((accion) => {
+            {elementos.map((elemento) => {
+              if (elemento.tipo === 'intervencion') {
+                const i = elemento.intervencion;
+                const esEvento = i.tipo === 'EVENTO_EXTERNO';
+                return (
+                  <li
+                    key={elemento.clave}
+                    data-testid="feed-intervencion"
+                    className="rounded-lg border border-[var(--aviso-borde)] bg-[var(--aviso-bg)] px-3 py-2 text-xs text-[var(--aviso-texto)]"
+                  >
+                    <p className="font-semibold">
+                      {esEvento ? '◆ Evento externo' : `⚑ Intervención ${i.intervention_id}`} · R
+                      {i.round}
+                      {i.origen === 'en_vivo' ? ' · en vivo' : ''}
+                    </p>
+                    <p className="mt-1 break-words leading-relaxed">{i.detalle}</p>
+                  </li>
+                );
+              }
+              const accion = elemento.accion;
+              const marca = marcaControl(accion.controlado ?? undefined);
               const infoNueva = MAPA_POSTURAS_VISUALES[accion.new_stance];
               const infoAnterior = MAPA_POSTURAS_VISUALES[accion.old_stance];
               const cambioPostura = accion.old_stance !== accion.new_stance;
@@ -104,7 +139,7 @@ export function LiveFeed({ acciones, onSeleccionarAgente }: PropsLiveFeed) {
 
               return (
                 <li
-                  key={accion.seq}
+                  key={elemento.clave}
                   className={
                     esObservar
                       ? 'rounded-lg border border-[var(--borde-suave)] bg-[var(--bg-pagina)] px-3 py-2 text-[var(--texto-secundario)]'
@@ -149,7 +184,7 @@ export function LiveFeed({ acciones, onSeleccionarAgente }: PropsLiveFeed) {
                     </p>
                   )}
 
-                  {(cambioPostura || accion.fallback || accion.repetida) && (
+                  {(cambioPostura || accion.fallback || accion.repetida || marca) && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
                       {cambioPostura && (
                         <span
@@ -162,6 +197,14 @@ export function LiveFeed({ acciones, onSeleccionarAgente }: PropsLiveFeed) {
                       {accion.fallback && (
                         <span className="rounded border border-[var(--aviso-borde)] bg-[var(--aviso-bg)] px-1.5 py-0.5 text-[var(--aviso-texto)]">
                           Respaldo
+                        </span>
+                      )}
+                      {marca && (
+                        <span
+                          className="rounded px-1.5 py-0.5 font-semibold text-white"
+                          style={{ backgroundColor: marca.color }}
+                        >
+                          {marca.letra} · {marca.etiqueta}
                         </span>
                       )}
                       {accion.repetida && (
