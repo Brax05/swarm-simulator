@@ -202,3 +202,21 @@ describe('marcas de control', () => {
     expect(marcaControl('OTRO')).toBeNull();
   });
 });
+
+describe('marcas de intervención en las métricas', () => {
+  it('agrupa por ronda', async () => {
+    const { marcasPorRonda } = await import('../fuentes/useFuenteReal');
+    const i = (round: number, id: string, tipo = 'IMPLANTE') => ({
+      round,
+      intervention_id: id,
+      tipo,
+    });
+    expect(
+      marcasPorRonda([i(2, 'i1'), i(2, 'i2'), i(3, 'ev1', 'EVENTO_EXTERNO'), i(4, 'i3')]),
+    ).toEqual([
+      { ronda: 2, texto: '2 intervenciones' },
+      { ronda: 3, texto: 'Evento ev1' },
+      { ronda: 4, texto: 'i3' },
+    ]);
+  });
+});

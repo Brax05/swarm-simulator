@@ -81,6 +81,22 @@ export function NetworkGraph({
   const [fps, setFps] = useState<number | null>(null);
   const ultimoSeqAnimadoRef = useRef<number | null>(null);
 
+  // Anillo del difusor con el color de texto del tema: oscuro en claro, claro en oscuro.
+  const colorAnilloRef = useRef<string>('#0f172a');
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const leer = () => {
+      const valor = getComputedStyle(document.documentElement)
+        .getPropertyValue('--texto-principal')
+        .trim();
+      colorAnilloRef.current = valor || '#0f172a';
+    };
+    leer();
+    const consulta = window.matchMedia('(prefers-color-scheme: dark)');
+    consulta.addEventListener('change', leer);
+    return () => consulta.removeEventListener('change', leer);
+  }, []);
+
   const graphDataRef = useRef<{ nodes: NodoGrafo[]; links: EnlaceGrafo[] }>({
     nodes: [],
     links: [],
@@ -296,7 +312,7 @@ export function NetworkGraph({
       if (estadoRumor === 'DIFUSOR') {
         ctx.beginPath();
         ctx.arc(x, y, radio + 2 / escala, 0, Math.PI * 2);
-        ctx.strokeStyle = '#0f172a';
+        ctx.strokeStyle = colorAnilloRef.current;
         ctx.lineWidth = 3 / escala;
         ctx.setLineDash([]);
         ctx.stroke();

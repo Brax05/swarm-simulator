@@ -13,7 +13,10 @@ import { PanelFeed } from './PanelFeed';
 /** La interfaz completa. No sabe si los datos son de la demo o del backend real. */
 export function VistaSimulacion({ datos }: { datos: DatosVista }) {
   const [seleccionado, setSeleccionado] = useState<string | null>(null);
-  const [rumorElegido, setRumorElegido] = useState<string | null>(null);
+  // ?rumor=r1 muestra ese rumor en el grafo al abrir (útil con ?replay=RUN_ID).
+  const [rumorElegido, setRumorElegido] = useState<string | null>(() =>
+    typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('rumor'),
+  );
 
   const nombres = useMemo(
     () => Object.fromEntries(datos.nodos.map((n) => [n.id, n.nombre])),

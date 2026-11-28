@@ -11,6 +11,29 @@ import { useSimulacion } from '../estado/ContextoSimulacion';
 import type { Comando } from '../protocolo/tipos';
 import type { DatosVista } from './tipos';
 
+/** Una marca por ronda en las métricas: varias intervenciones en la misma ronda se superponían. */
+export function marcasPorRonda(
+  intervenciones: readonly { round: number; intervention_id: string; tipo: string }[],
+): { ronda: number; texto: string }[] {
+  const porRonda = new Map<number, { round: number; intervention_id: string; tipo: string }[]>();
+  for (const i of intervenciones) porRonda.set(i.round, [...(porRonda.get(i.round) ?? []), i]);
+  return [...porRonda.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([ronda, lista]) => {
+      const [unica] = lista;
+      if (lista.length === 1 && unica) {
+        return {
+          ronda,
+          texto:
+            unica.tipo === 'EVENTO_EXTERNO'
+              ? `Evento ${unica.intervention_id}`
+              : unica.intervention_id,
+        };
+      }
+      return { ronda, texto: `${lista.length} intervenciones` };
+    });
+}
+
 const ETIQUETA_CONEXION = {
   conectando: 'Conectando…',
   abierta: 'Conectado',
@@ -84,6 +107,22 @@ export function useFuenteReal(): DatosVista {
     [enviar],
   );
 
+  // Enlace directo a una corrida guardada: ?replay=RUN_ID[&velocidad=N] la reproduce al abrir.
+  const [replayPedido, setReplayPedido] = useState(false);
+  useEffect(() => {
+    if (replayPedido || conexion !== 'abierta' || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const runId = params.get('replay');
+    if (!runId) return;
+    const velocidad = Number(params.get('velocidad') ?? '5');
+    setReplayPedido(true);
+    onEnviar({
+      type: 'REPLAY',
+      run_id: runId,
+      velocidad: Number.isFinite(velocidad) ? velocidad : 5,
+    });
+  }, [conexion, replayPedido]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const volverAEnVivo = useCallback(async () => {
     try {
       const actual = await obtenerSalud();
@@ -131,13 +170,7 @@ export function useFuenteReal(): DatosVista {
     rondas: estado.rondas,
     acciones: estado.feed,
     intervenciones: estado.intervenciones,
-    eventosMarcados: estado.intervenciones.map((i) => ({
-      ronda: i.round,
-      texto:
-        i.tipo === 'EVENTO_EXTERNO'
-          ? `Evento ${i.intervention_id}`
-          : `${i.intervention_id} · ${i.tipo.toLowerCase()}`,
-    })),
+    eventosMarcados: marcasPorRonda(estado.intervenciones),
     informe: estado.informe,
     controlados: estado.controlados,
     rumores: estado.rumores,
