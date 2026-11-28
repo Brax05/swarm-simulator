@@ -154,3 +154,35 @@ Con un difusor que no difunde, un experimento sobre la propagación del rumor me
 - La validez interna sube: la diferencia entre condiciones se debe a la red y a los receptores, no a si el modelo quiso obedecer.
 - Para elegir difusores coherentes con el rumor existen los selectores por postura (`mas_central:en_contra`, …).
 
+
+---
+
+## ADR-008 — Los experimentos se miden por zonas de opinión
+
+**Fecha:** 2026-11-28 · **Estado:** aceptada · **Módulo:** M14
+
+**Contexto:** E4 corrió 5 veces la misma configuración (minera_valle, 20 agentes, 5 rondas, semilla 42, `qwen2.5:7b`). CA-06, fijado antes de medir, exige que la desviación estándar del % final de **cada una de las cuatro posturas** sea ≤ 10 pp. Resultado:
+
+| Postura | A_FAVOR | EN_CONTRA | NEUTRAL | ESCEPTICO |
+|---|---|---|---|---|
+| Desviación estándar | 0,0 pp | 2,7 pp | **12,4 pp** | **11,4 pp** |
+
+**CA-06 no se cumple.** La causa es concreta: la postura se deriva de `x` y de la confianza, y el 7B deja a muchos agentes del centro con la confianza cerca de 0,5, el umbral entre NEUTRAL y ESCEPTICO. Pequeñas diferencias de muestreo mueven a **bloques enteros** de un lado al otro (rep1: 0 % neutral + 35 % escéptico; rep5: 30 % + 10 %). Las zonas, en cambio, son estables:
+
+| Zona | a favor | centro (neutral + escéptico) | en contra |
+|---|---|---|---|
+| Desviación estándar | 0,0 pp | 2,7 pp | 2,7 pp |
+
+La mayor distancia de Jensen-Shannon entre dos corridas idénticas es **0,053 por zonas** y **0,469 por posturas**. Con 0,469 como dispersión base casi ningún efecto sería distinguible del ruido.
+
+**Decisión:**
+
+- CA-06 se informa **como no cumplido**, con su definición original. No se cambia el margen.
+- El resultado principal de los experimentos pasa a ser la distribución en **tres zonas**: a favor, centro (NEUTRAL + ESCEPTICO) y en contra. La separación NEUTRAL/ESCEPTICO queda como resultado secundario, con la advertencia de que es inestable.
+- La **dispersión base** (umbral de validez de los pares con gemela) se calcula por zonas: 0,053. La divergencia previa de cada par también se mide por zonas, a partir de `rondas.csv`, para comparar lo mismo con lo mismo. Si falta `rondas.csv`, se usa la columna del runner, que es por posturas y por tanto **más estricta**.
+
+**Consecuencias:**
+
+- El umbral es más exigente (0,053 en vez de 0,469). Algunos pares se descartarán, pero los que queden serán comparables de verdad.
+- Se pierde resolución en el centro: un efecto que solo convierta neutrales en escépticos no cuenta como efecto principal. Es el precio de no confundir ruido del umbral con efecto.
+- Mejora posible después de v1.0: una zona de histéresis en el umbral de confianza, o dejar de derivar ESCEPTICO de un corte duro. Eso cambia la regla y exigiría repetir E1–E4.

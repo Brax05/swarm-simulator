@@ -41,9 +41,9 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ✅ |
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ✅ |
-| M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ⬜ |
-| M13 | Frontend: visualización y controles | M12 | 5 | CA-03, CA-04 | ⬜ |
-| M14 | Experimentos y benchmark final | M9B, M11 | 6 | CA-06, CA-09, CA-10, CA-12 | 🟡 diseño y análisis listos; faltan el runner (T-013) y las corridas |
+| M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ✅ (T-011, T-014) |
+| M13 | Frontend: visualización y controles | M12 | 5 | CA-03, CA-04 | 🟡 CA-03 ✔; falta CA-04 desde la interfaz en una corrida real |
+| M14 | Experimentos y benchmark final | M9B, M11 | 6 | CA-06, CA-09, CA-10, CA-12 | 🟡 runner, análisis y E4 listos (CA-06 ✘, ADR-008); faltan E1–E3, E5 y E6–E10 |
 | M15 | Documentación, demo y publicación | M0–M14 | 7 | CA-07, CA-13 | ⬜ |
 | M16 | Escalado a hardware más potente *(después de v1.0)* | M15 + hardware disponible | — | CA-13 (completo) | ⬜ |
 
@@ -1266,14 +1266,14 @@ Todos usan corrida gemela; cada par cuenta como 2 corridas. Se usan 2 escenarios
 
 ### Tareas
 
-- [ ] Implementar el runner (T-013, Gemini) y el análisis (`scripts/analizar_experimentos.py` ✔). Definiciones en `experimentos/`; E6–E10 se generan con `scripts/generar_experimentos.py`.
-- [ ] Ejecutar E4 primero (es corto y valida la estabilidad antes de gastar horas), después E1, E5, E2 y E3.
+- [x] Implementar el runner (T-013) y el análisis (`scripts/analizar_experimentos.py` ✔). Definiciones en `experimentos/`; E6–E10 se generan con `scripts/generar_experimentos.py`.
+- [ ] Ejecutar E4 primero (✔ hecho) (es corto y valida la estabilidad antes de gastar horas), después E1, E5, E2 y E3.
 - [ ] Escribir los resultados en `BENCHMARKS.md`: tablas, gráficos, interpretación y **amenazas a la validez** (pocas semillas, escenarios ficticios, un solo modelo base…).
 - [ ] Actualizar §11 del README con el benchmark final medido en una corrida completa (no solo con peticiones sueltas).
 
 ### Terminado cuando…
 
-- [ ] **CA-06:** el margen se cumple, o se documenta por qué no y qué se ajustó.
+- [x] **CA-06:** no se cumple (NEUTRAL 12,4 pp, ESCEPTICO 11,4 pp). Se documenta por qué y qué se ajustó en ADR-008: medición por zonas.
 - [ ] **CA-09:** E1 muestra una diferencia medible entre las reglas, con p-valor y tamaño del efecto reportados. Si no hay diferencia, se documenta como hallazgo y se revisa la regla en una nueva iteración antes de M15.
 - [ ] **CA-10:** se verifica con datos de una corrida completa (VRAM pico, 100 % GPU).
 - [ ] **CA-12:** E6–E10 reportan el efecto frente a la gemela con su intervalo, el número de pares válidos y los pares excluidos.

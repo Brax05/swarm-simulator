@@ -1,0 +1,6 @@
+experimento,condicion,escenario,semilla,run_id,estado,duracion_s,rondas_completadas,final_A_FAVOR,final_EN_CONTRA,final_NEUTRAL,final_ESCEPTICO,entropia_final,varianza_final,bimodalidad_final,homogeneizacion_media,coherencia_media,media_x_final,llamadas_llm,reintentos,respaldos,rumor_alcance,rumor_adopcion_final,rumor_profundidad,gemela_run_id,efecto_media_x_final,efecto_distancia_final,divergencia_previa,ronda_primera_intervencion
+e4_reproducibilidad,rep1,minera_valle,42,2026-11-28T20-53-26_ea8e,completada,228.6,5,0.35,0.3,0.0,0.35,0.7906,0.2842,0.426917,0.0714,0.9,0.0503,101,0,0,,,,,,,,
+e4_reproducibilidad,rep2,minera_valle,42,2026-11-28T20-57-14_fcdc,completada,247.4,5,0.35,0.3,0.05,0.3,0.8942,0.284,0.446967,0.0833,0.86,0.03,103,0,0,,,,,,,,
+e4_reproducibilidad,rep3,minera_valle,42,2026-11-28T21-01-22_dfba,completada,233.8,5,0.35,0.25,0.1,0.3,0.9417,0.2526,0.446479,0.0786,0.8,0.0826,101,0,0,,,,,,,,
+e4_reproducibilidad,rep4,minera_valle,42,2026-11-28T21-05-15_91ac,completada,224.4,5,0.35,0.25,0.0,0.4,0.7794,0.2908,0.43504,0.0764,0.87,0.1103,100,0,0,,,,,,,,
+e4_reproducibilidad,rep5,minera_valle,42,2026-11-28T21-09-00_effa,completada,237.9,5,0.35,0.25,0.3,0.1,0.9417,0.2314,0.407074,0.0794,0.77,0.0742,103,1,0,,,,,,,,
