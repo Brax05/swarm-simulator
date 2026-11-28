@@ -1,0 +1,598 @@
+{
+ "resumen": {
+  "run_id": "2026-11-28T15-53-55_2ed0",
+  "semilla": 42,
+  "rondas_totales": 5,
+  "rondas_completadas": 5,
+  "config": {
+   "settings": {
+    "perfil": "laptop-6gb",
+    "dir_perfiles": "/home/brax/Escritorio/multiagente-claude/backend/perfiles",
+    "timeout_s": 90.0,
+    "max_reintentos": 2,
+    "db_path": "/tmp/claude-1000/-home-brax-Escritorio-multiagente-local/5c256748-9731-4caa-b292-fe3577831b10/scratchpad/real/sim.db",
+    "k_mensajes": 5,
+    "n_memoria": 6,
+    "umbral_repeticion": 0.85,
+    "mock": false
+   },
+   "perfil": {
+    "nombre": "laptop-6gb",
+    "descripcion": "NVIDIA RTX 3060 Laptop 6 GB + 32 GB RAM",
+    "endpoints": [
+     {
+      "url": "http://localhost:11434",
+      "backend": "ollama",
+      "paralelo": 3
+     }
+    ],
+    "modelos": {
+     "agentes": "qwen2.5:3b",
+     "extraccion": "qwen2.5:7b",
+     "juez": "qwen2.5:3b",
+     "analista": "qwen2.5:7b"
+    },
+    "num_ctx": 3072,
+    "max_agentes": 30,
+    "entorno_servidor": {
+     "OLLAMA_NUM_PARALLEL": "3",
+     "OLLAMA_MAX_LOADED_MODELS": "1",
+     "OLLAMA_FLASH_ATTENTION": "1",
+     "OLLAMA_KV_CACHE_TYPE": "f16"
+    },
+    "medido_en": "2026-11-28"
+   },
+   "regla": {
+    "variante": "completa",
+    "delta_max": 0.25,
+    "tau": 0.33,
+    "umbral_confianza": 0.5,
+    "gamma": 0.2,
+    "lambda_decaimiento": 0.7
+   }
+  },
+  "agentes": [
+   {
+    "id": "a01",
+    "nombre": "Minera Andalí",
+    "rol": "empresa minera",
+    "origen": "extraido",
+    "puntaje_inicial": 0.9782,
+    "trayectoria": [
+     0.9782,
+     0.97221,
+     0.72221,
+     0.47221,
+     0.399893
+    ],
+    "postura_final": "A_FAVOR",
+    "respuestas_recibidas": 41,
+    "influencia_efectiva": 4.7131,
+    "controlado": []
+   },
+   {
+    "id": "a02",
+    "nombre": "Gobernación Regional de Costamar",
+    "rol": "gobierno regional",
+    "origen": "extraido",
+    "puntaje_inicial": 0.0916,
+    "trayectoria": [
+     0.0916,
+     0.0916,
+     -0.106585,
+     -0.074576,
+     0.025868
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 2,
+    "influencia_efectiva": 0.7769,
+    "controlado": []
+   },
+   {
+    "id": "a03",
+    "nombre": "Asociación de Regantes de Quillahue",
+    "rol": "organización agrícola",
+    "origen": "extraido",
+    "puntaje_inicial": -0.7343,
+    "trayectoria": [
+     -0.7343,
+     -0.717582,
+     -0.571401,
+     -0.665237,
+     -0.619761
+    ],
+    "postura_final": "EN_CONTRA",
+    "respuestas_recibidas": 20,
+    "influencia_efectiva": 3.8172,
+    "controlado": []
+   },
+   {
+    "id": "a04",
+    "nombre": "Colectivo Defensa del Torcaza",
+    "rol": "organización ambiental",
+    "origen": "extraido",
+    "puntaje_inicial": -0.8579,
+    "trayectoria": [
+     -0.8579,
+     -0.788198,
+     -0.640447,
+     -0.630954,
+     -0.497291
+    ],
+    "postura_final": "EN_CONTRA",
+    "respuestas_recibidas": 5,
+    "influencia_efectiva": 0.2101,
+    "controlado": []
+   },
+   {
+    "id": "a05",
+    "nombre": "Sindicato de Trabajadores Mineros del Sur",
+    "rol": "sindicato",
+    "origen": "extraido",
+    "puntaje_inicial": 0.3633,
+    "trayectoria": [
+     0.3633,
+     0.480658,
+     0.230658,
+     0.03027,
+     0.008248
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.0938,
+    "controlado": []
+   },
+   {
+    "id": "a06",
+    "nombre": "Junta Vecinal de Villa Alborada",
+    "rol": "organización comunitaria",
+    "origen": "extraido",
+    "puntaje_inicial": -0.0381,
+    "trayectoria": [
+     -0.0381,
+     -0.0381,
+     -0.2881,
+     -0.269772,
+     -0.234283
+    ],
+    "postura_final": "NEUTRAL",
+    "respuestas_recibidas": 1,
+    "influencia_efectiva": 0.0284,
+    "controlado": []
+   },
+   {
+    "id": "a07",
+    "nombre": "Municipalidad de Quillahue",
+    "rol": "gobierno local",
+    "origen": "extraido",
+    "puntaje_inicial": 0.5528,
+    "trayectoria": [
+     0.5528,
+     0.5528,
+     0.3028,
+     0.304267,
+     0.331177
+    ],
+    "postura_final": "A_FAVOR",
+    "respuestas_recibidas": 1,
+    "influencia_efectiva": 0.0538,
+    "controlado": []
+   },
+   {
+    "id": "a08",
+    "nombre": "Diario El Observador del Valle",
+    "rol": "prensa local",
+    "origen": "extraido",
+    "puntaje_inicial": 0.057,
+    "trayectoria": [
+     0.057,
+     0.189386,
+     0.053344,
+     -0.039637,
+     -0.039702
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 2,
+    "influencia_efectiva": 0.3038,
+    "controlado": []
+   },
+   {
+    "id": "a09",
+    "nombre": "Asociación de Pequeños Productores de Quillahue",
+    "rol": "en_contra",
+    "origen": "inferido",
+    "puntaje_inicial": -0.5608,
+    "trayectoria": [
+     -0.5608,
+     -0.568297,
+     -0.603659,
+     -0.579467,
+     -0.58641
+    ],
+    "postura_final": "EN_CONTRA",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.0,
+    "controlado": []
+   },
+   {
+    "id": "a10",
+    "nombre": "Instituto Tecnológico Regional de Quillahue",
+    "rol": "dividido",
+    "origen": "inferido",
+    "puntaje_inicial": 0.0039,
+    "trayectoria": [
+     0.0039,
+     -0.088498,
+     -0.338498,
+     -0.344892,
+     -0.327802
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.5,
+    "controlado": []
+   },
+   {
+    "id": "a11",
+    "nombre": "Colectivo de Empresarios de Turismo de Quillahue",
+    "rol": "dividido",
+    "origen": "inferido",
+    "puntaje_inicial": -0.1438,
+    "trayectoria": [
+     -0.1438,
+     -0.187993,
+     -0.34518,
+     -0.197941,
+     -0.25271
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.0938,
+    "controlado": []
+   },
+   {
+    "id": "a12",
+    "nombre": "Comité de Salud Comunitario de Quillahue",
+    "rol": "a_favor",
+    "origen": "inferido",
+    "puntaje_inicial": 0.3878,
+    "trayectoria": [
+     0.3878,
+     0.279236,
+     0.029236,
+     -0.005038,
+     -0.053268
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.0,
+    "controlado": []
+   },
+   {
+    "id": "a13",
+    "nombre": "Asociación de Comerciantes del Centro de Quillahue",
+    "rol": "en_contra",
+    "origen": "inferido",
+    "puntaje_inicial": -0.5165,
+    "trayectoria": [
+     -0.5165,
+     -0.52517,
+     -0.574072,
+     -0.566979,
+     -0.40807
+    ],
+    "postura_final": "EN_CONTRA",
+    "respuestas_recibidas": 1,
+    "influencia_efectiva": 0.3438,
+    "controlado": []
+   },
+   {
+    "id": "a14",
+    "nombre": "Unión de Artesanos de Quillahue",
+    "rol": "a_favor",
+    "origen": "inferido",
+    "puntaje_inicial": 0.4699,
+    "trayectoria": [
+     0.4699,
+     0.552933,
+     0.302933,
+     0.175589,
+     0.149969
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 1,
+    "influencia_efectiva": 0.25,
+    "controlado": []
+   },
+   {
+    "id": "a15",
+    "nombre": "Junta Vecinal de San Martín",
+    "rol": "dividido",
+    "origen": "inferido",
+    "puntaje_inicial": 0.0561,
+    "trayectoria": [
+     0.0561,
+     0.102464,
+     -0.130811,
+     -0.017377,
+     -0.095184
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.2185,
+    "controlado": []
+   },
+   {
+    "id": "a16",
+    "nombre": "Colectivo de Vecinos por la Educación de Quillahue",
+    "rol": "a_favor",
+    "origen": "inferido",
+    "puntaje_inicial": 0.5503,
+    "trayectoria": [
+     0.5503,
+     0.632359,
+     0.382359,
+     0.132359,
+     0.055339
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.0723,
+    "controlado": []
+   },
+   {
+    "id": "a17",
+    "nombre": "Asociación de Empleados de la Municipalidad de Quillahue",
+    "rol": "a_favor",
+    "origen": "inferido",
+    "puntaje_inicial": 0.6137,
+    "trayectoria": [
+     0.6137,
+     0.615399,
+     0.383216,
+     0.279304,
+     0.185475
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 1,
+    "influencia_efectiva": 0.0455,
+    "controlado": []
+   },
+   {
+    "id": "a18",
+    "nombre": "Colectivo de Vecinos por la Salud Ambiental de Quillahue",
+    "rol": "en_contra",
+    "origen": "inferido",
+    "puntaje_inicial": -0.4935,
+    "trayectoria": [
+     -0.4935,
+     -0.507092,
+     -0.52097,
+     -0.52758,
+     -0.534564
+    ],
+    "postura_final": "EN_CONTRA",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.2144,
+    "controlado": []
+   },
+   {
+    "id": "a19",
+    "nombre": "Junta Vecinal de La Estrella",
+    "rol": "dividido",
+    "origen": "inferido",
+    "puntaje_inicial": -0.0234,
+    "trayectoria": [
+     -0.0234,
+     -0.019152,
+     -0.126901,
+     -0.069965,
+     -0.135387
+    ],
+    "postura_final": "ESCEPTICO",
+    "respuestas_recibidas": 0,
+    "influencia_efectiva": 0.0723,
+    "controlado": []
+   },
+   {
+    "id": "a20",
+    "nombre": "Asociación de Agricultores de la Ribera",
+    "rol": "en_contra",
+    "origen": "inferido",
+    "puntaje_inicial": -0.4942,
+    "trayectoria": [
+     -0.4942,
+     -0.542215,
+     -0.565246,
+     -0.542696,
+     -0.529957
+    ],
+    "postura_final": "EN_CONTRA",
+    "respuestas_recibidas": 1,
+    "influencia_efectiva": 0.569,
+    "controlado": []
+   }
+  ],
+  "distribucion_inicial": {
+   "A_FAVOR": 0.35,
+   "EN_CONTRA": 0.3,
+   "NEUTRAL": 0.35,
+   "ESCEPTICO": 0.0
+  },
+  "rondas": [
+   {
+    "round": 1,
+    "distribucion": {
+     "A_FAVOR": 0.35,
+     "EN_CONTRA": 0.3,
+     "NEUTRAL": 0.35,
+     "ESCEPTICO": 0.0
+    },
+    "entropia": 0.790645,
+    "varianza": 0.241169,
+    "bimodalidad": 0.364183,
+    "homogeneizacion": 0.109936,
+    "coherencia": 0.7,
+    "duracion_s": 18.137
+   },
+   {
+    "round": 2,
+    "distribucion": {
+     "A_FAVOR": 0.3,
+     "EN_CONTRA": 0.3,
+     "NEUTRAL": 0.4,
+     "ESCEPTICO": 0.0
+    },
+    "entropia": 0.785475,
+    "varianza": 0.250905,
+    "bimodalidad": 0.400943,
+    "homogeneizacion": 0.088294,
+    "coherencia": 0.6,
+    "duracion_s": 19.319
+   },
+   {
+    "round": 3,
+    "distribucion": {
+     "A_FAVOR": 0.15,
+     "EN_CONTRA": 0.4,
+     "NEUTRAL": 0.2,
+     "ESCEPTICO": 0.25
+    },
+    "entropia": 0.951851,
+    "varianza": 0.157431,
+    "bimodalidad": 0.437206,
+    "homogeneizacion": 0.10347,
+    "coherencia": 0.45,
+    "duracion_s": 23.211
+   },
+   {
+    "round": 4,
+    "distribucion": {
+     "A_FAVOR": 0.05,
+     "EN_CONTRA": 0.35,
+     "NEUTRAL": 0.2,
+     "ESCEPTICO": 0.4
+    },
+    "entropia": 0.869677,
+    "varianza": 0.113223,
+    "bimodalidad": 0.410025,
+    "homogeneizacion": 0.107581,
+    "coherencia": 0.6,
+    "duracion_s": 25.726
+   },
+   {
+    "round": 5,
+    "distribucion": {
+     "A_FAVOR": 0.1,
+     "EN_CONTRA": 0.3,
+     "NEUTRAL": 0.05,
+     "ESCEPTICO": 0.55
+    },
+    "entropia": 0.771876,
+    "varianza": 0.089896,
+    "bimodalidad": 0.392589,
+    "homogeneizacion": 0.116223,
+    "coherencia": 0.6,
+    "duracion_s": 28.859
+   }
+  ],
+  "medias": [
+   0.0131,
+   0.0243,
+   -0.1203,
+   -0.1569,
+   -0.1579
+  ],
+  "lideres": [
+   "a01",
+   "a03",
+   "a02"
+  ],
+  "puntos_inflexion": [
+   {
+    "round": 3,
+    "distancia": 0.416,
+    "cambio_entropia": 0.1664,
+    "cambio_varianza": -0.0935
+   },
+   {
+    "round": 5,
+    "distancia": 0.2255,
+    "cambio_entropia": -0.0978,
+    "cambio_varianza": -0.0233
+   }
+  ],
+  "efectos_eventos": [
+   {
+    "id": "ev1",
+    "detalle": "Evento «Un laboratorio independiente informa que encontró trazas de metales en un pozo del valle cercano a los sondajes de Quebrada Alta» (dirección -0.60, intensidad 0.80)",
+    "round": 3,
+    "jensen_shannon": 0.416,
+    "cambio_medio": 0.174
+   }
+  ],
+  "consensos": [],
+  "intervenciones": [
+   {
+    "intervention_id": "ev1",
+    "tipo": "EVENTO_EXTERNO",
+    "agent_id": null,
+    "round": 3,
+    "origen": "programada",
+    "detalle": "Evento «Un laboratorio independiente informa que encontró trazas de metales en un pozo del valle cercano a los sondajes de Quebrada Alta» (dirección -0.60, intensidad 0.80)"
+   }
+  ],
+  "rumores": {},
+  "calidad": {
+   "turnos": 100.0,
+   "reintentos": 0.0,
+   "respaldos": 0.0,
+   "repetidas": 0.0,
+   "coherencia_media": 0.59
+  }
+ },
+ "informe": {
+  "resumen": "Distribución final tras 5 rondas: A_FAVOR 10%, EN_CONTRA 30%, NEUTRAL 5%, ESCEPTICO 55%.",
+  "consensos": [],
+  "lideres": [
+   {
+    "agent_id": "a01",
+    "motivo": "41 respuestas recibidas; influencia efectiva 4.71"
+   },
+   {
+    "agent_id": "a03",
+    "motivo": "20 respuestas recibidas; influencia efectiva 3.82"
+   },
+   {
+    "agent_id": "a02",
+    "motivo": "2 respuestas recibidas; influencia efectiva 0.78"
+   }
+  ],
+  "puntos_inflexion": [
+   {
+    "round": 3,
+    "descripcion": "Mayor cambio en la distribución de posturas (distancia 0.42)."
+   },
+   {
+    "round": 5,
+    "descripcion": "Mayor cambio en la distribución de posturas (distancia 0.23)."
+   }
+  ],
+  "limitaciones": [
+   "Los agentes son modelos de lenguaje con perfiles sintéticos: sus respuestas reflejan los sesgos del modelo, no los de personas reales.",
+   "El cambio de opinión lo calcula una regla numérica (README §5.3); el texto del modelo solo informa cuánto lo convenció cada mensaje.",
+   "Informe sin narrativa: el analista no respondió; solo cifras calculadas."
+  ],
+  "aviso": "Simulación exploratoria con agentes de lenguaje sintéticos. Sus opiniones no representan a poblaciones reales y los resultados no constituyen una predicción.",
+  "intervenciones": [
+   {
+    "intervention_id": "ev1",
+    "tipo": "EVENTO_EXTERNO",
+    "agent_id": null,
+    "round": 3,
+    "origen": "programada",
+    "detalle": "Evento «Un laboratorio independiente informa que encontró trazas de metales en un pozo del valle cercano a los sondajes de Quebrada Alta» (dirección -0.60, intensidad 0.80)"
+   }
+  ]
+ }
+}
