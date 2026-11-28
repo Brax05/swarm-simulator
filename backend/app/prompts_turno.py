@@ -133,7 +133,9 @@ def _construir_user(
         instruccion = (
             f"Estamos en la ronda {ronda} de {rondas_totales}. "
             f"Evalúa la persuasión de cada mensaje recibido por su id ({lista_ids}) y decide tu "
-            "acción. Responde únicamente con el JSON solicitado."
+            'acción: "PUBLICAR" para una opinión general, "RESPONDER_<id>" si quieres rebatir '
+            'o apoyar un mensaje concreto de alguien, u "OBSERVAR" si no tienes nada nuevo que '
+            "aportar. Responde únicamente con el JSON solicitado."
         )
     else:
         bloque_mensajes = "No recibiste mensajes en esta ronda."
