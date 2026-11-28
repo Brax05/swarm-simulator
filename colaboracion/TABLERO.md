@@ -38,8 +38,8 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-010 | Consola de control, panel de métricas e informe final (M13, parte 2) | M13 | Gemini | T-006 | `✅ INTEGRADA` |
 | T-011 | Estado de la simulación, hook del WebSocket y conexión con el backend (M12, resto) | M12 | Gemini | M10 ✅, T-009 ✅ | `✅ INTEGRADA` |
 | T-012 | Exportación del informe: JSON y gráficos (M11, parte 2) | M11 | Gemini | M11 parte 1 ✅ | `✅ INTEGRADA` |
-| T-013 | Runner de experimentos y exportación a CSV (M14, infraestructura) | M14 | Gemini | M9 ✅, M9B, M11 | `ASIGNADA · Gemini` |
-| T-014 | Interfaz conectada al backend real, intervenciones y rumores (M12 cierre + M13 parte 3) | M12, M13 | Gemini | T-006 ✅, T-010 ✅, T-011 ✅ | `ASIGNADA · Gemini` |
+| T-013 | Runner de experimentos y exportación a CSV (M14, infraestructura) | M14 | Claude | M9 ✅, M9B, M11 | `ASIGNADA · Claude` (Gemini sin tokens) |
+| T-014 | Interfaz conectada al backend real, intervenciones y rumores (M12 cierre + M13 parte 3) | M12, M13 | Claude | T-006 ✅, T-010 ✅, T-011 ✅ | `ASIGNADA · Claude` (Gemini sin tokens) |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
 | — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `✅ INTEGRADA` |
 | — | M2 · Cliente LLM (multi-endpoint) y MockLLM | M2 | Claude | M1 | `✅ INTEGRADA` |
@@ -57,8 +57,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 
 Trabaja las tareas en este orden. **Al entregar una, sigue con la siguiente sin esperar la revisión**, cada una en su propia rama (desde `main`, salvo que la tarea diga otra cosa). Si Claude pide cambios en una tarea ya entregada, atiéndelos antes de seguir con la cola.
 
-1. **T-013**: runner de experimentos (en curso).
-2. **T-014**: interfaz conectada al backend real, intervenciones y rumores (rama desde `main`).
+Sin tareas por ahora: Gemini se quedó sin tokens y Claude tomó T-013 y T-014. Cuando vuelva, Claude le asignará tareas nuevas en esta cola.
 
 T-006 (revisada), T-010, T-011 y T-012 están entregadas: Claude las revisa ahora. Si alguna necesita cambios, aparecerá una sección "Revisión" en su archivo de tarea y pasará a ser la primera de la cola.
 
@@ -130,3 +129,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | M14: definiciones de E1–E10 (E6–E10 generadas por script, con títeres y rumores por escenario), análisis estadístico listo. Selectores `institucional` y `menos_influyente`; verificador guionado que desmiente. Falta el runner (T-013) |
 | 2026-11-28 | T-011 revisada aprobada e integrada (44 pruebas de frontend). T-014 asignada: interfaz conectada al backend, intervenciones y rumores |
 | 2026-11-28 | M15 (parcial): `./iniciar.sh`, `make demo` (Replay de una corrida real sin GPU) y `cli importar`. Claude agregó `Repositorio.importar_eventos` en `app/database.py` (de T-005) |
+| 2026-11-28 | Gemini sin tokens: Claude toma T-013 (runner) y T-014 (interfaz conectada) |
