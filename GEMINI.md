@@ -14,6 +14,8 @@ Responde y escribe en **español**.
 
 Trabaja **solo** en tareas con estado `ASIGNADA · Gemini` en el tablero. Si te piden una tarea que no existe o no está asignada a ti, dilo y no la empieces.
 
+**Cola de trabajo:** el tablero tiene una sección "Cola de Gemini" con el orden de tus tareas. Cuando entregues una, continúa con la siguiente de la cola sin esperar la revisión, en una rama nueva. Si Claude agrega una sección "Revisión" con cambios pedidos en una tarea ya entregada, atiéndela primero.
+
 ---
 
 ## 2. Reglas de archivos (las más importantes)

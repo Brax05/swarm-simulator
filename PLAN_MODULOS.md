@@ -35,8 +35,8 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M4 | Regla de opinión (`stance.py`) | M1 · *paralelizable con M2–M3* | 2 | — | ✅ |
 | M5 | Graph Builder | M2, M3 | 2 | CA-01 | ⬜ |
 | M6 | Agent Factory | M4, M5 | 2 | CA-01 | ⬜ |
-| M7 | Persistencia y bus de eventos | M1 · *paralelizable con M4–M6* | 3 | — | ⬜ |
-| M8 | Métricas por ronda | M4 | 3 | — | ⬜ |
+| M7 | Persistencia y bus de eventos | M1 · *paralelizable con M4–M6* | 3 | — | ✅ |
+| M8 | Métricas por ronda | M4 | 3 | — | ✅ |
 | M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | ⬜ |
 | M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ⬜ |
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ⬜ |
