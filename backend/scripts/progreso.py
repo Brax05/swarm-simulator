@@ -54,7 +54,7 @@ ORDEN = (
     "e9_implante_minera_valle", "e9_implante_huelga_reparto",
     "e10_correccion_minera_valle", "e10_correccion_huelga_reparto",
 )  # fmt: skip
-"""Orden de la batería (el mismo de `backend/data/bateria.sh`)."""
+"""Orden de la batería; `scripts/bateria.sh` lo lee de aquí."""
 SEGUNDOS_POR_RONDA_INICIAL = 45.0
 """Estimación mientras no haya ninguna corrida terminada (20 agentes con el 7B, ADR-002)."""
 
@@ -192,8 +192,7 @@ def informe(
         ritmo = f"{estado.segundos_por_ronda:.0f} s por ronda, {fuente}"
         lineas.append(f"Faltan ~{duracion(restante)} · terminaría ~{cuando} ({ritmo})")
         if not corriendo:
-            lineas.append("⚠ La batería no está corriendo. Para seguir donde quedó: "
-                          "backend/data/bateria.sh")  # fmt: skip
+            lineas.append("⚠ La batería no está corriendo. Para seguir donde quedó: make bateria")
         elif corrida_desde is not None:
             transcurrido = max(0.0, (ahora - corrida_desde).total_seconds())
             lineas.append(f"Corrida actual en marcha hace {duracion(transcurrido)}")
