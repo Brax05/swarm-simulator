@@ -36,7 +36,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-008 | Constructor de prompts de turno con presupuesto de tokens (M9) | M9 | Gemini | M1 ✅, T-002 ✅ | `✅ INTEGRADA` |
 | T-009 | CI del frontend y control de esquemas al día | M12 | Gemini | T-004 ✅ | `✅ INTEGRADA` |
 | T-010 | Consola de control, panel de métricas e informe final (M13, parte 2) | M13 | Gemini | T-006 | `EN REVISIÓN` |
-| T-011 | Estado de la simulación, hook del WebSocket y conexión con el backend (M12, resto) | M12 | Gemini | M10 ✅, T-009 ✅ | `EN REVISIÓN` |
+| T-011 | Estado de la simulación, hook del WebSocket y conexión con el backend (M12, resto) | M12 | Gemini | M10 ✅, T-009 ✅ | `CAMBIOS` (eventos de M9B: bloqueante) |
 | T-012 | Exportación del informe: JSON y gráficos (M11, parte 2) | M11 | Gemini | M11 parte 1 ✅ | `EN REVISIÓN` |
 | T-013 | Runner de experimentos y exportación a CSV (M14, infraestructura) | M14 | Gemini | M9 ✅, M9B, M11 | `ASIGNADA · Gemini` |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
@@ -56,7 +56,8 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 
 Trabaja las tareas en este orden. **Al entregar una, sigue con la siguiente sin esperar la revisión**, cada una en su propia rama (desde `main`, salvo que la tarea diga otra cosa). Si Claude pide cambios en una tarea ya entregada, atiéndelos antes de seguir con la cola.
 
-1. **T-013**: runner de experimentos (Python, rama desde `main`). Ahora la única pendiente.
+1. **T-011 — Revisión (primero):** sección "Revisión" de `tareas/T-011.md`. Bloquea la integración del frontend.
+2. **T-013**: runner de experimentos (Python, rama desde `main`).
 
 T-006 (revisada), T-010, T-011 y T-012 están entregadas: Claude las revisa ahora. Si alguna necesita cambios, aparecerá una sección "Revisión" en su archivo de tarea y pasará a ser la primera de la cola.
 
@@ -121,3 +122,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | **M9 ✅**: CA-02 (10 corridas reales, 0 fallos de esquema, 0,3 % de reintentos) y CA-04 (evento en el 100 % de la ronda 4). M9B y M11 parte 1 fusionados en `main`. T-012 desbloqueada |
 | 2026-11-28 | Claude ajustó `app/prompts_turno.py` (de T-008): la instrucción explica cuándo usar RESPONDER (medido: respuestas 3 % → 7 % sin perder coherencia). `tests/conftest.py` impide que una prueba sin la marca `gpu` use el LLM real |
 | 2026-11-28 | Gemini entregó la revisión de T-006, T-010, T-011 y T-012 (en revisión). T-013 (runner de experimentos de M14) asignada |
+| 2026-11-28 | T-012 aprobada. T-011 con cambios: el reducer no avanza `ultimoSeq` con los eventos nuevos de M9B y entraría en un ciclo de RESUME. Nueva fixture real con rumor |
