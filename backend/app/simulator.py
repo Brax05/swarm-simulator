@@ -32,13 +32,13 @@ from typing import Any, Literal, Protocol
 from pydantic import BaseModel, ValidationError
 
 from app.agent_factory import OpcionesPoblacion, Poblacion, construir_payload_init, crear_poblacion
+from app.analyst import informe_final, narrar, resumir
 from app.bus import BusEventos
 from app.config import ParametrosRegla, PerfilHardware, Settings, configuracion_corrida
 from app.database import Repositorio, nuevo_run_id
 from app.evaluation import (
     a_filas,
     coherencia,
-    distribucion_posturas,
     resumen_ronda,
     similitud_maxima,
 )
@@ -76,10 +76,6 @@ from app.stance import (
 
 logger = logging.getLogger("app.simulator")
 
-AVISO = (
-    "Simulación exploratoria con agentes de lenguaje sintéticos. Sus opiniones no representan "
-    "a poblaciones reales y los resultados no constituyen una predicción."
-)
 MENSAJE_REPETICION = (
     "Tu publicación se parece demasiado a otras recientes. Aporta algo distinto: otro argumento, "
     "un dato, una pregunta o una propuesta. Responde solo con el JSON."
@@ -339,7 +335,7 @@ class Simulacion:
                     await self.repo.actualizar_estado(self.run_id, "cancelada")
                     return self.run_id
                 await self._ronda(ronda)
-            await self.bus.publicar(self.run_id, self._informe_final())
+            await self.bus.publicar(self.run_id, await self._informe_final())
             await self.repo.actualizar_estado(self.run_id, "completada")
         except (LLMNoDisponible, ErrorExtraccion, ErrorIntervencion) as error:
             codigo = {
@@ -747,17 +743,12 @@ class Simulacion:
             creencias=d.creencias,
         )
 
-    def _informe_final(self) -> FinalReport:
-        """Informe mínimo calculado en código; M11 lo reemplaza por el analista completo."""
-        distribucion = distribucion_posturas(e.postura for e in self.estados.values())
-        consensos = [
-            f"{p.value}: {v:.0%} de los agentes" for p, v in distribucion.items() if v >= 0.6
-        ]
-        partes = ", ".join(f"{p.value} {v:.0%}" for p, v in distribucion.items())
-        return FinalReport(
-            resumen=f"Distribución final tras {self.ronda_actual} rondas: {partes}.",
-            consensos=consensos,
-            limitaciones=["Informe preliminar: el análisis completo se implementa en M11."],
-            aviso=AVISO,
-            intervenciones=list(self.intervenciones.historial),
+    async def _informe_final(self) -> FinalReport:
+        """Informe de M11: resumen calculado desde el log y narrativa del analista. Si el
+        analista falla, sale igual, sin narrativa; el aviso lo pone siempre el código."""
+        eventos = [e async for e in self.repo.eventos_desde(self.run_id)]
+        resumen = resumir(eventos)
+        narrativa = await narrar(
+            self.cliente, resumen, semilla_derivada(self.config.semilla, "analista")
         )
+        return informe_final(resumen, narrativa)
