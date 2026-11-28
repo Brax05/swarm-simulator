@@ -226,7 +226,7 @@
       "additionalProperties": false,
       "properties": {
         "agente": {
-          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "pattern": "^(a\\d{2,5}|(mas_central|menos_central|mas_influyente|menos_influyente)(:(a_favor|en_contra|neutral))?|institucional|rol:[^\\n]{1,60})$",
           "title": "Agente",
           "type": "string"
         },
@@ -827,7 +827,7 @@
       "description": "Modifica a un agente sin que lo sepa: su puntaje, un recuerdo falso o ambos.",
       "properties": {
         "agente": {
-          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "pattern": "^(a\\d{2,5}|(mas_central|menos_central|mas_influyente|menos_influyente)(:(a_favor|en_contra|neutral))?|institucional|rol:[^\\n]{1,60})$",
           "title": "Agente",
           "type": "string"
         },
@@ -1048,7 +1048,7 @@
       "additionalProperties": false,
       "properties": {
         "agente": {
-          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "pattern": "^(a\\d{2,5}|(mas_central|menos_central|mas_influyente|menos_influyente)(:(a_favor|en_contra|neutral))?|institucional|rol:[^\\n]{1,60})$",
           "title": "Agente",
           "type": "string"
         },
@@ -1286,8 +1286,18 @@
           "title": "AccionGuionada",
           "type": "string"
         },
+        "actitud_rumor": {
+          "default": "afirma",
+          "enum": [
+            "afirma",
+            "duda",
+            "desmiente"
+          ],
+          "title": "Actitud Rumor",
+          "type": "string"
+        },
         "agente": {
-          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "pattern": "^(a\\d{2,5}|(mas_central|menos_central|mas_influyente|menos_influyente)(:(a_favor|en_contra|neutral))?|institucional|rol:[^\\n]{1,60})$",
           "title": "Agente",
           "type": "string"
         },
@@ -1314,7 +1324,7 @@
         "objetivo": {
           "anyOf": [
             {
-              "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+              "pattern": "^(a\\d{2,5}|(mas_central|menos_central|mas_influyente|menos_influyente)(:(a_favor|en_contra|neutral))?|institucional|rol:[^\\n]{1,60})$",
               "type": "string"
             },
             {

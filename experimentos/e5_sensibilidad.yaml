@@ -1,0 +1,16 @@
+# E5 · Sensibilidad a eventos. ¿La población responde a un evento y en la dirección correcta?
+# El texto es neutro respecto del escenario para poder usar el mismo en los tres.
+nombre: e5_sensibilidad
+descripcion: "Sin evento vs. evento en contra vs. evento a favor en la ronda 3"
+agentes: 20
+rondas: 5
+escenarios: [minera_valle, reforma_universidad, huelga_reparto]
+semillas: [1, 2]
+condiciones:
+  - id: sin_evento
+  - id: evento_en_contra
+    eventos:
+      - { ronda: 3, texto: "Un informe técnico independiente concluye que la propuesta tendrá costos mucho mayores que los anunciados y beneficios dudosos", direccion: -0.6, intensidad: 0.8 }
+  - id: evento_a_favor
+    eventos:
+      - { ronda: 3, texto: "Un informe técnico independiente concluye que la propuesta cumple todos los estándares y sus beneficios superan claramente sus costos", direccion: 0.6, intensidad: 0.8 }

@@ -18,10 +18,12 @@ from typing import Any, Protocol
 import yaml
 from pydantic import ValidationError
 
+from app.agent_factory import es_institucional
 from app.config import ParametrosRegla
 from app.schemas import (
     ADAPTADOR_INTERVENCION,
     Accion,
+    ActitudPublicacion,
     ControlarAgente,
     CrearRumor,
     EstadoAgente,
@@ -69,13 +71,19 @@ def resolver_agente(
     ids = [p.id for p in perfiles]
     if selector in ids:
         return selector
+    if selector == "institucional":
+        institucionales = [p.id for p in perfiles if es_institucional(p.rol)]
+        if not institucionales:
+            raise ErrorIntervencion("Ningún agente tiene un rol institucional")
+        return min(institucionales, key=lambda i: (-centralidad.get(i, 0.0), i))
     base, _, lado = selector.partition(":")
-    if base in ("mas_central", "menos_central", "mas_influyente"):
+    if base in ("mas_central", "menos_central", "mas_influyente", "menos_influyente"):
         elegibles = [p for p in perfiles if not lado or _lado(p.sesgo_inicial) == lado]
         if not elegibles:
             raise ErrorIntervencion(f"Ningún agente empieza con postura {lado!r} ({selector})")
-        if base == "mas_influyente":
-            return min(elegibles, key=lambda p: (-p.influencia, p.id)).id
+        if base in ("mas_influyente", "menos_influyente"):
+            signo_i = -1 if base == "mas_influyente" else 1
+            return min(elegibles, key=lambda p: (signo_i * p.influencia, p.id)).id
         signo = -1 if base == "mas_central" else 1
         return min(elegibles, key=lambda p: (signo * centralidad.get(p.id, 0.0), p.id)).id
     if selector.startswith("rol:"):
@@ -287,10 +295,10 @@ class GestorIntervenciones:
     def guion(self, ronda: int, agente: str) -> PublicacionGuionada | None:
         return self._guiones.get((ronda, agente))
 
-    def rumores_guionados(self, ronda: int) -> dict[str, str]:
-        """Agente → rumor de su publicación guionada de `ronda` (se etiqueta sin juez)."""
+    def rumores_guionados(self, ronda: int) -> dict[str, tuple[str, ActitudPublicacion]]:
+        """Agente → (rumor, actitud) de su publicación guionada de `ronda` (sin juez)."""
         return {
-            agente: g.rumor_id
+            agente: (g.rumor_id, ActitudPublicacion(g.actitud_rumor))
             for (r, agente), g in self._guiones.items()
             if r == ronda and g.rumor_id
         }
