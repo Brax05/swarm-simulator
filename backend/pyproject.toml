@@ -29,6 +29,7 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.5",
+    "types-networkx>=3.6.1.20261108",
     "types-pyyaml>=6.0.12.20261113",
 ]
 

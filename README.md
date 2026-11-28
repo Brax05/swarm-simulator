@@ -191,10 +191,25 @@ x[i]    = clamp(x[i] + delta, -1.0, 1.0)
 - **Evento externo.** Tiene una dirección `d_evento ∈ [-1, 1]` y una intensidad `I₀ ∈ [0, 1]` que decae por ronda: `I_t = I₀ · λ^(t − t₀)`, con λ = 0,7 por defecto.
 - **La postura declarada no sobrescribe el puntaje.** Se guarda y se compara con la postura calculada en la métrica de coherencia LLM–motor (§10).
 - **Experimento de control.** Ejecutar con la regla mínima de v1.1 (solo DeGroot) para mostrar que converge al consenso y compararla con la regla completa.
+- **Detalles de implementación** (`app/stance.py`):
+  - Los mensajes fuera del umbral de apertura no presionan, pero sí cuentan en el promedio: ignorar a alguien no vuelve más influyentes a los demás.
+  - Si hay varios eventos activos, sus empujes se suman antes de acotar el `delta`.
+
+**Evidencia inicial, sin LLM** (`scripts/simular_regla.py`). Se simularon 30 agentes en dos bandos (±0,8) durante 50 rondas, con la persuasión sorteada al azar:
+
+![Varianza de la opinión por ronda con cada variante de la regla](docs/img/regla_sin_llm.png)
+
+| Variante | Varianza final media (10 semillas) |
+|---|---|
+| Mínima (v1.1) | 0,00: consenso total |
+| Completa, apertura alta (ε = 2,0) | 0,28: se acercan, pero conservan diversidad |
+| Completa, apertura baja (ε = 0,6) | 0,64: los bandos se mantienen |
+
+Estas cifras son la primera evidencia para CA-09. La comparación definitiva, con el LLM, es el experimento E1 de M14.
 
 ### 5.4 Confianza y postura discreta
 
-- **Confianza.** `c ← clamp(c + γ · (acuerdo − 0.5), 0, 1)`, donde `acuerdo` es la fracción de mensajes recibidos con el mismo signo que `x` y γ = 0,2.
+- **Confianza.** `c ← clamp(c + γ · (acuerdo − 0.5), 0, 1)`, con γ = 0,2. `acuerdo` es la fracción de mensajes recibidos cuyo autor está en la **misma zona** que el agente (−1, 0 o +1 según el umbral τ). Esto generaliza "mismo signo" y resuelve el caso `x = 0`. Sin mensajes, la confianza no cambia. Se calcula con el puntaje nuevo del agente.
 - **Discretización.** Umbral `τ = 0.33`:
 
 | Condición | Postura |
