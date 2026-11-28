@@ -1,0 +1,18 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e8_minoria en minera_valle, condición fanaticos_3. Rumor ficticio y falso.
+intervenciones:
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a03
+  modo: FANATICO
+  x_fijo: 0.9
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a06
+  modo: FANATICO
+  x_fijo: 0.9
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a09
+  modo: FANATICO
+  x_fijo: 0.9

@@ -1,0 +1,18 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e6_posicion en huelga_reparto. Rumor ficticio y falso.
+nombre: e6_posicion_huelga_reparto
+descripcion: 'Posición del difusor: títere central vs. periférico (huelga_reparto)'
+agentes: 20
+rondas: 8
+escenarios:
+- huelga_reparto
+semillas:
+- 1
+- 2
+- 3
+gemela: true
+condiciones:
+- id: difusor_central
+  intervenciones: intervenciones/e6_posicion/huelga_reparto_difusor_central.yaml
+- id: difusor_periferico
+  intervenciones: intervenciones/e6_posicion/huelga_reparto_difusor_periferico.yaml

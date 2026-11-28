@@ -1,0 +1,20 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e10_correccion en huelga_reparto. Rumor ficticio y falso.
+nombre: e10_correccion_huelga_reparto
+descripcion: Corrección temprana vs. tardía vs. ninguna (huelga_reparto)
+agentes: 20
+rondas: 8
+escenarios:
+- huelga_reparto
+semillas:
+- 1
+- 2
+- 3
+gemela: false
+condiciones:
+- id: correccion_temprana
+  intervenciones: intervenciones/e10_correccion/huelga_reparto_correccion_temprana.yaml
+- id: correccion_tardia
+  intervenciones: intervenciones/e10_correccion/huelga_reparto_correccion_tardia.yaml
+- id: sin_correccion
+  intervenciones: intervenciones/e10_correccion/huelga_reparto_sin_correccion.yaml

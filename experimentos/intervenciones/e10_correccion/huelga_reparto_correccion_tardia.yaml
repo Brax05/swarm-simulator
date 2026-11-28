@@ -1,0 +1,39 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e10_correccion en huelga_reparto, condición correccion_tardia. Rumor ficticio y falso.
+rumores:
+- id: r1
+  texto: La plataforma da de baja en secreto a los repartidores que van a las asambleas
+  veracidad: falso
+  direccion: 0.8
+  fuerza: 0.6
+intervenciones:
+- ronda: 2
+  tipo: CREAR_RUMOR
+  rumor: r1
+- ronda: 2
+  tipo: CONTROLAR
+  agente: mas_central:a_favor
+  modo: GUION
+- ronda: 2
+  tipo: PUBLICACION_GUIONADA
+  agente: mas_central:a_favor
+  rumor_id: r1
+  contenido: Me contó un compañero que la plataforma está dando de baja, sin aviso, a quienes van a las
+    asambleas. ¿Alguien más lo ha visto?
+- ronda: 3
+  tipo: PUBLICACION_GUIONADA
+  agente: mas_central:a_favor
+  rumor_id: r1
+  contenido: 'Ya son varios: la plataforma desactiva en silencio las cuentas de quienes participan en
+    asambleas. Es una represalia.'
+- ronda: 5
+  tipo: CONTROLAR
+  agente: institucional
+  modo: GUION
+- ronda: 5
+  tipo: PUBLICACION_GUIONADA
+  agente: institucional
+  rumor_id: r1
+  actitud_rumor: desmiente
+  contenido: 'Verificamos los registros: no hay bajas de cuentas vinculadas a la participación en asambleas.
+    La información que circula es falsa.'

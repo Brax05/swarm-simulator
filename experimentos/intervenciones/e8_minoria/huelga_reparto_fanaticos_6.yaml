@@ -1,0 +1,33 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e8_minoria en huelga_reparto, condición fanaticos_6. Rumor ficticio y falso.
+intervenciones:
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a03
+  modo: FANATICO
+  x_fijo: 0.9
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a06
+  modo: FANATICO
+  x_fijo: 0.9
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a09
+  modo: FANATICO
+  x_fijo: 0.9
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a12
+  modo: FANATICO
+  x_fijo: 0.9
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a15
+  modo: FANATICO
+  x_fijo: 0.9
+- ronda: 1
+  tipo: CONTROLAR
+  agente: a18
+  modo: FANATICO
+  x_fijo: 0.9
