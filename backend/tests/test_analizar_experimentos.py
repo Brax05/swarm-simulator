@@ -13,6 +13,7 @@ from scripts.analizar_experimentos import (
     analizar,
     bootstrap,
     delta_cliff,
+    divergencias_previas_zona,
     efectos_gemela,
     leer_corridas,
     magnitud_cliff,
@@ -84,6 +85,47 @@ def test_reproducibilidad_ca06_y_dispersion_base() -> None:
     assert not reproducibilidad(inestables).cumple_ca06
 
 
+def test_reproducibilidad_por_zonas_ignora_el_vaiven_neutral_esceptico() -> None:
+    # El caso de E4: el centro se reparte distinto entre NEUTRAL y ESCEPTICO, las zonas no.
+    corridas = [fila("rep1", final_A_FAVOR=0.35, final_EN_CONTRA=0.3, final_NEUTRAL=0.35,
+                     final_ESCEPTICO=0.0),
+                fila("rep2", final_A_FAVOR=0.35, final_EN_CONTRA=0.3, final_NEUTRAL=0.05,
+                     final_ESCEPTICO=0.30)]  # fmt: skip
+    r = reproducibilidad(corridas)
+    assert not r.cumple_ca06 and r.zonas_estables
+    assert r.desviaciones_zona == pytest.approx({"a favor": 0.0, "centro": 0.0, "en contra": 0.0})
+    assert r.dispersion_base == pytest.approx(0.0, abs=1e-9)
+    assert r.dispersion_posturas > 0.3
+
+
+def test_divergencia_previa_por_zonas_desde_rondas() -> None:
+    def ronda(run_id: str, n: int, **d: float) -> dict[str, Any]:
+        return {"run_id": run_id, "ronda": float(n), "A_FAVOR": 0.3, "EN_CONTRA": 0.3,
+                "NEUTRAL": 0.4, "ESCEPTICO": 0.0} | d  # fmt: skip
+
+    rondas = [
+        ronda("r1", 1),
+        ronda("g1", 1, NEUTRAL=0.1, ESCEPTICO=0.3),  # solo cambia el centro
+        ronda("r1", 2),
+        ronda("g1", 2, A_FAVOR=0.4, NEUTRAL=0.3),
+        ronda("r1", 3, A_FAVOR=1.0, EN_CONTRA=0.0, NEUTRAL=0.0),
+        ronda("g1", 3),  # ya intervino
+    ]
+    corrida = {"run_id": "r1", "gemela_run_id": "g1", "ronda_primera_intervencion": 3.0}
+    sin_gemela = {"run_id": "r2", "gemela_run_id": None, "ronda_primera_intervencion": None}
+    divergencias = divergencias_previas_zona([corrida, sin_gemela], rondas)
+    assert set(divergencias) == {"r1"}
+    assert 0.0 < divergencias["r1"] < 0.2  # solo cuenta la ronda 2: la 1 no difiere por zonas
+
+
+def test_efectos_usan_la_divergencia_por_zonas_si_esta() -> None:
+    filas = [fila("central", 1, run_id="r1", gemela_run_id="g1", efecto_media_x_final=0.1,
+                  efecto_distancia_final=0.1, divergencia_previa=0.5)]  # fmt: skip
+    [con_columna] = efectos_gemela(filas, dispersion_base=0.05)
+    [con_zonas] = efectos_gemela(filas, dispersion_base=0.05, divergencias={"r1": 0.01})
+    assert (con_columna.pares_excluidos, con_zonas.pares_excluidos) == (1, 0)
+
+
 def test_efectos_excluyen_pares_con_divergencia_previa() -> None:
     filas = [
         fila("central", 1, gemela_run_id="g1", efecto_media_x_final=-0.30,
@@ -125,6 +167,8 @@ def test_informe_completo(tmp_path: Path) -> None:
     assert "## e1_regla" in texto and "1 no completadas (excluidas)" in texto
     assert "δ de Cliff = +1.00 (grande)" in texto
     assert "**CA-06:** ✔ cumple" in texto and "**Dispersión base:**" in texto
+    assert "**Por zonas (resultado principal, ADR-008):** estables" in texto
+    assert "| rep0 | 30% | 40% (40% + 0%) | 30% |" in texto
     assert "- 6 fanáticos: 60%" in texto
     assert "| correccion_temprana | 50% ± 0 pp (n=1) | 10% ± 0 pp (n=1)" in texto
     assert texto.index("## e10") < texto.index("## e1_regla") < texto.index("## e4")

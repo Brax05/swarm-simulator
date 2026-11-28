@@ -7,11 +7,14 @@ Lee `experimentos/resultados/<experimento>/corridas.csv` y escribe
 - **E1 (regla):** Mann-Whitney U y delta de Cliff de `completa` vs. `minima` en entropía y
   varianza finales (CA-09).
 - **E4 (reproducibilidad):** desviación estándar del % final de cada postura entre corridas
-  idénticas; CA-06 exige ≤ 10 pp. También fija la **dispersión base**: la mayor distancia de
-  Jensen-Shannon entre las distribuciones finales de dos corridas idénticas.
+  idénticas; CA-06 exige ≤ 10 pp. Se informa también por **zonas** (a favor / centro / en
+  contra, ADR-008), que es el resultado principal. Fija la **dispersión base**: la mayor
+  distancia de Jensen-Shannon por zonas entre las distribuciones finales de dos corridas
+  idénticas.
 - **Con gemela (E6, E7, E9):** efecto frente a la gemela (media e intervalo bootstrap del 95 %)
   sobre la media de `x` y la distancia final. Se excluyen los pares cuya divergencia previa a la
-  intervención supera la dispersión base (README §5.7), y se cuentan.
+  intervención (por zonas, desde `rondas.csv`) supera la dispersión base (README §5.7), y se
+  cuentan. Sin `rondas.csv` se usa la columna del runner, por posturas: más estricta.
 - **E8 (minoría):** % final a favor según la cantidad de fanáticos.
 - **Con rumor:** alcance, adopción y profundidad por condición (E10: eficacia de la corrección).
 
@@ -171,33 +174,109 @@ def distribucion_final(f: Fila) -> dict[Postura, float]:
     return {p: float(f.get(f"final_{p.value}") or 0.0) for p in Postura}
 
 
+def distribucion_ronda(f: Fila) -> dict[Postura, float]:
+    """Distribución de una fila de `rondas.csv` (columnas sin el prefijo `final_`)."""
+    return {p: float(f.get(p.value) or 0.0) for p in Postura}
+
+
+ZONAS: dict[str, tuple[Postura, ...]] = {
+    "a favor": (Postura.A_FAVOR,),
+    "centro": (Postura.NEUTRAL, Postura.ESCEPTICO),
+    "en contra": (Postura.EN_CONTRA,),
+}
+"""Resultado principal de los experimentos (ADR-008): NEUTRAL y ESCEPTICO forman el centro.
+
+El 7B pone a muchos agentes con la confianza cerca del umbral que separa NEUTRAL de ESCEPTICO
+(0,5), y bloques enteros cambian de una a otra entre corridas idénticas; las zonas sí son
+estables. La separación NEUTRAL/ESCEPTICO se informa como resultado secundario.
+"""
+
+
+def por_zonas(d: dict[Postura, float]) -> dict[str, float]:
+    return {zona: sum(d.get(p, 0.0) for p in posturas) for zona, posturas in ZONAS.items()}
+
+
+def colapsar_centro(d: dict[Postura, float]) -> dict[Postura, float]:
+    """La misma distribución con el centro en NEUTRAL, para medir distancias por zona."""
+    return d | {Postura.NEUTRAL: d.get(Postura.NEUTRAL, 0.0) + d.get(Postura.ESCEPTICO, 0.0),
+                Postura.ESCEPTICO: 0.0}  # fmt: skip
+
+
+def distancia_zonas(p: dict[Postura, float], q: dict[Postura, float]) -> float:
+    """Distancia de Jensen-Shannon entre dos distribuciones agrupadas en las tres zonas."""
+    return distancia_jensen_shannon(colapsar_centro(p), colapsar_centro(q))
+
+
 # ---------------------------------------------------------------------------
 # Análisis por tipo de experimento
 # ---------------------------------------------------------------------------
 
 
+def _desviacion(datos: Sequence[float]) -> float:
+    return statistics.stdev(datos) if len(datos) > 1 else 0.0
+
+
 @dataclass(frozen=True)
 class Reproducibilidad:
     desviaciones: dict[Postura, float]
+    """Desviación estándar del % final de cada postura (CA-06 tal como se definió)."""
+    desviaciones_zona: dict[str, float]
     dispersion_base: float
+    """Mayor distancia por zonas entre dos corridas idénticas: umbral de validez de los pares."""
+    dispersion_posturas: float
+    """La misma distancia con las cuatro posturas (solo informativa)."""
     n: int
 
     @property
     def cumple_ca06(self) -> bool:
         return all(d <= MARGEN_CA06 for d in self.desviaciones.values())
 
+    @property
+    def zonas_estables(self) -> bool:
+        return all(d <= MARGEN_CA06 for d in self.desviaciones_zona.values())
+
 
 def reproducibilidad(filas: Sequence[Fila]) -> Reproducibilidad:
-    """CA-06 y dispersión base a partir de corridas idénticas (E4)."""
-    desviaciones = {
-        p: statistics.stdev(valores(filas, f"final_{p.value}")) if len(filas) > 1 else 0.0
-        for p in Postura
-    }
-    distancias = [
-        distancia_jensen_shannon(distribucion_final(a), distribucion_final(b))
-        for a, b in itertools.combinations(filas, 2)
-    ]
-    return Reproducibilidad(desviaciones, max(distancias, default=0.0), len(filas))
+    """CA-06, estabilidad por zonas y dispersión base a partir de corridas idénticas (E4)."""
+    finales = [distribucion_final(f) for f in filas]
+    desviaciones = {p: _desviacion([d[p] for d in finales]) for p in Postura}
+    zonas = [por_zonas(d) for d in finales]
+    desviaciones_zona = {z: _desviacion([d[z] for d in zonas]) for z in ZONAS}
+    pares = list(itertools.combinations(finales, 2))
+    return Reproducibilidad(
+        desviaciones=desviaciones,
+        desviaciones_zona=desviaciones_zona,
+        dispersion_base=max((distancia_zonas(a, b) for a, b in pares), default=0.0),
+        dispersion_posturas=max((distancia_jensen_shannon(a, b) for a, b in pares), default=0.0),
+        n=len(filas),
+    )
+
+
+def leer_rondas(ruta: Path) -> list[Fila]:
+    return leer_corridas(ruta) if ruta.exists() else []
+
+
+def divergencias_previas_zona(filas: Sequence[Fila], rondas: Sequence[Fila]) -> dict[str, float]:
+    """Por corrida con gemela: mayor distancia por zonas con su gemela antes de intervenir.
+
+    Es la misma divergencia previa que calcula el runner, pero por zonas para compararla con
+    la dispersión base (ADR-008). Las corridas sin rondas registradas no aparecen.
+    """
+    por_corrida: dict[str, dict[int, dict[Postura, float]]] = {}
+    for r in rondas:
+        por_corrida.setdefault(str(r["run_id"]), {})[int(r["ronda"])] = distribucion_ronda(r)
+    resultado = {}
+    for f in filas:
+        gemela, inicio = f.get("gemela_run_id"), f.get("ronda_primera_intervencion")
+        propia, otra = por_corrida.get(str(f["run_id"])), por_corrida.get(str(gemela))
+        if not gemela or not isinstance(inicio, float) or propia is None or otra is None:
+            continue
+        resultado[str(f["run_id"])] = max(
+            (distancia_zonas(d, otra[ronda]) for ronda, d in propia.items()
+             if ronda < inicio and ronda in otra),
+            default=0.0,
+        )  # fmt: skip
+    return resultado
 
 
 @dataclass(frozen=True)
@@ -209,17 +288,28 @@ class EfectoCondicion:
     distancia: tuple[float, float, float]
 
 
-def efectos_gemela(filas: Sequence[Fila], dispersion_base: float | None) -> list[EfectoCondicion]:
-    """Efecto frente a la gemela por condición, excluyendo los pares no comparables."""
+def efectos_gemela(
+    filas: Sequence[Fila],
+    dispersion_base: float | None,
+    divergencias: dict[str, float] | None = None,
+) -> list[EfectoCondicion]:
+    """Efecto frente a la gemela por condición, excluyendo los pares no comparables.
+
+    `divergencias` (por zonas, desde `rondas.csv`) reemplaza a la columna `divergencia_previa`
+    del runner cuando está disponible; las dos deben medirse igual que `dispersion_base`.
+    """
+
+    def divergencia(f: Fila) -> float:
+        if divergencias is not None and str(f["run_id"]) in divergencias:
+            return divergencias[str(f["run_id"])]
+        return float(f.get("divergencia_previa") or 0.0)
+
     resultado = []
     for condicion, grupo in por_condicion(filas).items():
         pares = [f for f in grupo if f.get("gemela_run_id")]
         if not pares:
             continue
-        validos = [
-            f for f in pares
-            if dispersion_base is None or (f.get("divergencia_previa") or 0.0) <= dispersion_base
-        ]  # fmt: skip
+        validos = [f for f in pares if dispersion_base is None or divergencia(f) <= dispersion_base]
         resultado.append(
             EfectoCondicion(
                 condicion=condicion,
@@ -258,7 +348,12 @@ def tabla_condiciones(filas: Sequence[Fila]) -> str:
     return "\n".join(lineas)
 
 
-def seccion(nombre: str, todas: Sequence[Fila], base: Reproducibilidad | None) -> str:
+def seccion(
+    nombre: str,
+    todas: Sequence[Fila],
+    base: Reproducibilidad | None,
+    rondas: Sequence[Fila] = (),
+) -> str:
     filas = completadas(todas)
     partes = [f"## {nombre}", ""]
     fallidas = len(todas) - len(filas)
@@ -286,15 +381,31 @@ def seccion(nombre: str, todas: Sequence[Fila], base: Reproducibilidad | None) -
     if nombre.startswith("e4"):
         r = reproducibilidad(filas)
         detalle = ", ".join(f"{p.value} {d * 100:.1f} pp" for p, d in r.desviaciones.items())
+        detalle_zona = ", ".join(f"{z} {d * 100:.1f} pp" for z, d in r.desviaciones_zona.items())
         estado = "✔ cumple" if r.cumple_ca06 else "✘ no cumple"
+        estado_zona = "estables" if r.zonas_estables else "inestables"
         margen = f"{MARGEN_CA06 * 100:.0f}"
         partes += [f"**CA-06:** {estado} (margen ≤ {margen} pp). Desviación estándar del % "
                    f"final entre {r.n} corridas idénticas: {detalle}.",  # fmt: skip
+                   "", f"**Por zonas (resultado principal, ADR-008):** {estado_zona} con el mismo "
+                   f"margen. Desviación estándar: {detalle_zona}.",
                    "", f"**Dispersión base:** {r.dispersion_base:.3f} (mayor distancia de "
-                   "Jensen-Shannon entre dos corridas idénticas). Es el umbral de validez de los "
-                   "pares con gemela.", ""]  # fmt: skip
+                   "Jensen-Shannon por zonas entre dos corridas idénticas; con las cuatro "
+                   f"posturas sería {r.dispersion_posturas:.3f}). Es el umbral de validez de los "
+                   "pares con gemela.", "",
+                   "| Corrida | A favor | Centro (neutral + escéptico) | En contra |",
+                   "|---|---|---|---|"]  # fmt: skip
+        for f in filas:
+            final = distribucion_final(f)
+            z = por_zonas(final)
+            centro = (f"{z['centro']:.0%} ({final[Postura.NEUTRAL]:.0%} + "
+                      f"{final[Postura.ESCEPTICO]:.0%})")  # fmt: skip
+            partes.append(f"| {f['condicion']} | {z['a favor']:.0%} | {centro} | "
+                          f"{z['en contra']:.0%} |")  # fmt: skip
+        partes.append("")
 
-    efectos = efectos_gemela(filas, base.dispersion_base if base else None)
+    divergencias = divergencias_previas_zona(filas, rondas) if rondas else None
+    efectos = efectos_gemela(filas, base.dispersion_base if base else None, divergencias)
     if efectos:
         partes += [
             "**Efecto frente a la gemela** (media e intervalo bootstrap del 95 %):", "",
@@ -353,7 +464,8 @@ def analizar(resultados: Path) -> str:
         "",
     ]
     for carpeta in carpetas:
-        partes.append(seccion(carpeta.name, leer_corridas(carpeta / "corridas.csv"), base))
+        partes.append(seccion(carpeta.name, leer_corridas(carpeta / "corridas.csv"), base,
+                              leer_rondas(carpeta / "rondas.csv")))  # fmt: skip
     return "\n".join(partes)
 
 

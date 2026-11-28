@@ -133,4 +133,25 @@ Ejemplo completo: [docs/ejemplos/informe_huelga_reparto/](ejemplos/informe_huelg
 
 ### Experimentos (M14)
 
-Por medir.
+Resultados completos y regenerables en [`docs/experimentos/RESULTADOS.md`](experimentos/RESULTADOS.md) (`make analizar`). Datos en `experimentos/resultados/`.
+
+#### E4 · Reproducibilidad (CA-06)
+
+5 corridas idénticas: minera_valle, 20 agentes, 5 rondas, semilla 42, `qwen2.5:7b` en todos los roles. Unos 4 min por corrida.
+
+| Corrida | A favor | Centro (neutral + escéptico) | En contra |
+|---|---|---|---|
+| rep1 | 35 % | 35 % (0 % + 35 %) | 30 % |
+| rep2 | 35 % | 35 % (5 % + 30 %) | 30 % |
+| rep3 | 35 % | 40 % (10 % + 30 %) | 25 % |
+| rep4 | 35 % | 40 % (0 % + 40 %) | 25 % |
+| rep5 | 35 % | 40 % (30 % + 10 %) | 25 % |
+
+- **CA-06 no se cumple.** Con el margen fijado antes de medir (≤ 10 pp por postura), la desviación estándar es de 12,4 pp en NEUTRAL y 11,4 pp en ESCEPTICO. A_FAVOR da 0,0 pp y EN_CONTRA, 2,7 pp.
+- **Las zonas son estables.** a favor 0,0 pp, centro 2,7 pp, en contra 2,7 pp. Lo que varía es cómo se reparte el centro entre NEUTRAL y ESCEPTICO: la confianza de muchos agentes queda cerca del umbral de 0,5 que separa las dos posturas.
+- **Lo que se ajustó (ADR-008):**
+  - los experimentos se miden por zonas;
+  - la dispersión base es 0,053 (Jensen-Shannon por zonas). Por posturas sería 0,469;
+  - la divergencia previa de los pares con gemela se mide igual que la dispersión base.
+
+E1, E2, E3, E5 y E6–E10: por medir (≈ 15–17 h de GPU).

@@ -1,0 +1,15 @@
+# E4 · Reproducibilidad (CA-06). Se corre PRIMERO: fija la dispersión base que usan los demás.
+# Misma configuración y semilla 5 veces. El LLM solo es reproducible en lo estadístico (§5.5).
+# Margen fijado de antemano: la desviación estándar del % final de cada postura debe ser ≤ 10 pp.
+nombre: e4_reproducibilidad
+descripcion: "Cinco corridas idénticas (misma semilla) para medir la dispersión base"
+agentes: 20
+rondas: 5
+escenarios: [minera_valle]
+semillas: [42]
+condiciones:
+  - id: rep1
+  - id: rep2
+  - id: rep3
+  - id: rep4
+  - id: rep5
