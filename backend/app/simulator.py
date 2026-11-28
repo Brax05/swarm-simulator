@@ -26,25 +26,27 @@ import logging
 import random
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
-from typing import Any, Protocol
+from dataclasses import dataclass, field, replace
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
 from app.agent_factory import OpcionesPoblacion, Poblacion, construir_payload_init, crear_poblacion
+from app.analyst import informe_final, narrar, resumir
 from app.bus import BusEventos
 from app.config import ParametrosRegla, PerfilHardware, Settings, configuracion_corrida
 from app.database import Repositorio, nuevo_run_id
 from app.evaluation import (
     a_filas,
     coherencia,
-    distribucion_posturas,
     resumen_ronda,
     similitud_maxima,
 )
 from app.graph_builder import ErrorExtraccion, ResultadoGrafo, construir_grafo
+from app.intervenciones import Control, ErrorIntervencion, GestorIntervenciones
 from app.llm_client import ClienteLLM, LLMNoDisponible, resumir_errores
 from app.prompts_turno import EventoTurno, MensajeTurno
+from app.rumores import SeguimientoRumores, con_rumores, juzgar
 from app.schemas import (
     Accion,
     AgentAction,
@@ -53,6 +55,9 @@ from app.schemas import (
     EstadoAgente,
     Evaluacion,
     FinalReport,
+    Intervencion,
+    InterventionApplied,
+    ModoControl,
     PerfilAgente,
     Postura,
     decision_desde_turno,
@@ -62,17 +67,15 @@ from app.seleccion import Publicacion
 from app.stance import (
     EventoActivo,
     MensajeRecibido,
+    RumorCreido,
     actualizar_confianza,
     actualizar_puntaje,
+    calcular_efecto_rumores,
     discretizar,
 )
 
 logger = logging.getLogger("app.simulator")
 
-AVISO = (
-    "Simulación exploratoria con agentes de lenguaje sintéticos. Sus opiniones no representan "
-    "a poblaciones reales y los resultados no constituyen una predicción."
-)
 MENSAJE_REPETICION = (
     "Tu publicación se parece demasiado a otras recientes. Aporta algo distinto: otro argumento, "
     "un dato, una pregunta o una propuesta. Responde solo con el JSON."
@@ -108,6 +111,12 @@ class MemoriaAgente(Protocol):
     ) -> None: ...
 
     def texto(self) -> str: ...
+
+    def implantar(
+        self, ronda: int, accion: Accion, contenido: str, objetivo_nombre: str | None = None
+    ) -> None:
+        """Recuerdo falso que el agente verá como propio (M9B)."""
+        ...
 
 
 Seleccionar = Callable[
@@ -154,6 +163,14 @@ class EventoExterno:
     intensidad: float
 
 
+@dataclass(frozen=True)
+class BaseCorrida:
+    """Grafo y población ya construidos: la gemela los reutiliza en vez de volver a extraer."""
+
+    grafo: ResultadoGrafo
+    poblacion: Poblacion
+
+
 @dataclass
 class ConfigCorrida:
     texto_semilla: str
@@ -164,6 +181,12 @@ class ConfigCorrida:
     opciones_poblacion: OpcionesPoblacion = field(default_factory=OpcionesPoblacion)
     eventos_programados: dict[int, list[EventoExterno]] = field(default_factory=dict)
     """Eventos que se activan al inicio de la ronda indicada (para experimentos)."""
+    intervenciones: list[Intervencion] = field(default_factory=list)
+    """Intervenciones programadas (M9B), cada una con su ronda."""
+    base: BaseCorrida | None = None
+    """Si se indica, no se extrae el grafo ni se crea la población (corrida gemela)."""
+    gemela_de: str | None = None
+    """`run_id` de la corrida intervenida de la que esta es la gemela (README §5.7)."""
 
 
 @dataclass(frozen=True)
@@ -179,6 +202,9 @@ class ResultadoTurno:
     repetida: bool
     intentos_llm: list[int]
     validas_llm: list[bool]
+    controlado: ModoControl | None = None
+    rumores_recibidos: dict[str, list[str]] = field(default_factory=dict)
+    """Rumor → autores de los mensajes etiquetados que el agente recibió en este turno."""
 
 
 def validar_turno(valor: BaseModel) -> list[str]:
@@ -237,6 +263,9 @@ class Simulacion:
         self.estados: dict[str, EstadoAgente] = {}
         self.memorias: dict[str, MemoriaAgente] = {}
         self.publicaciones: dict[int, list[Publicacion]] = {}
+        self.intervenciones = GestorIntervenciones(config.intervenciones)
+        self.rumores = SeguimientoRumores()
+        self._centralidad: dict[str, float] = {}
 
     # --- control externo ---------------------------------------------------
 
@@ -250,6 +279,31 @@ class Simulacion:
         )
         self._pendientes.append(evento)
         return evento.id
+
+    def intervenir(self, intervencion: Intervencion) -> str:
+        """Intervención en vivo: rige desde la ronda siguiente. Devuelve su id.
+
+        Lanza `ErrorIntervencion` si el agente no existe o la corrida aún no tiene población.
+        """
+        if self.poblacion is None:
+            raise ErrorIntervencion("La corrida todavía no tiene agentes")
+        return self.intervenciones.en_vivo(
+            intervencion, self.ronda_actual, self.poblacion.perfiles, self._centralidad
+        )
+
+    def gemela(self) -> Simulacion:
+        """La corrida contrafactual: misma semilla, grafo, población y configuración, sin
+        intervenciones (README §5.7). Se llama después de `ejecutar()`."""
+        if self.grafo is None or self.poblacion is None:
+            raise RuntimeError("La gemela se crea después de ejecutar la corrida intervenida")
+        config = replace(
+            self.config, intervenciones=[], base=BaseCorrida(self.grafo, self.poblacion),
+            gemela_de=self.run_id,
+        )  # fmt: skip
+        return Simulacion(
+            config, cliente=self.cliente, bus=self.bus, repositorio=self.repo,
+            settings=self.settings, perfil=self.perfil, componentes=self.c,
+        )  # fmt: skip
 
     def pausar(self) -> None:
         self.cliente.pausar()
@@ -270,7 +324,9 @@ class Simulacion:
             cfg.texto_semilla,
             cfg.semilla,
             configuracion_corrida(self.settings, self.perfil, cfg.regla)
-            | {"n_agentes": cfg.n_agentes, "rondas": cfg.rondas},
+            | {"n_agentes": cfg.n_agentes, "rondas": cfg.rondas}
+            | {"intervenciones": [i.model_dump(mode="json") for i in cfg.intervenciones]}
+            | ({"gemela_de": cfg.gemela_de} if cfg.gemela_de else {}),
         )
         try:
             await self._iniciar()
@@ -279,10 +335,14 @@ class Simulacion:
                     await self.repo.actualizar_estado(self.run_id, "cancelada")
                     return self.run_id
                 await self._ronda(ronda)
-            await self.bus.publicar(self.run_id, self._informe_final())
+            await self.bus.publicar(self.run_id, await self._informe_final())
             await self.repo.actualizar_estado(self.run_id, "completada")
-        except (LLMNoDisponible, ErrorExtraccion) as error:
-            codigo = "LLM_NO_DISPONIBLE" if isinstance(error, LLMNoDisponible) else "EXTRACCION"
+        except (LLMNoDisponible, ErrorExtraccion, ErrorIntervencion) as error:
+            codigo = {
+                LLMNoDisponible: "LLM_NO_DISPONIBLE",
+                ErrorExtraccion: "EXTRACCION",
+                ErrorIntervencion: "INTERVENCION",
+            }[type(error)]
             logger.error("Corrida %s fallida: %s", self.run_id, error)
             await self.bus.publicar(
                 self.run_id, ErrorPayload(code=codigo, message=str(error), recoverable=False)
@@ -292,11 +352,18 @@ class Simulacion:
 
     async def _iniciar(self) -> None:
         cfg = self.config
-        self.grafo = await construir_grafo(
-            cfg.texto_semilla, cfg.n_agentes, self.cliente, cfg.semilla
-        )
-        self.poblacion = crear_poblacion(self.grafo, cfg.semilla, cfg.regla, cfg.opciones_poblacion)
+        if cfg.base is not None:
+            self.grafo, self.poblacion = cfg.base.grafo, cfg.base.poblacion
+        else:
+            self.grafo = await construir_grafo(
+                cfg.texto_semilla, cfg.n_agentes, self.cliente, cfg.semilla
+            )
+            self.poblacion = crear_poblacion(
+                self.grafo, cfg.semilla, cfg.regla, cfg.opciones_poblacion
+            )
         self.estados = dict(self.poblacion.estados)
+        self._centralidad = self.grafo.centralidad()
+        self.intervenciones.validar(self.poblacion.perfiles, self._centralidad)
         self.memorias = {
             p.id: self.c.crear_memoria(self.settings.n_memoria) for p in self.poblacion.perfiles
         }
@@ -316,7 +383,17 @@ class Simulacion:
         assert self.poblacion is not None
         inicio = time.perf_counter()
         self.ronda_actual = ronda
-        self._activar_eventos(ronda)
+        aplicadas = self.intervenciones.aplicar(
+            ronda, self.poblacion.perfiles, self._centralidad, self.estados, self.memorias,
+            self.config.regla,
+        )  # fmt: skip
+        eventos_nuevos = self._activar_eventos(ronda)
+        self.intervenciones.historial.extend(eventos_nuevos)
+        for aplicada in aplicadas + eventos_nuevos:
+            await self.bus.publicar(self.run_id, aplicada)
+        ids = [p.id for p in self.poblacion.perfiles]
+        for rumor in self.intervenciones.rumores.values():
+            self.rumores.registrar(rumor, ids)
         instantanea = {k: v.model_copy() for k, v in self.estados.items()}
         orden = [p.id for p in self.poblacion.perfiles]
         random.Random(semilla_derivada(self.config.semilla, "orden", ronda)).shuffle(orden)
@@ -336,6 +413,7 @@ class Simulacion:
             raise
 
         self._cerrar_ronda(ronda, resultados)
+        llamadas_juez = await self._cerrar_rumores(ronda, resultados)
         resumen = resumen_ronda(
             ronda=ronda,
             posturas=[e.postura for e in self.estados.values()],
@@ -363,18 +441,36 @@ class Simulacion:
         ]
         if coherencia_prompt is not None:
             filas.append((None, "coherencia_prompt", coherencia_prompt))
+        if self.rumores.activos:
+            filas.append((None, "llamadas_juez", float(llamadas_juez)))
         filas += [(r.agente_id, "puntaje", r.x_nuevo) for r in resultados]
         await self.repo.guardar_metricas(self.run_id, ronda, filas)
         await self.bus.publicar(self.run_id, resumen)
 
-    def _activar_eventos(self, ronda: int) -> None:
-        nuevos = self._pendientes + self.config.eventos_programados.get(ronda, [])
+    def _activar_eventos(self, ronda: int) -> list[InterventionApplied]:
+        """Activa los eventos de la ronda y los devuelve como registros para el log."""
+        origenes: list[tuple[EventoExterno, Literal["programada", "en_vivo"]]] = [
+            (e, "en_vivo") for e in self._pendientes
+        ] + [(e, "programada") for e in self.config.eventos_programados.get(ronda, [])]
         self._pendientes = []
-        for e in nuevos:
+        registros = []
+        for e, origen in origenes:
             activo = EventoActivo(
                 id=e.id, direccion=e.direccion, intensidad_inicial=e.intensidad, ronda_inicio=ronda
             )
             self._activos.append((e, activo))
+            registros.append(
+                InterventionApplied(
+                    intervention_id=e.id,
+                    tipo="EVENTO_EXTERNO",
+                    agent_id=None,
+                    round=ronda,
+                    origen=origen,
+                    detalle=f"Evento «{e.texto}» (dirección {e.direccion:+.2f}, "
+                    f"intensidad {e.intensidad:.2f})",
+                )  # fmt: skip
+            )
+        return registros
 
     def _cerrar_ronda(self, ronda: int, resultados: list[ResultadoTurno]) -> None:
         """Aplica todos los cambios a la vez y registra memorias y publicaciones."""
@@ -395,6 +491,31 @@ class Simulacion:
                 )
         self.publicaciones[ronda] = publicaciones
 
+    async def _cerrar_rumores(self, ronda: int, resultados: list[ResultadoTurno]) -> int:
+        """Juez, estados y cascada de los rumores activos. Devuelve las llamadas al juez."""
+        if not self.rumores.activos:
+            return 0
+        recibidos = {r.agente_id: r.rumores_recibidos for r in resultados if r.rumores_recibidos}
+        guionadas = {
+            agente: rid
+            for agente, rid in self.intervenciones.rumores_guionados(ronda).items()
+            if rid in self.rumores.rumores
+        }
+        publicaciones = [p for p in self.publicaciones[ronda] if p.autor_id not in guionadas]
+        candidatas = self.rumores.candidatas(
+            ronda, publicaciones, recibidos, self.intervenciones.directivas()
+        )
+        clasificadas, llamadas = await juzgar(
+            self.cliente, candidatas, self.rumores.rumores,
+            semilla_derivada(self.config.semilla, "juez", ronda),
+        )  # fmt: skip
+        creencias = {r.agente_id: r.decision.creencias for r in resultados if r.decision.creencias}
+        for update in self.rumores.cerrar_ronda(
+            ronda, recibidos, creencias, clasificadas, guionadas
+        ):
+            await self.bus.publicar(self.run_id, update)
+        return llamadas
+
     # --- turno -------------------------------------------------------------
 
     def _recientes(self, ronda: int) -> list[str]:
@@ -411,6 +532,9 @@ class Simulacion:
         estado = instantanea[agente]
         semilla = semilla_derivada(self.config.semilla, ronda, agente)
         regla = self.config.regla
+        control = self.intervenciones.control(agente)
+        if control is not None and control.modo is ModoControl.GUION:
+            return self._turno_guionado(agente, ronda, estado, control)
 
         elegidas = self.c.seleccionar(
             agente,
@@ -442,15 +566,23 @@ class Simulacion:
             rondas_totales=self.config.rondas,
             tau=regla.tau,
             umbral_confianza=regla.umbral_confianza,
-            directiva=None,
+            directiva=self.intervenciones.directiva_para(agente),
             num_ctx=self.perfil.num_ctx,
         )
-        esquema = modelo_decision_turno(prompt.ids_mensajes)
+        rumores_recibidos: dict[str, list[str]] = {}
+        for p in elegidas:
+            if p.autor_id in prompt.ids_mensajes:
+                for rid in self.rumores.etiquetas_de(ronda - 1, p.autor_id):
+                    rumores_recibidos.setdefault(rid, []).append(p.autor_id)
+        mensajes = con_rumores(
+            prompt.mensajes, [self.rumores.rumores[r] for r in rumores_recibidos]
+        )
+        esquema = modelo_decision_turno(prompt.ids_mensajes, list(rumores_recibidos))
         intentos: list[int] = []
         validas: list[bool] = []
 
         resultado = await self.cliente.generar(
-            prompt.mensajes, esquema, rol="agentes", temperatura=perfil.temperatura,
+            mensajes, esquema, rol="agentes", temperatura=perfil.temperatura,
             semilla=semilla, validar=validar_turno,
         )  # fmt: skip
         intentos.append(resultado.intentos)
@@ -461,7 +593,7 @@ class Simulacion:
         if decision is not None and decision.accion is not Accion.OBSERVAR:
             recientes = self._recientes(ronda)
             if similitud_maxima(decision.contenido, recientes) > self.settings.umbral_repeticion:
-                mensajes_extra = prompt.mensajes + [
+                mensajes_extra = mensajes + [
                     {"role": "assistant", "content": resultado.valor.model_dump_json()},  # type: ignore[union-attr]
                     {"role": "user", "content": MENSAJE_REPETICION},
                 ]
@@ -499,6 +631,12 @@ class Simulacion:
             for p in elegidas
             if p.autor_id in prompt.ids_mensajes
         ]
+        creidos = self.rumores.creidos(agente, decision.creencias)
+        efecto_rumores = calcular_efecto_rumores(
+            estado.puntaje,
+            perfil.susceptibilidad,
+            [RumorCreido(r.direccion, r.fuerza) for r in creidos],
+        )
         regla_resultado = actualizar_puntaje(
             perfil,
             estado.puntaje,
@@ -507,24 +645,60 @@ class Simulacion:
             ronda,
             regla,
             decision.postura_declarada,
+            efecto_rumores,
         )
         confianza = actualizar_confianza(
             estado.confianza, regla_resultado.x_nuevo, recibidos, regla.gamma, regla.tau
         )
+        x_nuevo = regla_resultado.x_nuevo
+        if control is not None and control.modo is ModoControl.FANATICO:
+            # La regla no se le aplica: conserva su puntaje fijo y su confianza.
+            x_nuevo, confianza = estado.puntaje, estado.confianza
         return ResultadoTurno(
             agente_id=agente,
             decision=decision,
-            x_nuevo=regla_resultado.x_nuevo,
+            x_nuevo=x_nuevo,
             confianza_nueva=confianza,
-            postura_nueva=discretizar(
-                regla_resultado.x_nuevo, confianza, regla.tau, regla.umbral_confianza
-            ),
+            postura_nueva=discretizar(x_nuevo, confianza, regla.tau, regla.umbral_confianza),
             eventos_en_contexto=[e.id for e in eventos_prompt],
             reintentos=sum(i - 1 for i in intentos),
             fallback=fallback,
             repetida=repetida,
             intentos_llm=intentos,
             validas_llm=validas,
+            controlado=control.modo if control else None,
+            rumores_recibidos=rumores_recibidos,
+        )
+
+    def _turno_guionado(
+        self, agente: str, ronda: int, estado: EstadoAgente, control: Control
+    ) -> ResultadoTurno:
+        """Títere: publica el guion de la ronda (o observa si no hay), sin LLM y sin regla."""
+        guion = self.intervenciones.guion(ronda, agente)
+        if guion is None:
+            decision = Decision(
+                accion=Accion.OBSERVAR, pensamiento="(títere sin guion en esta ronda)",
+                contenido="", postura_declarada=estado.postura,
+            )  # fmt: skip
+        else:
+            decision = Decision(
+                accion=guion.accion, objetivo_id=guion.objetivo,
+                pensamiento="(guion del operador)", contenido=guion.contenido,
+                postura_declarada=estado.postura,
+            )  # fmt: skip
+        return ResultadoTurno(
+            agente_id=agente,
+            decision=decision,
+            x_nuevo=estado.puntaje,
+            confianza_nueva=estado.confianza,
+            postura_nueva=estado.postura,
+            eventos_en_contexto=[e.id for e, _ in self._activos],
+            reintentos=0,
+            fallback=False,
+            repetida=False,
+            intentos_llm=[],
+            validas_llm=[],
+            controlado=control.modo,
         )
 
     @staticmethod
@@ -565,18 +739,16 @@ class Simulacion:
             reintentos=r.reintentos,
             fallback=r.fallback,
             repetida=r.repetida,
+            controlado=r.controlado,
+            creencias=d.creencias,
         )
 
-    def _informe_final(self) -> FinalReport:
-        """Informe mínimo calculado en código; M11 lo reemplaza por el analista completo."""
-        distribucion = distribucion_posturas(e.postura for e in self.estados.values())
-        consensos = [
-            f"{p.value}: {v:.0%} de los agentes" for p, v in distribucion.items() if v >= 0.6
-        ]
-        partes = ", ".join(f"{p.value} {v:.0%}" for p, v in distribucion.items())
-        return FinalReport(
-            resumen=f"Distribución final tras {self.ronda_actual} rondas: {partes}.",
-            consensos=consensos,
-            limitaciones=["Informe preliminar: el análisis completo se implementa en M11."],
-            aviso=AVISO,
+    async def _informe_final(self) -> FinalReport:
+        """Informe de M11: resumen calculado desde el log y narrativa del analista. Si el
+        analista falla, sale igual, sin narrativa; el aviso lo pone siempre el código."""
+        eventos = [e async for e in self.repo.eventos_desde(self.run_id)]
+        resumen = resumir(eventos)
+        narrativa = await narrar(
+            self.cliente, resumen, semilla_derivada(self.config.semilla, "analista")
         )
+        return informe_final(resumen, narrativa)

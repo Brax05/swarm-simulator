@@ -107,6 +107,25 @@ def calcular_externo(
     return sum(susceptibilidad_i * intensidad(e, ronda, lam) * (e.direccion - x_i) for e in eventos)
 
 
+@dataclass(frozen=True)
+class RumorCreido:
+    """Un rumor que el agente cree (M9B): hacia dónde empuja y con cuánta fuerza."""
+
+    direccion: float
+    fuerza: float
+
+
+def calcular_efecto_rumores(
+    x_i: float, susceptibilidad_i: float, rumores: Sequence[RumorCreido]
+) -> float:
+    """Término de rumores de la regla (README §5.6): `s · Σ fuerza · (dirección − x)`.
+
+    Se suma al delta antes de acotarlo por `delta_max`, igual que los eventos externos. Un
+    rumor ya alineado con la opinión del agente (`dirección == x`) no lo mueve.
+    """
+    return susceptibilidad_i * sum(r.fuerza * (r.direccion - x_i) for r in rumores)
+
+
 def _cerrar(
     x_i: float, bruto: float, presion: float, ancla: float, externo: float, delta_max: float
 ) -> ResultadoRegla:

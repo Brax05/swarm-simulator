@@ -9,6 +9,26 @@
       "title": "Accion",
       "type": "string"
     },
+    "ActitudCreencia": {
+      "description": "Lo que el agente declara sobre un rumor que recibió (campo dinámico de su decisión).",
+      "enum": [
+        "cree",
+        "duda",
+        "rechaza"
+      ],
+      "title": "ActitudCreencia",
+      "type": "string"
+    },
+    "ActitudPublicacion": {
+      "description": "Lo que hace una publicación con un rumor, según el juez.",
+      "enum": [
+        "afirma",
+        "duda",
+        "desmiente"
+      ],
+      "title": "ActitudPublicacion",
+      "type": "string"
+    },
     "AgentAction": {
       "additionalProperties": false,
       "properties": {
@@ -23,6 +43,24 @@
         "content": {
           "title": "Content",
           "type": "string"
+        },
+        "controlado": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModoControl"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "creencias": {
+          "items": {
+            "$ref": "#/$defs/CreenciaRumor"
+          },
+          "title": "Creencias",
+          "type": "array"
         },
         "declared_stance": {
           "$ref": "#/$defs/Postura"
@@ -105,6 +143,33 @@
       "title": "AgentAction",
       "type": "object"
     },
+    "AristaRumor": {
+      "additionalProperties": false,
+      "properties": {
+        "destino": {
+          "pattern": "^a\\d{2,5}$",
+          "title": "Destino",
+          "type": "string"
+        },
+        "origen": {
+          "pattern": "^a\\d{2,5}$",
+          "title": "Origen",
+          "type": "string"
+        },
+        "round": {
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "origen",
+        "destino",
+        "round"
+      ],
+      "title": "AristaRumor",
+      "type": "object"
+    },
     "ControlErrorComando": {
       "additionalProperties": false,
       "description": "Error de un comando de este cliente (inválido o no aplicable). Es recuperable.",
@@ -155,6 +220,155 @@
         "payload"
       ],
       "title": "ControlReplayStatus",
+      "type": "object"
+    },
+    "ControlarAgente": {
+      "additionalProperties": false,
+      "properties": {
+        "agente": {
+          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "title": "Agente",
+          "type": "string"
+        },
+        "directiva": {
+          "anyOf": [
+            {
+              "maxLength": 600,
+              "minLength": 5,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Directiva"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "modo": {
+          "$ref": "#/$defs/ModoControl"
+        },
+        "origen": {
+          "default": "programada",
+          "enum": [
+            "programada",
+            "en_vivo"
+          ],
+          "title": "Origen",
+          "type": "string"
+        },
+        "ronda": {
+          "minimum": 1,
+          "title": "Ronda",
+          "type": "integer"
+        },
+        "tipo": {
+          "const": "CONTROLAR",
+          "default": "CONTROLAR",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "x_fijo": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X Fijo"
+        }
+      },
+      "required": [
+        "ronda",
+        "agente",
+        "modo"
+      ],
+      "title": "ControlarAgente",
+      "type": "object"
+    },
+    "CrearRumor": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "origen": {
+          "default": "programada",
+          "enum": [
+            "programada",
+            "en_vivo"
+          ],
+          "title": "Origen",
+          "type": "string"
+        },
+        "ronda": {
+          "minimum": 1,
+          "title": "Ronda",
+          "type": "integer"
+        },
+        "rumor": {
+          "$ref": "#/$defs/Rumor"
+        },
+        "tipo": {
+          "const": "CREAR_RUMOR",
+          "default": "CREAR_RUMOR",
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ronda",
+        "rumor"
+      ],
+      "title": "CrearRumor",
+      "type": "object"
+    },
+    "CreenciaRumor": {
+      "additionalProperties": false,
+      "properties": {
+        "actitud": {
+          "$ref": "#/$defs/ActitudCreencia"
+        },
+        "rumor_id": {
+          "pattern": "^[a-z][a-z0-9_]{0,19}$",
+          "title": "Rumor Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rumor_id",
+        "actitud"
+      ],
+      "title": "CreenciaRumor",
       "type": "object"
     },
     "EnlaceInit": {
@@ -318,6 +532,48 @@
       "title": "EnvFinalReport",
       "type": "object"
     },
+    "EnvInterventionApplied": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/InterventionApplied"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "type": {
+          "const": "INTERVENTION_APPLIED",
+          "default": "INTERVENTION_APPLIED",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "ts",
+        "payload"
+      ],
+      "title": "EnvInterventionApplied",
+      "type": "object"
+    },
     "EnvRoundSummary": {
       "additionalProperties": false,
       "properties": {
@@ -358,6 +614,48 @@
         "payload"
       ],
       "title": "EnvRoundSummary",
+      "type": "object"
+    },
+    "EnvRumorUpdate": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/RumorUpdate"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "type": {
+          "const": "RUMOR_UPDATE",
+          "default": "RUMOR_UPDATE",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "seq",
+        "ts",
+        "payload"
+      ],
+      "title": "EnvRumorUpdate",
       "type": "object"
     },
     "EnvSimulationInit": {
@@ -438,6 +736,19 @@
       "title": "ErrorPayload",
       "type": "object"
     },
+    "EstadoRumor": {
+      "description": "Estados por rumor, al estilo de los modelos epidemiológicos (README §5.6).",
+      "enum": [
+        "IGNORANTE",
+        "EXPUESTO",
+        "CREYENTE",
+        "DIFUSOR",
+        "DUDOSO",
+        "RECHAZA"
+      ],
+      "title": "EstadoRumor",
+      "type": "string"
+    },
     "Evaluacion": {
       "additionalProperties": false,
       "properties": {
@@ -471,6 +782,13 @@
           "title": "Consensos",
           "type": "array"
         },
+        "intervenciones": {
+          "items": {
+            "$ref": "#/$defs/InterventionApplied"
+          },
+          "title": "Intervenciones",
+          "type": "array"
+        },
         "lideres": {
           "items": {
             "$ref": "#/$defs/LiderEmergente"
@@ -502,6 +820,85 @@
         "aviso"
       ],
       "title": "FinalReport",
+      "type": "object"
+    },
+    "Implante": {
+      "additionalProperties": false,
+      "description": "Modifica a un agente sin que lo sepa: su puntaje, un recuerdo falso o ambos.",
+      "properties": {
+        "agente": {
+          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "title": "Agente",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "origen": {
+          "default": "programada",
+          "enum": [
+            "programada",
+            "en_vivo"
+          ],
+          "title": "Origen",
+          "type": "string"
+        },
+        "puntaje": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Puntaje"
+        },
+        "recuerdo": {
+          "anyOf": [
+            {
+              "maxLength": 600,
+              "minLength": 5,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recuerdo"
+        },
+        "ronda": {
+          "minimum": 1,
+          "title": "Ronda",
+          "type": "integer"
+        },
+        "tipo": {
+          "const": "IMPLANTE",
+          "default": "IMPLANTE",
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ronda",
+        "agente"
+      ],
+      "title": "Implante",
       "type": "object"
     },
     "InjectEvent": {
@@ -540,6 +937,163 @@
       "title": "InjectEvent",
       "type": "object"
     },
+    "Intervenir": {
+      "additionalProperties": false,
+      "description": "Intervención en vivo sobre la corrida activa. Rige desde la ronda siguiente: el\nservidor reemplaza `ronda` y marca `origen = \"en_vivo\"`.",
+      "properties": {
+        "intervencion": {
+          "discriminator": {
+            "mapping": {
+              "CONTROLAR": "#/$defs/ControlarAgente",
+              "CREAR_RUMOR": "#/$defs/CrearRumor",
+              "IMPLANTE": "#/$defs/Implante",
+              "LIBERAR": "#/$defs/LiberarAgente",
+              "PUBLICACION_GUIONADA": "#/$defs/PublicacionGuionada"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ControlarAgente"
+            },
+            {
+              "$ref": "#/$defs/LiberarAgente"
+            },
+            {
+              "$ref": "#/$defs/PublicacionGuionada"
+            },
+            {
+              "$ref": "#/$defs/Implante"
+            },
+            {
+              "$ref": "#/$defs/CrearRumor"
+            }
+          ],
+          "title": "Intervencion"
+        },
+        "type": {
+          "const": "INTERVENE",
+          "default": "INTERVENE",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intervencion"
+      ],
+      "title": "Intervenir",
+      "type": "object"
+    },
+    "InterventionApplied": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "anyOf": [
+            {
+              "pattern": "^a\\d{2,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Id"
+        },
+        "detalle": {
+          "title": "Detalle",
+          "type": "string"
+        },
+        "intervention_id": {
+          "title": "Intervention Id",
+          "type": "string"
+        },
+        "origen": {
+          "enum": [
+            "programada",
+            "en_vivo"
+          ],
+          "title": "Origen",
+          "type": "string"
+        },
+        "round": {
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "tipo": {
+          "enum": [
+            "CONTROLAR",
+            "LIBERAR",
+            "PUBLICACION_GUIONADA",
+            "IMPLANTE",
+            "CREAR_RUMOR",
+            "EVENTO_EXTERNO"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intervention_id",
+        "tipo",
+        "round",
+        "origen",
+        "detalle"
+      ],
+      "title": "InterventionApplied",
+      "type": "object"
+    },
+    "LiberarAgente": {
+      "additionalProperties": false,
+      "properties": {
+        "agente": {
+          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "title": "Agente",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "origen": {
+          "default": "programada",
+          "enum": [
+            "programada",
+            "en_vivo"
+          ],
+          "title": "Origen",
+          "type": "string"
+        },
+        "ronda": {
+          "minimum": 1,
+          "title": "Ronda",
+          "type": "integer"
+        },
+        "tipo": {
+          "const": "LIBERAR",
+          "default": "LIBERAR",
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ronda",
+        "agente"
+      ],
+      "title": "LiberarAgente",
+      "type": "object"
+    },
     "LiderEmergente": {
       "additionalProperties": false,
       "properties": {
@@ -559,6 +1113,15 @@
       ],
       "title": "LiderEmergente",
       "type": "object"
+    },
+    "ModoControl": {
+      "enum": [
+        "GUION",
+        "DIRECTIVA",
+        "FANATICO"
+      ],
+      "title": "ModoControl",
+      "type": "string"
     },
     "NivelPersuasion": {
       "description": "Escala con la que el LLM califica cada mensaje recibido (ADR-004).\n\nSe usa una lista cerrada en lugar de un número porque la gramática de salida estructurada\nhace cumplir los valores de una enumeración, pero no los rangos numéricos.",
@@ -709,6 +1272,123 @@
       ],
       "title": "Postura",
       "type": "string"
+    },
+    "PublicacionGuionada": {
+      "additionalProperties": false,
+      "description": "Lo que publica un agente en modo GUION en `ronda`.",
+      "properties": {
+        "accion": {
+          "default": "PUBLICAR",
+          "enum": [
+            "PUBLICAR",
+            "RESPONDER"
+          ],
+          "title": "Accion",
+          "type": "string"
+        },
+        "agente": {
+          "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+          "title": "Agente",
+          "type": "string"
+        },
+        "contenido": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Contenido",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "objetivo": {
+          "anyOf": [
+            {
+              "pattern": "^(a\\d{2,5}|mas_central|menos_central|mas_influyente|rol:[^\\n]{1,60})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Objetivo"
+        },
+        "origen": {
+          "default": "programada",
+          "enum": [
+            "programada",
+            "en_vivo"
+          ],
+          "title": "Origen",
+          "type": "string"
+        },
+        "ronda": {
+          "minimum": 1,
+          "title": "Ronda",
+          "type": "integer"
+        },
+        "rumor_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,19}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rumor Id"
+        },
+        "tipo": {
+          "const": "PUBLICACION_GUIONADA",
+          "default": "PUBLICACION_GUIONADA",
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ronda",
+        "agente",
+        "contenido"
+      ],
+      "title": "PublicacionGuionada",
+      "type": "object"
+    },
+    "PublicacionRumor": {
+      "additionalProperties": false,
+      "properties": {
+        "actitud": {
+          "$ref": "#/$defs/ActitudPublicacion"
+        },
+        "agent_id": {
+          "pattern": "^a\\d{2,5}$",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "guionada": {
+          "default": false,
+          "title": "Guionada",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "agent_id",
+        "actitud"
+      ],
+      "title": "PublicacionRumor",
+      "type": "object"
     },
     "PuntoInflexion": {
       "additionalProperties": false,
@@ -906,6 +1586,98 @@
       "title": "RoundSummary",
       "type": "object"
     },
+    "Rumor": {
+      "additionalProperties": false,
+      "properties": {
+        "direccion": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Direccion",
+          "type": "number"
+        },
+        "fuerza": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fuerza",
+          "type": "number"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,19}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "texto": {
+          "maxLength": 400,
+          "minLength": 5,
+          "title": "Texto",
+          "type": "string"
+        },
+        "veracidad": {
+          "enum": [
+            "falso",
+            "verdadero",
+            "no_verificable"
+          ],
+          "title": "Veracidad",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "texto",
+        "veracidad",
+        "direccion"
+      ],
+      "title": "Rumor",
+      "type": "object"
+    },
+    "RumorUpdate": {
+      "additionalProperties": false,
+      "properties": {
+        "aristas_nuevas": {
+          "items": {
+            "$ref": "#/$defs/AristaRumor"
+          },
+          "title": "Aristas Nuevas",
+          "type": "array"
+        },
+        "estados": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/EstadoRumor"
+          },
+          "title": "Estados",
+          "type": "object"
+        },
+        "publicaciones": {
+          "items": {
+            "$ref": "#/$defs/PublicacionRumor"
+          },
+          "title": "Publicaciones",
+          "type": "array"
+        },
+        "round": {
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "rumor_id": {
+          "pattern": "^[a-z][a-z0-9_]{0,19}$",
+          "title": "Rumor Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rumor_id",
+        "round",
+        "estados"
+      ],
+      "title": "RumorUpdate",
+      "type": "object"
+    },
     "SimulationInit": {
       "additionalProperties": false,
       "properties": {
@@ -965,6 +1737,45 @@
           "minimum": 2,
           "title": "Agentes",
           "type": "integer"
+        },
+        "gemela": {
+          "default": false,
+          "title": "Gemela",
+          "type": "boolean"
+        },
+        "intervenciones": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "CONTROLAR": "#/$defs/ControlarAgente",
+                "CREAR_RUMOR": "#/$defs/CrearRumor",
+                "IMPLANTE": "#/$defs/Implante",
+                "LIBERAR": "#/$defs/LiberarAgente",
+                "PUBLICACION_GUIONADA": "#/$defs/PublicacionGuionada"
+              },
+              "propertyName": "tipo"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ControlarAgente"
+              },
+              {
+                "$ref": "#/$defs/LiberarAgente"
+              },
+              {
+                "$ref": "#/$defs/PublicacionGuionada"
+              },
+              {
+                "$ref": "#/$defs/Implante"
+              },
+              {
+                "$ref": "#/$defs/CrearRumor"
+              }
+            ]
+          },
+          "maxItems": 200,
+          "title": "Intervenciones",
+          "type": "array"
         },
         "modelo": {
           "anyOf": [
@@ -1034,6 +1845,7 @@
       "discriminator": {
         "mapping": {
           "INJECT_EVENT": "#/$defs/InjectEvent",
+          "INTERVENE": "#/$defs/Intervenir",
           "PAUSE_RESUME": "#/$defs/PauseResume",
           "REPLAY": "#/$defs/Replay",
           "RESUME_FROM_SEQ": "#/$defs/ResumeFromSeq",
@@ -1056,6 +1868,9 @@
         },
         {
           "$ref": "#/$defs/ResumeFromSeq"
+        },
+        {
+          "$ref": "#/$defs/Intervenir"
         }
       ],
       "title": "Comando"
@@ -1084,7 +1899,9 @@
           "AGENT_ACTION": "#/$defs/EnvAgentAction",
           "ERROR": "#/$defs/EnvError",
           "FINAL_REPORT": "#/$defs/EnvFinalReport",
+          "INTERVENTION_APPLIED": "#/$defs/EnvInterventionApplied",
           "ROUND_SUMMARY": "#/$defs/EnvRoundSummary",
+          "RUMOR_UPDATE": "#/$defs/EnvRumorUpdate",
           "SIMULATION_INIT": "#/$defs/EnvSimulationInit"
         },
         "propertyName": "type"
@@ -1104,6 +1921,12 @@
         },
         {
           "$ref": "#/$defs/EnvError"
+        },
+        {
+          "$ref": "#/$defs/EnvInterventionApplied"
+        },
+        {
+          "$ref": "#/$defs/EnvRumorUpdate"
         }
       ],
       "title": "Envoltura"

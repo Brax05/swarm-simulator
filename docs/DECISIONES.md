@@ -128,4 +128,6 @@ El riesgo abierto se materializó. Con el motor completo se corrió la misma sim
 | Recall de CA-01 | 100 / 86 / 100 % | 100 / 86 / 100 % |
 | Tiempo de CA-01 (3 escenarios) | 195 s | 141 s |
 
+**Extensión (gate de M9):** en una de las corridas de CA-02 el 7B devolvió pesos de relación mayores que 1 y la extracción necesitó un reintento. Por la misma razón, `RelacionExtraida.peso` pasa a `intensidad`: `debil`, `media` o `fuerte` (0,3 · 0,6 · 0,9). Con esto, **ningún número del esquema de extracción queda en manos del modelo**.
+
 **Consecuencias:** la cuota equilibra los **actores inferidos**, no los extraídos. Si el texto describe un conflicto muy desbalanceado, lo extraído lo conserva, y el completado solo añade contrapeso plausible. Se pierde la granularidad fina de la postura inicial, que de todos modos venía de un número inventado por el modelo; el ruido N(0; 0,1) de M6 vuelve a diferenciar a los agentes.

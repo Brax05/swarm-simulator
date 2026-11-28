@@ -2,6 +2,7 @@
 
 import json
 import math
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -156,3 +157,94 @@ def test_filas_omiten_metricas_nulas() -> None:
     nombres = {nombre for _, nombre, _ in a_filas(r)}
     assert "bimodalidad" not in nombres and "homogeneizacion" not in nombres
     assert "coherencia" not in nombres and "entropia" in nombres
+
+
+# --- Rumores e intervenciones (M9B) ---------------------------------------------------------
+
+from app.evaluation import (  # noqa: E402
+    EfectoRonda,
+    divergencia_previa,
+    efecto_vs_gemela,
+    medias_por_ronda,
+    resumen_rumor,
+)
+from app.schemas import (  # noqa: E402
+    Accion,
+    ActitudPublicacion,
+    AgentAction,
+    AristaRumor,
+    EstadoRumor,
+    PublicacionRumor,
+    RoundSummary,
+    RumorUpdate,
+)
+
+
+def _update(
+    ronda: int,
+    estados: dict[str, int],
+    aristas: Sequence[tuple[str, str]] = (),
+    afirma: Sequence[str] = (),
+) -> RumorUpdate:
+    completos = {e: 0 for e in EstadoRumor} | {EstadoRumor(k): v for k, v in estados.items()}
+    afirma_ = ActitudPublicacion.AFIRMA
+    publicaciones = [PublicacionRumor(agent_id=a, actitud=afirma_) for a in afirma]
+    return RumorUpdate(
+        rumor_id="r1", round=ronda, estados=completos, publicaciones=publicaciones,
+        aristas_nuevas=[AristaRumor(origen=o, destino=d, round=ronda) for o, d in aristas],
+    )  # fmt: skip
+
+
+def test_resumen_rumor_con_cascada_de_dos_saltos() -> None:
+    # 10 agentes. R2: a01 lo siembra. R3: a02 y a03 lo creen (de a01). R4: a04 lo cree (de a02).
+    updates = [
+        _update(4, {"IGNORANTE": 5, "EXPUESTO": 1, "CREYENTE": 2, "DIFUSOR": 2}, [("a02", "a04")],
+                afirma=["a02"]),
+        _update(2, {"IGNORANTE": 9, "DIFUSOR": 1}, afirma=["a01"]),
+        _update(3, {"IGNORANTE": 6, "EXPUESTO": 1, "CREYENTE": 2, "DIFUSOR": 1},
+                [("a01", "a02"), ("a01", "a03")], afirma=["a01"]),
+    ]  # fmt: skip
+    r = resumen_rumor(updates)
+    assert r.alcance == pytest.approx(0.5)
+    assert r.adopcion == {2: 0.1, 3: 0.3, 4: 0.4}
+    assert r.reproduccion == {2: None, 3: 2.0, 4: 1.0}
+    assert r.profundidad == 2
+    assert (r.vida, r.activo_al_final) == (3, True)
+
+
+def test_resumen_rumor_que_nadie_afirma() -> None:
+    r = resumen_rumor([_update(2, {"IGNORANTE": 8, "RECHAZA": 2})])
+    assert (r.profundidad, r.vida, r.activo_al_final) == (0, 0, False)
+    assert r.alcance == pytest.approx(0.2)
+    with pytest.raises(ValueError):
+        resumen_rumor([])
+
+
+def _resumen(ronda: int, a_favor: float) -> RoundSummary:
+    return RoundSummary(round=ronda, distribucion={Postura.A_FAVOR: a_favor,
+                        Postura.EN_CONTRA: 1 - a_favor, Postura.NEUTRAL: 0, Postura.ESCEPTICO: 0},
+                        entropia=0.5, varianza=0.1, duracion_s=1)  # fmt: skip
+
+
+def test_efecto_vs_gemela_y_divergencia_previa() -> None:
+    corrida = [_resumen(1, 0.5), _resumen(2, 0.5), _resumen(3, 0.2)]
+    gemela = [_resumen(1, 0.5), _resumen(2, 0.5), _resumen(3, 0.5), _resumen(4, 0.5)]
+    efectos = efecto_vs_gemela(corrida, gemela, {1: 0.1, 2: 0.1, 3: -0.3}, {1: 0.1, 2: 0.1, 3: 0.1})
+    assert [e.round for e in efectos] == [1, 2, 3]
+    assert efectos[0] == EfectoRonda(1, 0.0, 0.0)
+    assert efectos[2].distancia > 0 and efectos[2].delta_media == pytest.approx(-0.4)
+    assert divergencia_previa(efectos, 3) == 0.0
+    assert divergencia_previa(efectos, 4) == efectos[2].distancia
+    assert divergencia_previa([], 2) == 0.0
+
+
+def test_medias_por_ronda() -> None:
+    def accion(ronda: int, score: float) -> AgentAction:
+        n = Postura.NEUTRAL
+        return AgentAction(round=ronda, agent_id="a01", action=Accion.OBSERVAR, thought="",
+                           content="", old_stance=n, new_stance=n, score=score,
+                           declared_stance=n)  # fmt: skip
+
+    assert medias_por_ronda([accion(2, 0.5), accion(1, 0.2), accion(2, -0.1)]) == {
+        1: 0.2, 2: pytest.approx(0.2)
+    }  # fmt: skip

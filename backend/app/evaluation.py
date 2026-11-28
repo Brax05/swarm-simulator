@@ -11,7 +11,8 @@ import itertools
 import math
 import statistics
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,14 @@ from scipy import stats
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from app.schemas import Postura, RoundSummary
+from app.schemas import (
+    ActitudPublicacion,
+    AgentAction,
+    EstadoRumor,
+    Postura,
+    RoundSummary,
+    RumorUpdate,
+)
 
 ARCHIVO_STOPWORDS = Path(__file__).resolve().parent / "data" / "stopwords_es.txt"
 UMBRAL_BIMODALIDAD = 5 / 9
@@ -194,3 +202,112 @@ def a_filas(resumen: RoundSummary) -> list[tuple[str | None, str, float]]:
         if datos[nombre] is not None:
             filas.append((None, nombre, float(datos[nombre])))
     return filas
+
+
+# ---------------------------------------------------------------------------
+# Rumores e intervenciones (M9B, README §10)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ResumenRumor:
+    alcance: float
+    """Fracción de agentes que lo recibieron alguna vez (salieron de IGNORANTE)."""
+    adopcion: dict[int, float]
+    """Ronda → fracción de agentes en CREYENTE o DIFUSOR."""
+    reproduccion: dict[int, float | None]
+    """Ronda → nuevos creyentes por difusor de la ronda anterior (> 1 crece, < 1 se apaga);
+    `None` si en la ronda anterior no había difusores."""
+    profundidad: int
+    """Saltos máximos de la cascada desde quien lo originó."""
+    vida: int
+    """Rondas entre la primera y la última publicación que lo afirma."""
+    activo_al_final: bool
+    """Si en la última ronda alguien todavía lo afirmó (la vida puede seguir)."""
+
+
+def resumen_rumor(actualizaciones: Sequence[RumorUpdate]) -> ResumenRumor:
+    """Métricas de un rumor a partir de sus `RUMOR_UPDATE`, en orden de ronda."""
+    if not actualizaciones:
+        raise ValueError("Se necesita al menos una actualización del rumor")
+    ordenadas = sorted(actualizaciones, key=lambda u: u.round)
+    total = sum(ordenadas[0].estados.values())
+    final = ordenadas[-1].estados
+    creen = (EstadoRumor.CREYENTE, EstadoRumor.DIFUSOR)
+    adopcion = {u.round: sum(u.estados[e] for e in creen) / total for u in ordenadas}
+
+    reproduccion: dict[int, float | None] = {}
+    difusores_previos = 0
+    for u in ordenadas:
+        nuevos = len({a.destino for a in u.aristas_nuevas})
+        reproduccion[u.round] = nuevos / difusores_previos if difusores_previos else None
+        difusores_previos = u.estados[EstadoRumor.DIFUSOR]
+
+    profundidad_de: dict[str, int] = {}
+    for u in ordenadas:
+        for a in u.aristas_nuevas:
+            nivel = profundidad_de.get(a.origen, 0) + 1
+            profundidad_de[a.destino] = max(profundidad_de.get(a.destino, 0), nivel)
+
+    rondas_afirma = [
+        u.round
+        for u in ordenadas
+        if any(p.actitud is ActitudPublicacion.AFIRMA for p in u.publicaciones)
+    ]
+    return ResumenRumor(
+        alcance=1 - final[EstadoRumor.IGNORANTE] / total,
+        adopcion=adopcion,
+        reproduccion=reproduccion,
+        profundidad=max(profundidad_de.values(), default=0),
+        vida=rondas_afirma[-1] - rondas_afirma[0] + 1 if rondas_afirma else 0,
+        activo_al_final=bool(rondas_afirma) and rondas_afirma[-1] == ordenadas[-1].round,
+    )
+
+
+def medias_por_ronda(acciones: Iterable[AgentAction]) -> dict[int, float]:
+    """Ronda → media del puntaje `x` de los agentes al cerrar esa ronda."""
+    por_ronda: dict[int, list[float]] = {}
+    for a in acciones:
+        por_ronda.setdefault(a.round, []).append(a.score)
+    return {r: statistics.fmean(v) for r, v in sorted(por_ronda.items())}
+
+
+@dataclass(frozen=True)
+class EfectoRonda:
+    round: int
+    distancia: float
+    """Jensen-Shannon entre la distribución de posturas de la corrida y la de su gemela."""
+    delta_media: float
+    """Media de `x` en la corrida menos media de `x` en la gemela."""
+
+
+def efecto_vs_gemela(
+    corrida: Sequence[RoundSummary],
+    gemela: Sequence[RoundSummary],
+    medias_corrida: Mapping[int, float],
+    medias_gemela: Mapping[int, float],
+) -> list[EfectoRonda]:
+    """Efecto de la intervención ronda a ronda, en las rondas presentes en ambas corridas."""
+    por_ronda = {r.round: r for r in gemela}
+    efectos = []
+    for r in sorted(corrida, key=lambda s: s.round):
+        g = por_ronda.get(r.round)
+        if g is None or r.round not in medias_corrida or r.round not in medias_gemela:
+            continue
+        efectos.append(
+            EfectoRonda(
+                round=r.round,
+                distancia=distancia_jensen_shannon(r.distribucion, g.distribucion),
+                delta_media=medias_corrida[r.round] - medias_gemela[r.round],
+            )
+        )
+    return efectos
+
+
+def divergencia_previa(efectos: Sequence[EfectoRonda], ronda_intervencion: int) -> float:
+    """Mayor distancia entre la corrida y su gemela **antes** de la intervención.
+
+    Debe quedar bajo la dispersión base del experimento de reproducibilidad (E4); si no, el par
+    no sirve para medir el efecto (README §5.7).
+    """
+    return max((e.distancia for e in efectos if e.round < ronda_intervencion), default=0.0)
