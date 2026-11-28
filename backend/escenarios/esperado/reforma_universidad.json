@@ -1,0 +1,98 @@
+{
+  "escenario": "reforma_universidad",
+  "actores": [
+    {
+      "nombre": "Rectoría de la Universidad del Pacífico Norte",
+      "rol": "rectoría",
+      "postura_esperada": 0.9,
+      "cita": "La Rectoría de la Universidad del Pacífico Norte anunció un plan para reformar la malla curricular de sus carreras de ingeniería"
+    },
+    {
+      "nombre": "Consejo de Empleadores del Norte",
+      "rol": "empleadores",
+      "postura_esperada": 0.8,
+      "cita": "La propuesta cuenta con el respaldo entusiasta del Consejo de Empleadores del Norte, que mantiene una alianza con la rectoría"
+    },
+    {
+      "nombre": "Agrupación de Apoderados de Primer Año",
+      "rol": "apoderados",
+      "postura_esperada": 0.45,
+      "cita": "La Agrupación de Apoderados de Primer Año también ve con buenos ojos la reforma, pues acortar los estudios reduciría en dos años"
+    },
+    {
+      "nombre": "Federación de Estudiantes de la UPN",
+      "rol": "estudiantes",
+      "postura_esperada": -0.75,
+      "cita": "La Federación de Estudiantes de la UPN rechaza el proyecto porque acusa que fue elaborado a puertas cerradas y que sacrifica la formación crítica"
+    },
+    {
+      "nombre": "Asociación de Docentes de Ciencias Básicas",
+      "rol": "docentes",
+      "postura_esperada": -0.8,
+      "cita": "la Asociación de Docentes de Ciencias Básicas, cuyos integrantes temen el recorte de cátedras históricas y la pérdida de cargos de planta."
+    },
+    {
+      "nombre": "Red de Egresados de Ingeniería",
+      "rol": "egresados",
+      "postura_esperada": 0.15,
+      "cita": "la Red de Egresados de Ingeniería muestra opiniones divididas tras intercambiar antecedentes con el Consejo de Empleadores del Norte"
+    },
+    {
+      "nombre": "Agencia Nacional de Calidad Universitaria",
+      "rol": "acreditadora",
+      "postura_esperada": 0.0,
+      "cita": "la Agencia Nacional de Calidad Universitaria, organismo acreditador que ejerce supervisión sobre la Rectoría de la Universidad del Pacífico Norte"
+    }
+  ],
+  "relaciones": [
+    {
+      "origen": "Rectoría de la Universidad del Pacífico Norte",
+      "destino": "Consejo de Empleadores del Norte",
+      "tipo": "alianza",
+      "peso": 0.8
+    },
+    {
+      "origen": "Agrupación de Apoderados de Primer Año",
+      "destino": "Rectoría de la Universidad del Pacífico Norte",
+      "tipo": "informacion",
+      "peso": 0.6
+    },
+    {
+      "origen": "Federación de Estudiantes de la UPN",
+      "destino": "Asociación de Docentes de Ciencias Básicas",
+      "tipo": "alianza",
+      "peso": 0.85
+    },
+    {
+      "origen": "Federación de Estudiantes de la UPN",
+      "destino": "Rectoría de la Universidad del Pacífico Norte",
+      "tipo": "conflicto",
+      "peso": 0.85
+    },
+    {
+      "origen": "Asociación de Docentes de Ciencias Básicas",
+      "destino": "Rectoría de la Universidad del Pacífico Norte",
+      "tipo": "conflicto",
+      "peso": 0.8
+    },
+    {
+      "origen": "Red de Egresados de Ingeniería",
+      "destino": "Consejo de Empleadores del Norte",
+      "tipo": "informacion",
+      "peso": 0.65
+    },
+    {
+      "origen": "Red de Egresados de Ingeniería",
+      "destino": "Asociación de Docentes de Ciencias Básicas",
+      "tipo": "informacion",
+      "peso": 0.6
+    },
+    {
+      "origen": "Agencia Nacional de Calidad Universitaria",
+      "destino": "Rectoría de la Universidad del Pacífico Norte",
+      "tipo": "jerarquia",
+      "peso": 0.85
+    }
+  ],
+  "rumor_candidato": "entre los pasillos del campus ha corrido el comentario no verificado de que la rectoría ya habría comprometido la eliminación de dos departamentos completos para reducir costos antes del próximo semestre."
+}

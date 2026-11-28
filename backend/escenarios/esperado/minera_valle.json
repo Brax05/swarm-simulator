@@ -1,0 +1,110 @@
+{
+  "escenario": "minera_valle",
+  "actores": [
+    {
+      "nombre": "Minera Andalí",
+      "rol": "empresa minera",
+      "postura_esperada": 0.9,
+      "cita": "La empresa Minera Andalí presentó ante la Gobernación Regional de Costamar el estudio de impacto ambiental para construir la faena de cobre Quebrada Alta"
+    },
+    {
+      "nombre": "Sindicato de Trabajadores Mineros del Sur",
+      "rol": "sindicato",
+      "postura_esperada": 0.75,
+      "cita": "el Sindicato de Trabajadores Mineros del Sur respalda activamente la iniciativa, ya que sus afiliados dependen de los nuevos puestos de trabajo"
+    },
+    {
+      "nombre": "Municipalidad de Quillahue",
+      "rol": "municipio",
+      "postura_esperada": 0.45,
+      "cita": "entregar un fondo anual de compensación a la Municipalidad de Quillahue. El concejo municipal se inclina a favor del proyecto"
+    },
+    {
+      "nombre": "Asociación de Regantes de Quillahue",
+      "rol": "agricultores",
+      "postura_esperada": -0.85,
+      "cita": "La Asociación de Regantes de Quillahue rechaza la faena porque advierte que la extracción reducirá y contaminará el caudal del río Torcaza"
+    },
+    {
+      "nombre": "Colectivo Defensa del Torcaza",
+      "rol": "organización ambiental",
+      "postura_esperada": -0.9,
+      "cita": "los regantes formaron una alianza con el Colectivo Defensa del Torcaza, una organización ambiental que coordina marchas, talleres informativos y recursos judiciales"
+    },
+    {
+      "nombre": "Junta Vecinal de Villa Alborada",
+      "rol": "comunidad",
+      "postura_esperada": -0.1,
+      "cita": "la Junta Vecinal de Villa Alborada permanece dividida: una parte de los vecinos ve una oportunidad económica en la llegada de la minera"
+    },
+    {
+      "nombre": "Gobernación Regional de Costamar",
+      "rol": "autoridad regional",
+      "postura_esperada": 0.0,
+      "cita": "la Gobernación Regional de Costamar mantiene una postura cautelosa y técnica, recordando que ejerce la autoridad para aprobar o rechazar los permisos"
+    },
+    {
+      "nombre": "Diario El Observador del Valle",
+      "rol": "prensa local",
+      "postura_esperada": 0.0,
+      "cita": "El Diario El Observador del Valle informa diariamente a la Junta Vecinal de Villa Alborada y al resto de los habitantes"
+    }
+  ],
+  "relaciones": [
+    {
+      "origen": "Sindicato de Trabajadores Mineros del Sur",
+      "destino": "Minera Andalí",
+      "tipo": "dependencia",
+      "peso": 0.8
+    },
+    {
+      "origen": "Municipalidad de Quillahue",
+      "destino": "Minera Andalí",
+      "tipo": "dependencia",
+      "peso": 0.65
+    },
+    {
+      "origen": "Asociación de Regantes de Quillahue",
+      "destino": "Colectivo Defensa del Torcaza",
+      "tipo": "alianza",
+      "peso": 0.9
+    },
+    {
+      "origen": "Asociación de Regantes de Quillahue",
+      "destino": "Minera Andalí",
+      "tipo": "conflicto",
+      "peso": 0.85
+    },
+    {
+      "origen": "Colectivo Defensa del Torcaza",
+      "destino": "Minera Andalí",
+      "tipo": "conflicto",
+      "peso": 0.9
+    },
+    {
+      "origen": "Gobernación Regional de Costamar",
+      "destino": "Minera Andalí",
+      "tipo": "jerarquia",
+      "peso": 0.8
+    },
+    {
+      "origen": "Gobernación Regional de Costamar",
+      "destino": "Municipalidad de Quillahue",
+      "tipo": "jerarquia",
+      "peso": 0.65
+    },
+    {
+      "origen": "Colectivo Defensa del Torcaza",
+      "destino": "Junta Vecinal de Villa Alborada",
+      "tipo": "informacion",
+      "peso": 0.6
+    },
+    {
+      "origen": "Diario El Observador del Valle",
+      "destino": "Junta Vecinal de Villa Alborada",
+      "tipo": "informacion",
+      "peso": 0.75
+    }
+  ],
+  "rumor_candidato": "en el pueblo circula la versión no confirmada de que un informe preliminar ocultado por la empresa habría detectado filtraciones de metales pesados en las pruebas de sondaje."
+}
