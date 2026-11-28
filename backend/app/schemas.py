@@ -203,7 +203,9 @@ def decision_desde_turno(salida: BaseModel) -> Decision:
             "accion": accion,
             "objetivo_id": objetivo,
             "pensamiento": datos["pensamiento"],
-            "contenido": datos["contenido"],
+            # Quien observa no publica: si el modelo igual escribió algo, se descarta para que
+            # no aparezca en el feed ni en la homogeneización.
+            "contenido": "" if accion == Accion.OBSERVAR.value else datos["contenido"],
             "evaluaciones": evaluaciones,
             "postura_declarada": datos["postura_declarada"],
         }

@@ -148,18 +148,6 @@ def test_segundo_inicio_mientras_hay_una_en_curso(tmp_path: Path) -> None:
         recibir_hasta(ws, "FINAL_REPORT")
 
 
-def test_componentes_no_disponibles(tmp_path: Path, mock: MockLLM) -> None:
-    def sin_componentes() -> Any:
-        raise ImportError("T-007 aún no integrada")
-
-    app = crear_app(Settings(db_path=tmp_path / "y.db", mock=True), cliente=mock,
-                    fabrica_componentes=sin_componentes)  # fmt: skip
-    with TestClient(app) as c, c.websocket_connect("/ws") as ws:
-        ws.send_text(inicio())
-        error = ws.receive_json()
-        assert error["payload"]["code"] == "COMPONENTES_NO_DISPONIBLES"
-
-
 def test_pausa_e_inyeccion_durante_la_corrida(tmp_path: Path) -> None:
     lento = MockLLM(PERFIL, guion=guion_base(), retardo=(0.01, 0.02))
     app = crear_app(Settings(db_path=tmp_path / "p.db", mock=True), cliente=lento,

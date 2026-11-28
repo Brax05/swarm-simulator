@@ -6,6 +6,7 @@ import hashlib
 import json
 import random
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,6 @@ from app.simulator import (
     EventoExterno,
     EventoPrompt,
     MensajePrompt,
-    Prompt,
     Publicacion,
     Simulacion,
     semilla_derivada,
@@ -111,6 +111,12 @@ def seleccionar_simple(
     return candidatas[:k]
 
 
+@dataclass(frozen=True)
+class PromptSimple:
+    mensajes: list[dict[str, str]]
+    ids_mensajes: list[str]
+
+
 class RegistroPrompts:
     def __init__(self) -> None:
         self.llamadas: list[dict[str, Any]] = []
@@ -120,7 +126,7 @@ class RegistroPrompts:
         mensajes: Sequence[MensajePrompt], eventos: Sequence[EventoPrompt], ronda: int,
         rondas_totales: int, tau: float, umbral_confianza: float, directiva: str | None,
         num_ctx: int,
-    ) -> Prompt:  # fmt: skip
+    ) -> PromptSimple:  # fmt: skip
         self.llamadas.append({"agente": perfil.id, "ronda": ronda, "mensajes": list(mensajes),
                               "eventos": [e.id for e in eventos]})  # fmt: skip
         usuario = "\n".join(
@@ -131,7 +137,7 @@ class RegistroPrompts:
             ]
             + [f"[{m.autor_id}] {m.contenido}" for m in mensajes]
         )
-        return Prompt(
+        return PromptSimple(
             mensajes=[
                 {"role": "system", "content": f"Agente {perfil.id}"},
                 {"role": "user", "content": usuario},
