@@ -31,13 +31,13 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-003 | Stopwords en español + textos de prueba para métricas y rumores | M8, M9B | Gemini | T-001 | `✅ INTEGRADA` |
 | T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 ✅ | `✅ INTEGRADA` |
 | T-005 | Persistencia y bus de eventos (es el módulo M7) | M7 | Gemini | M1 ✅ | `✅ INTEGRADA` |
-| T-006 | Componentes de visualización: grafo, feed y termómetro (M13, parte 1) | M13 | Gemini | T-004 ✅, tipos ✅ | `EN REVISIÓN` |
+| T-006 | Componentes de visualización: grafo, feed y termómetro (M13, parte 1) | M13 | Gemini | T-004 ✅, tipos ✅ | `✅ INTEGRADA` |
 | T-007 | Piezas puras del motor: memoria y selección de mensajes (M9) | M9 | Gemini | M1 ✅ | `✅ INTEGRADA` |
 | T-008 | Constructor de prompts de turno con presupuesto de tokens (M9) | M9 | Gemini | M1 ✅, T-002 ✅ | `✅ INTEGRADA` |
 | T-009 | CI del frontend y control de esquemas al día | M12 | Gemini | T-004 ✅ | `✅ INTEGRADA` |
-| T-010 | Consola de control, panel de métricas e informe final (M13, parte 2) | M13 | Gemini | T-006 | `EN REVISIÓN` |
+| T-010 | Consola de control, panel de métricas e informe final (M13, parte 2) | M13 | Gemini | T-006 | `✅ INTEGRADA` |
 | T-011 | Estado de la simulación, hook del WebSocket y conexión con el backend (M12, resto) | M12 | Gemini | M10 ✅, T-009 ✅ | `CAMBIOS` (eventos de M9B: bloqueante) |
-| T-012 | Exportación del informe: JSON y gráficos (M11, parte 2) | M11 | Gemini | M11 parte 1 ✅ | `EN REVISIÓN` |
+| T-012 | Exportación del informe: JSON y gráficos (M11, parte 2) | M11 | Gemini | M11 parte 1 ✅ | `✅ INTEGRADA` |
 | T-013 | Runner de experimentos y exportación a CSV (M14, infraestructura) | M14 | Gemini | M9 ✅, M9B, M11 | `ASIGNADA · Gemini` |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
 | — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `✅ INTEGRADA` |
@@ -123,3 +123,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | Claude ajustó `app/prompts_turno.py` (de T-008): la instrucción explica cuándo usar RESPONDER (medido: respuestas 3 % → 7 % sin perder coherencia). `tests/conftest.py` impide que una prueba sin la marca `gpu` use el LLM real |
 | 2026-11-28 | Gemini entregó la revisión de T-006, T-010, T-011 y T-012 (en revisión). T-013 (runner de experimentos de M14) asignada |
 | 2026-11-28 | T-012 aprobada. T-011 con cambios: el reducer no avanza `ultimoSeq` con los eventos nuevos de M9B y entraría en un ciclo de RESUME. Nueva fixture real con rumor |
+| 2026-11-28 | T-006 (revisada), T-010 y T-012 aprobadas e integradas. Corregido en `main` un choque de nombres en los tipos (`AccionGuionada`) que rompía la compilación del frontend |
