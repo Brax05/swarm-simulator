@@ -396,3 +396,31 @@ async def test_demo_contra_ollama_real() -> None:
     r = await generar(c)  # type: ignore[arg-type]
     await c.cerrar()
     assert r.valido
+
+
+async def test_latencia_es_tiempo_de_servicio_y_la_cola_es_espera() -> None:
+    async def manejador(req: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.05)
+        return respuesta_chat(SALIDA_VALIDA)
+
+    c = cliente(manejador, perfil(Endpoint(url="http://srv:11434", paralelo=1)))
+    resultados = await asyncio.gather(*(generar(c) for _ in range(4)))
+    await c.cerrar()
+    # Con un solo cupo, las peticiones se atienden de a una: el servicio sigue siendo ~0,05 s,
+    # pero la última esperó en cola a las otras tres.
+    assert all(0.04 <= r.latencia_s < 0.15 for r in resultados)
+    assert max(r.espera_s for r in resultados) >= 0.12
+    assert all(r.total_s >= r.latencia_s for r in resultados)
+
+
+async def test_latencia_suma_todos_los_intentos() -> None:
+    respuestas = iter([{"x": 1}, SALIDA_VALIDA])
+
+    async def manejador(req: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.03)
+        return respuesta_chat(next(respuestas))
+
+    c = cliente(manejador)
+    r = await generar(c)
+    await c.cerrar()
+    assert r.intentos == 2 and r.latencia_s >= 0.06
