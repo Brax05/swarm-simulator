@@ -22,6 +22,7 @@ import asyncio
 import hashlib
 import json
 import random
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -102,17 +103,20 @@ class MockLLM(ClienteBase):
         async with self._semaforo:
             self.en_curso += 1
             self.max_en_curso = max(self.max_en_curso, self.en_curso)
+            inicio = time.perf_counter()
             try:
                 if self.retardo[1] > 0:
                     await asyncio.sleep(rng.uniform(*self.retardo))
                 contenido = self._responder(llamada, rng)
             finally:
                 self.en_curso -= 1
+                duracion = time.perf_counter() - inicio
         return RespuestaCruda(
             contenido=contenido,
             tokens_prompt=sum(len(m["content"]) for m in mensajes) // 4,
             tokens_salida=len(contenido) // 4,
             duracion_generacion_s=0.01,
+            duracion_s=duracion,
             endpoint="mock://",
         )
 
