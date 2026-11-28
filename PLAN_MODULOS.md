@@ -1203,8 +1203,8 @@ interface EstadoSimulacion {
 
 ### Terminado cuando…
 
-- [ ] **CA-03:** ≥ 30 FPS con 30 nodos en una corrida en vivo (medido con el overlay, en el navegador de tu equipo), con una partícula por cada `RESPONDER`.
-- [ ] **CA-04 (completo):** se inyecta un evento en la ronda 3 desde la interfaz y el cambio de posturas se ve en el termómetro, en las métricas y en el informe.
+- [x] **CA-03:** ≥ 30 FPS con 30 nodos en una corrida en vivo (medido con el overlay, en el navegador de tu equipo), con una partícula por cada `RESPONDER`.
+- [x] **CA-04 (completo):** se inyecta un evento en la ronda 3 desde la interfaz y el cambio de posturas se ve en el termómetro, en las métricas y en el informe. Verificado el 2026-11-28 (ver BENCHMARKS.md, M13); de paso se corrigieron la ronda de la barra y el seguimiento del feed.
 - [ ] La prueba e2e de Replay pasa en CI.
 
 **Estimación:** 4 días.

@@ -2,7 +2,9 @@
 
 **Dinámicas de opinión con 15–30 agentes LLM autónomos, 100 % en una GPU de 6 GB.**
 
-![Interfaz: grafo de agentes con un rumor en propagación, feed en vivo y consola](frontend/docs/capturas/t014-1280-claro-rumor.png)
+![Replay de una corrida real: un evento externo en la ronda 3 lleva a los agentes a favor hacia el escepticismo](docs/img/demo.gif)
+
+<sub>Replay de una corrida real (20 agentes, 6 rondas) acelerado 10×. En la ronda 3 se inyectó desde la consola un evento ficticio en contra del proyecto: desde la ronda 4, A favor pasa de 35 % a 10 % y Escéptico llega al 50 %.</sub>
 
 A partir de un texto de 2 a 3 párrafos, el sistema extrae a los actores y sus relaciones, crea una población de agentes con perfil, memoria y sesgo propios, y los deja conversar durante varias rondas. Todo corre en local con Ollama y `qwen2.5:7b`. La postura de cada agente no la decide el LLM: la calcula una **regla de opinión verificable en código**, inspirada en Friedkin-Johnsen y Hegselmann-Krause. El LLM aporta lo que dicen los agentes y cuánto los persuade lo que leen.
 
@@ -71,6 +73,8 @@ También hay una CLI: `cd backend && uv run python -m app.cli simular --help`.
 | Modelo | `qwen2.5:7b` (Q4_K_M, ~4,7 GB) |
 
 Con otro hardware se usa otro **perfil** (`backend/perfiles/*.yaml`), sin tocar el código: otra GPU, varios servidores de la red local o un backend compatible con OpenAI, como vLLM. Ver [§11.6](docs/ARQUITECTURA.md#116-escalar-a-hardware-más-potente).
+
+![Interfaz con un rumor en propagación: estados por agente, cascada y panel de rumores](frontend/docs/capturas/t014-1280-claro-rumor.png)
 
 ## Arquitectura
 

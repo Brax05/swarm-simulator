@@ -115,6 +115,25 @@ Medido el 2026-11-28 con `scripts/m9b_real.py` y `qwen2.5:7b`. *minera_valle*, 1
 - **Prefiltro:** en las corridas con rumor, 0 publicaciones que el juez marcó como mención habían quedado fuera de las candidatas.
 - Etiquetas y veredictos en `juez_etiquetado.jsonl` y `juez_etiquetado_validacion.jsonl`. Las etiquetas humanas las hizo Claude; conviene que una segunda persona revise los casos marcados como ambiguos.
 
+### Interfaz (M13, CA-04 completo)
+
+Verificado el 2026-11-28 en el navegador (Chromium headless controlado por CDP), con el backend real y `qwen2.5:7b`. Se usó *minera_valle* con 20 agentes, 6 rondas y semilla 42. Con la barra en «Ronda 3», se inyectó desde el formulario de la consola el mismo evento ficticio de CA-02 (dirección −0,6, intensidad 0,8).
+
+| Ronda | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Turnos con el evento en contexto | 0/20 | 0/20 | 0/20 | **20/20** | 20/20 | 20/20 |
+| A favor | 35 % | 35 % | 35 % | **15 %** | 10 % | 10 % |
+| Escéptico | 0 % | 0 % | 30 % | 25 % | 45 % | 50 % |
+| En contra | 35 % | 35 % | 35 % | 40 % | 40 % | 40 % |
+
+**CA-04 (completo):** ✔ cumple.
+
+- El cambio se ve en el historial del termómetro, en la marca «Evento e1» sobre la ronda 4 de las métricas y en el informe. El informe lista la intervención y registra la ronda 4 como punto de inflexión. Captura: `frontend/docs/capturas/ca04-ui-final.png`.
+- **Errores encontrados al verificar, ya corregidos:**
+  - La barra mostraba la última ronda *cerrada*. En el primer intento, con «Ronda 3» en pantalla ya corría la 4, y el evento rigió desde la 5. Ahora muestra la ronda en curso.
+  - El feed dejaba de seguir las publicaciones nuevas cuando llegaban en ráfaga (siempre en Replay).
+- **La narrativa del analista se equivocó una vez:** dijo que el evento «solo afectó a una pequeña proporción de la población», cuando llegó a todos los turnos. Es la limitación que el informe ya declara: las cifras calculadas son las de referencia.
+
 ### Informe final (M11, CA-08)
 
 Revisado el 2026-11-28 sobre 3 corridas reales de la compuerta de M9 (una por escenario), con `app.cli informe RUN_ID --narrativa --exportar`. Cada informe trae `informe.json` (configuración con el perfil de hardware medido, métricas por ronda, resumen calculado, narrativa, intervenciones y aviso) y 4 gráficos.
