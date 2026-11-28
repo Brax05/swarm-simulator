@@ -50,7 +50,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | — | M9 · Motor de simulación + CLI | M9 | Claude | M2, M4–M8, T-007, T-008 | `✅ INTEGRADA` (CA-02 y CA-04 cumplidos) |
 | — | M10 · API WebSocket, Replay y reconexión | M10 | Claude | M7, M9 | `✅ INTEGRADA` |
 | — | M9B · Intervenciones, rumores y corrida gemela | M9B | Claude | M9 | `✅ INTEGRADA` (validación real, juez 98 %, ADR-007) |
-| — | M11 · Analista (resumen calculado y narrativa) | M11 | Claude | M9 | `ASIGNADA · Claude` (parte 1 lista; la exportación es T-012) |
+| — | M11 · Analista e informe final | M11 | Claude | M9 | `✅ INTEGRADA` (CA-08) |
 
 ## Cola de Gemini
 
@@ -125,3 +125,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | T-012 aprobada. T-011 con cambios: el reducer no avanza `ultimoSeq` con los eventos nuevos de M9B y entraría en un ciclo de RESUME. Nueva fixture real con rumor |
 | 2026-11-28 | T-006 (revisada), T-010 y T-012 aprobadas e integradas. Corregido en `main` un choque de nombres en los tipos (`AccionGuionada`) que rompía la compilación del frontend |
 | 2026-11-28 | **M9B ✅**: validación real de cada intervención, juez de rumores validado a mano (98 %), adherencia baja a la agenda oculta → el títere es el difusor de los experimentos (ADR-007) |
+| 2026-11-28 | **M11 ✅**: exportación desde la CLI y narrativa revisada a mano en 3 corridas reales (0 contradicciones tras ajustar el resumen del analista) |
