@@ -1,0 +1,21 @@
+# Plantilla para una GPU de 12 GB (README §11.6). Hipótesis sin medir:
+# antes de usarlo, ejecutar `scripts/benchmark.py --perfil escritorio-12gb` y fijar medido_en.
+nombre: escritorio-12gb
+descripcion: GPU de escritorio de 12 GB (RTX 3060 12 GB / RTX 4070) — sin medir
+endpoints:
+  - url: http://localhost:11434
+    backend: ollama
+    paralelo: 4
+modelos:
+  agentes: qwen2.5:7b
+  extraccion: qwen2.5:7b
+  juez: qwen2.5:7b
+  analista: qwen2.5:14b
+num_ctx: 4096
+max_agentes: 60
+entorno_servidor:
+  OLLAMA_NUM_PARALLEL: "4"
+  OLLAMA_MAX_LOADED_MODELS: "1"
+  OLLAMA_FLASH_ATTENTION: "1"
+  OLLAMA_KV_CACHE_TYPE: q8_0
+medido_en: null
