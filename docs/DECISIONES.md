@@ -59,7 +59,7 @@ La salida se convierte a la `Decision` canónica con `decision_desde_turno`; el 
 
 ## ADR-002 — Configuración elegida por el benchmark
 
-**Fecha:** 2026-11-28 · **Estado:** aceptada · **Módulo:** M3 (validación de extracción en M5)
+**Fecha:** 2026-11-28 · **Estado:** aceptada, **revisada** el mismo día (ver "Revisión tras la primera simulación real") · **Módulo:** M3 (validación de extracción en M5)
 
 **Contexto:** el diseño suponía `qwen2.5:7b` con 2 peticiones simultáneas para todos los roles. M3 midió 24 configuraciones (modelo 7B/3B × paralelo 1–3 × `num_ctx` 2048/3072 × caché KV f16/q8_0) con los prompts de turno de T-002 y el esquema por turno de ADR-005. Las 720 peticiones fueron válidas al primer intento.
 
@@ -81,6 +81,27 @@ Servidor: `OLLAMA_NUM_PARALLEL=3`, `num_ctx=3072`, caché KV f16, flash attentio
 - Con paralelo 3 y caché f16, el 7B queda ~88 % en GPU. Es aceptable para una llamada única, no para turnos.
 - **Riesgo abierto:** un modelo de 3B podría sostener peor la persona o declarar posturas incoherentes con su texto. Lo medirá la métrica de coherencia en el gate de M9 (CA-02). Si no cumple, la alternativa medida es `qwen2.5:7b` con paralelo 2 y caché q8_0 (27,4 turnos/min, p95 5,8 s, 100 % en GPU).
 - `scripts/benchmark.py` solo reescribe `agentes` y `juez`; `extraccion` y `analista` se cambian a mano con una nueva medición de calidad.
+
+### Revisión tras la primera simulación real (M9)
+
+El riesgo abierto se materializó. Con el motor completo se corrió la misma simulación (*minera_valle*, 20 agentes × 5 rondas, semilla 42, evento en la ronda 3) con cada modelo como agentes:
+
+| | `qwen2.5:3b` (paralelo 3, KV f16) | `qwen2.5:7b` (paralelo 2, KV q8_0) |
+|---|---|---|
+| Coherencia LLM–motor (vs. postura calculada) | 59 % | **71 %** |
+| Coherencia vs. la postura que vio en el prompt | 72 % | **79 %** |
+| Homogeneización por ronda (menor = textos más variados) | 0,09–0,12 | **0,06–0,09** |
+| Duración por ronda | 23 s | 36 s |
+| Fallos de esquema / reintentos | 0 / 0 | 0 / 0 |
+
+**Nueva decisión:** `qwen2.5:7b` en **todos los roles**, con paralelo 2 y caché KV q8_0 (100 % en GPU).
+
+- El 7B gana en todas las métricas de calidad, y la ronda sigue 3 veces por debajo del objetivo de 120 s.
+- Con un solo modelo no hay cambios de modelo durante la corrida, y la extracción corre 100 % en GPU (antes ~88 %).
+- El criterio de M3 ("7B si rinde ≥ 60 % del 3B") medía solo rendimiento. La calidad del texto, que es lo que el simulador estudia, solo se podía medir con el motor completo.
+- Es una comparación de una corrida por modelo: el gate de M9 (10 corridas, CA-02) la confirma con más datos.
+
+**Consecuencia para el benchmark:** `scripts/benchmark.py` ya no escribe el perfil salvo con `--actualizar-perfil`, para que una nueva medición de rendimiento no deshaga una decisión tomada por calidad.
 
 ---
 
