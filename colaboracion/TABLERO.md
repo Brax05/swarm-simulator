@@ -26,12 +26,13 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 
 | ID | Tarea | Módulo | Responsable | Depende de | Estado |
 |---|---|---|---|---|---|
-| T-001 | Escenarios ficticios + actores esperados | M5 | Gemini | — | `ASIGNADA · Gemini` |
-| T-002 | Prompts representativos para el benchmark | M3 | Gemini | T-001 | `ASIGNADA · Gemini` |
+| T-001 | Escenarios ficticios + actores esperados | M5 | Gemini | — | `✅ INTEGRADA` |
+| T-002 | Prompts representativos para el benchmark | M3 | Gemini | T-001 | `CAMBIOS` (ver Revisión: formato ADR-004/005) |
 | T-003 | Stopwords en español + textos de prueba para métricas y rumores | M8, M9B | Gemini | T-001 | `ASIGNADA · Gemini` |
 | T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 ✅ | `ASIGNADA · Gemini` |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
-| — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `ASIGNADA · Claude` |
+| — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `✅ INTEGRADA` |
+| — | M2 · Cliente LLM (multi-endpoint) y MockLLM | M2 | Claude | M1 | `ASIGNADA · Claude` |
 
 **Orden sugerido para Gemini:** T-001 → T-002 → T-003 → T-004.
 
@@ -76,3 +77,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 |---|---|
 | 2026-11-28 | Se crea el tablero. T-001, T-002 y T-003 asignadas a Gemini; T-004 bloqueada hasta M0 |
 | 2026-11-28 | M0 integrado en `main` (commit 961a49a). T-004 desbloqueada. Claude empieza M1 |
+| 2026-11-28 | M1 integrado (c4ad69e): esquema de decisión por turno y persuasión en niveles (ADR-004/005). T-001 aprobada e integrada (194f1f3). T-002 con un cambio pedido por el nuevo formato |
