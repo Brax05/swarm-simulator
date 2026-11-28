@@ -856,7 +856,12 @@ Se agregan los comandos (`CONTROL_AGENT`, `RELEASE_AGENT`, `SCRIPT_POST`, `IMPLA
 3. **Esquema dinámico de decisión:** si el contexto del agente contiene mensajes etiquetados con rumores, se crea con `pydantic.create_model` una variante de `Decision` que agrega `creencia_rumores: list[{rumor_id, actitud}]` solo con esos rumores. Si no está expuesto, se usa el esquema normal.
 4. **Término de rumor en la regla:** `stance.py` agrega `calcular_efecto_rumores(x_i, susceptibilidad_i, rumores_creidos)`, que se suma al delta antes de acotarlo. Es una función pura con sus propias pruebas.
 5. **Cierre de la ronda, etiquetado de rumores (`rumores.py`):**
-   1. **Candidatas:** publicaciones de la ronda con similitud TF-IDF ≥ 0,25 respecto de algún rumor activo, o que responden a una publicación ya etiquetada. Las publicaciones guionadas con `rumor_id` se etiquetan directamente.
+   1. **Candidatas:** publicaciones de la ronda que cumplan **cualquiera** de estas condiciones:
+      - similitud TF-IDF ≥ 0,25 respecto de algún rumor activo;
+      - responden a una publicación ya etiquetada;
+      - su autor estaba `EXPUESTO` (o en un estado posterior) a algún rumor activo.
+
+      La tercera condición se agregó tras T-003: las paráfrasis con sinónimos ("expediente secreto" por "informe ocultado") tienen similitud TF-IDF **0,000** con el rumor, así que el prefiltro léxico solo no basta. Como solo los agentes expuestos pueden repetir un rumor, filtrar por exposición acota las llamadas al juez sin perder esos casos. Las publicaciones guionadas con `rumor_id` se etiquetan directamente. Se mide en `publicaciones_rumor.json` cuántas candidatas detecta cada condición.
    2. **Juez** (`rol="juez"`, temperatura 0, esquema `ClasificacionRumor`) solo sobre las candidatas, para acotar las llamadas.
    3. **Actualización de estados:**
       - Recibió un mensaje etiquetado → `EXPUESTO`.
