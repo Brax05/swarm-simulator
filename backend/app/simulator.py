@@ -36,6 +36,7 @@ from app.database import Repositorio, nuevo_run_id
 from app.evaluation import a_filas, distribucion_posturas, resumen_ronda, similitud_maxima
 from app.graph_builder import ErrorExtraccion, ResultadoGrafo, construir_grafo
 from app.llm_client import ClienteLLM, LLMNoDisponible
+from app.prompts_turno import EventoTurno, MensajeTurno
 from app.schemas import (
     Accion,
     AgentAction,
@@ -49,6 +50,7 @@ from app.schemas import (
     decision_desde_turno,
     modelo_decision_turno,
 )
+from app.seleccion import Publicacion
 from app.stance import (
     EventoActivo,
     MensajeRecibido,
@@ -76,36 +78,20 @@ VENTANA_REPETICION = 20
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class Publicacion:
-    """Una publicación de una ronda (OBSERVAR no publica)."""
-
-    autor_id: str
-    ronda: int
-    accion: Accion
-    contenido: str
-    objetivo_id: str | None = None
+# Los tipos de datos de la selección y del prompt son los de T-007 (`seleccion.py`) y T-008
+# (`prompts_turno.py`); aquí se reexportan con el nombre que usa el motor.
+MensajePrompt = MensajeTurno
+EventoPrompt = EventoTurno
 
 
-@dataclass(frozen=True)
-class MensajePrompt:
-    autor_id: str
-    nombre: str
-    rol: str
-    contenido: str
-    dirigido_a_mi: bool
+class Prompt(Protocol):
+    """Lo mínimo que el motor necesita de un prompt armado (`PromptTurno` lo cumple)."""
 
+    @property
+    def mensajes(self) -> list[dict[str, str]]: ...
 
-@dataclass(frozen=True)
-class EventoPrompt:
-    id: str
-    texto: str
-
-
-@dataclass(frozen=True)
-class Prompt:
-    mensajes: list[dict[str, str]]
-    ids_mensajes: list[str]
+    @property
+    def ids_mensajes(self) -> list[str]: ...
 
 
 class MemoriaAgente(Protocol):

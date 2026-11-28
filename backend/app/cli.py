@@ -1,4 +1,250 @@
-"""Interfaz de línea de comandos para simular sin interfaz web.
+"""Interfaz de línea de comandos para simular sin interfaz web (PLAN M9 §8).
 
-Implementación: M9.
+Uso (desde backend/):
+
+    uv run python -m app.cli simular --escenario escenarios/minera_valle.md \\
+        --agentes 20 --rondas 5 --semilla 42 [--variante completa|minima|solo_prompt] \\
+        [--evento "3:Se filtra una auditoría ambiental:-0.6:0.8"] [--mock]
+    uv run python -m app.cli listar
+    uv run python -m app.cli eventos RUN_ID [--desde 0]
+
+`--evento` es `ronda:texto:dirección:intensidad` (dirección en [-1, 1], intensidad en [0, 1]) y
+se puede repetir. Sin `--mock` hace falta `ollama serve` con el perfil activo (`SIM_PERFIL`).
 """
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import sys
+from collections import defaultdict
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from app.bus import BusEventos
+from app.componentes import componentes_por_defecto
+from app.config import ParametrosRegla, Settings
+from app.database import Repositorio
+from app.llm_client import crear_cliente
+from app.schemas import Envoltura, Postura
+from app.simulator import ConfigCorrida, EventoExterno, Simulacion
+
+ORDEN_POSTURAS = (Postura.A_FAVOR, Postura.NEUTRAL, Postura.ESCEPTICO, Postura.EN_CONTRA)
+MAX_CONTENIDO = 90
+
+
+class ErrorArgumento(ValueError):
+    """Argumento de la CLI mal formado."""
+
+
+def parsear_evento(texto: str, numero: int) -> tuple[int, EventoExterno]:
+    """`"3:Se filtra un informe:-0.6:0.8"` → (3, EventoExterno). El texto puede tener `:`."""
+    try:
+        ronda_txt, resto = texto.split(":", 1)
+        descripcion, direccion_txt, intensidad_txt = resto.rsplit(":", 2)
+        ronda, direccion, intensidad = int(ronda_txt), float(direccion_txt), float(intensidad_txt)
+    except ValueError as error:
+        raise ErrorArgumento(
+            f"Evento inválido {texto!r}: el formato es ronda:texto:dirección:intensidad"
+        ) from error
+    if ronda < 1 or not descripcion.strip():
+        raise ErrorArgumento(f"Evento inválido {texto!r}: ronda ≥ 1 y texto no vacío")
+    if not -1 <= direccion <= 1 or not 0 <= intensidad <= 1:
+        raise ErrorArgumento(
+            f"Evento inválido {texto!r}: dirección en [-1, 1] e intensidad en [0, 1]"
+        )
+    return ronda, EventoExterno(f"ev{numero}", descripcion.strip(), direccion, intensidad)
+
+
+def eventos_programados(textos: Sequence[str]) -> dict[int, list[EventoExterno]]:
+    programados: dict[int, list[EventoExterno]] = defaultdict(list)
+    for i, texto in enumerate(textos, start=1):
+        ronda, evento = parsear_evento(texto, i)
+        programados[ronda].append(evento)
+    return dict(programados)
+
+
+def _recortar(texto: str, maximo: int = MAX_CONTENIDO) -> str:
+    texto = " ".join(texto.split())
+    return texto if len(texto) <= maximo else texto[: maximo - 1] + "…"
+
+
+def _porcentajes(distribucion: dict[Postura, float]) -> str:
+    return " · ".join(f"{p.value} {distribucion.get(p, 0.0):.0%}" for p in ORDEN_POSTURAS)
+
+
+def formatear(evento: Envoltura, nombres: dict[str, str]) -> str | None:
+    """Una línea de progreso por evento. Llena `nombres` con el SIMULATION_INIT."""
+    p: Any = evento.payload
+    if evento.type == "SIMULATION_INIT":
+        nombres.update({n.id: n.nombre for n in p.nodes})
+        iniciales: dict[Postura, float] = defaultdict(float)
+        for n in p.nodes:
+            iniciales[n.postura] += 1 / len(p.nodes)
+        return (
+            f"Corrida {evento.run_id}: {len(p.nodes)} agentes, {len(p.links)} relaciones, "
+            f"{p.rondas} rondas.\nPosturas iniciales: {_porcentajes(iniciales)}"
+        )
+    if evento.type == "AGENT_ACTION":
+        nombre = _recortar(nombres.get(p.agent_id, p.agent_id), 28)
+        accion = p.action.value
+        if p.target_id:
+            accion += f" → {_recortar(nombres.get(p.target_id, p.target_id), 20)}"
+        cambio = (
+            p.new_stance.value
+            if p.old_stance == p.new_stance
+            else f"{p.old_stance.value} → {p.new_stance.value}"
+        )
+        marcas = "".join(
+            m for m, activa in ((" [respaldo]", p.fallback), (" [repetida]", p.repetida)) if activa
+        )
+        linea = f"  R{p.round} {p.agent_id} {nombre:<28} {accion:<12} {cambio}{marcas}"
+        return linea + (f"\n      «{_recortar(p.content)}»" if p.content else "")
+    if evento.type == "ROUND_SUMMARY":
+        extras = [f"entropía {p.entropia:.2f}"]
+        if p.coherencia is not None:
+            extras.append(f"coherencia {p.coherencia:.0%}")
+        if p.homogeneizacion is not None:
+            extras.append(f"homogeneización {p.homogeneizacion:.2f}")
+        return (
+            f"── Ronda {p.round} ({p.duracion_s:.1f} s): {_porcentajes(p.distribucion)}\n"
+            f"   {' · '.join(extras)}"
+        )
+    if evento.type == "FINAL_REPORT":
+        return f"\nInforme: {p.resumen}\n{p.aviso}"
+    if evento.type == "ERROR":
+        return f"ERROR {p.code}: {p.message}"
+    return None
+
+
+def resumen_metricas(filas: Sequence[dict[str, Any]]) -> str:
+    """Totales de la corrida a partir de las métricas guardadas por ronda."""
+    totales: dict[str, float] = defaultdict(float)
+    duraciones: list[float] = []
+    for f in filas:
+        if f["agent_id"] is None:
+            totales[f["nombre"]] += f["valor"]
+            if f["nombre"] == "duracion_s":
+                duraciones.append(f["valor"])
+    llamadas = totales["llamadas_llm"]
+    tasa = totales["reintentos_llm"] / llamadas if llamadas else 0.0
+    lineas = [
+        f"Llamadas al LLM: {llamadas:.0f} · reintentos {totales['reintentos_llm']:.0f} "
+        f"({tasa:.1%}) · fallos de esquema {totales['fallos_llm']:.0f} · "
+        f"respaldos {totales['fallbacks']:.0f} · repetidas {totales['repetidas']:.0f}"
+    ]
+    if duraciones:
+        lineas.append(
+            f"Duración por ronda: media {sum(duraciones) / len(duraciones):.1f} s, "
+            f"máxima {max(duraciones):.1f} s"
+        )
+    return "\n".join(lineas)
+
+
+async def simular(args: argparse.Namespace, texto: str) -> int:
+    settings = Settings(mock=True) if args.mock else Settings()
+    perfil = settings.cargar_perfil()
+    config = ConfigCorrida(
+        texto, args.agentes, args.rondas, args.semilla,
+        ParametrosRegla(variante=args.variante),
+        eventos_programados=eventos_programados(args.evento),
+    )  # fmt: skip
+    cliente = crear_cliente(settings, perfil)
+    repo = await Repositorio.abrir(settings.db_path)
+    bus = BusEventos(repo)
+    suscripcion = bus.suscribir()
+    sim = Simulacion(
+        config, cliente=cliente, bus=bus, repositorio=repo, settings=settings, perfil=perfil,
+        componentes=componentes_por_defecto(),
+    )  # fmt: skip
+    nombres: dict[str, str] = {}
+    hubo_error = False
+    try:
+        tarea = asyncio.create_task(sim.ejecutar())
+        while not (tarea.done() and suscripcion.cola.empty()):
+            try:
+                evento = await asyncio.wait_for(suscripcion.cola.get(), timeout=0.5)
+            except TimeoutError:
+                continue
+            hubo_error |= evento.type == "ERROR"
+            linea = formatear(evento, nombres)
+            if linea:
+                print(linea, flush=True)
+        await tarea
+        print("\n" + resumen_metricas(await repo.metricas(sim.run_id)))
+        print(f"Ver de nuevo sin LLM: uv run python -m app.cli eventos {sim.run_id}")
+    finally:
+        bus.desuscribir(suscripcion)
+        await cliente.cerrar()
+        await repo.cerrar()
+    return 1 if hubo_error else 0
+
+
+async def listar(settings: Settings) -> int:
+    repo = await Repositorio.abrir(settings.db_path)
+    try:
+        filas = await repo.listar_simulaciones()
+    finally:
+        await repo.cerrar()
+    if not filas:
+        print("No hay simulaciones guardadas.")
+    for f in filas:
+        print(f"{f['run_id']}  {f['creado_en']}  {f['estado']:<10} semilla {f['semilla']:<6} "
+              f"{f['eventos']} eventos")  # fmt: skip
+    return 0
+
+
+async def eventos(settings: Settings, run_id: str, desde: int) -> int:
+    repo = await Repositorio.abrir(settings.db_path)
+    nombres: dict[str, str] = {}
+    try:
+        if await repo.obtener_simulacion(run_id) is None:
+            print(f"No existe la simulación {run_id}.", file=sys.stderr)
+            return 1
+        async for evento in repo.eventos_desde(run_id, desde):
+            linea = formatear(evento, nombres)
+            if linea:
+                print(f"#{evento.seq} {linea}")
+    finally:
+        await repo.cerrar()
+    return 0
+
+
+def construir_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m app.cli", description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )  # fmt: skip
+    sub = parser.add_subparsers(dest="comando", required=True)
+    s = sub.add_parser("simular", help="ejecuta una simulación y muestra el progreso")
+    s.add_argument("--escenario", required=True, help="archivo de texto con el escenario")
+    s.add_argument("--agentes", type=int, default=20)
+    s.add_argument("--rondas", type=int, default=5)
+    s.add_argument("--semilla", type=int, default=42)
+    s.add_argument("--variante", choices=["completa", "minima", "solo_prompt"], default="completa")
+    s.add_argument("--evento", action="append", default=[], help="ronda:texto:dirección:intensidad")
+    s.add_argument("--mock", action="store_true", help="usar MockLLM en vez de Ollama")
+    sub.add_parser("listar", help="lista las simulaciones guardadas")
+    e = sub.add_parser("eventos", help="muestra los eventos guardados de una corrida (sin LLM)")
+    e.add_argument("run_id")
+    e.add_argument("--desde", type=int, default=0, help="mostrar solo eventos con seq mayor")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = construir_parser().parse_args(argv)
+    try:
+        if args.comando == "simular":
+            texto = Path(args.escenario).read_text(encoding="utf-8")
+            return asyncio.run(simular(args, texto))
+        if args.comando == "listar":
+            return asyncio.run(listar(Settings()))
+        return asyncio.run(eventos(Settings(), args.run_id, args.desde))
+    except ErrorArgumento as error:
+        print(error, file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

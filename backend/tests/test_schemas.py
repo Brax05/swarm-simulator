@@ -497,6 +497,14 @@ def test_observar_sin_mensajes() -> None:
     assert d.accion is Accion.OBSERVAR and d.evaluaciones == []
 
 
+def test_observar_descarta_el_contenido_escrito() -> None:
+    modelo = modelo_decision_turno(["a02", "a05"])
+    salida = salida_turno(accion="OBSERVAR", contenido="Igual escribí esto.")
+    d = decision_desde_turno(modelo.model_validate(salida))
+    assert d.accion is Accion.OBSERVAR and d.contenido == ""
+    assert len(d.evaluaciones) == 2  # las evaluaciones sí cuentan
+
+
 @pytest.mark.parametrize(
     "cambio",
     [

@@ -30,6 +30,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
 from app.bus import BusEventos, Suscripcion
+from app.componentes import componentes_por_defecto
 from app.config import PerfilHardware, Settings
 from app.database import Repositorio
 from app.llm_client import ClienteLLM, crear_cliente
@@ -70,13 +71,6 @@ class EstadoApp:
         return self.tarea is not None and not self.tarea.done()
 
 
-def _componentes_reales() -> Componentes:
-    """Componentes de T-007/T-008. Se importan al usarse para que el resto funcione sin ellos."""
-    from app.componentes import componentes_por_defecto  # type: ignore[import-not-found]
-
-    return componentes_por_defecto()
-
-
 def crear_app(
     settings: Settings | None = None,
     *,
@@ -96,7 +90,7 @@ def crear_app(
             repo=repo,
             bus=BusEventos(repo),
             cliente=cli,
-            fabrica_componentes=fabrica_componentes or _componentes_reales,
+            fabrica_componentes=fabrica_componentes or componentes_por_defecto,
         )
         try:
             salud = await cli.salud()
@@ -299,11 +293,7 @@ class Conexion:
         if comando.modelo:
             modelos = perfil.modelos.model_copy(update={"agentes": comando.modelo})
             perfil = perfil.model_copy(update={"modelos": modelos})
-        try:
-            componentes = e.fabrica_componentes()
-        except ImportError as error:
-            await self.error_comando("COMPONENTES_NO_DISPONIBLES", str(error))
-            return
+        componentes = e.fabrica_componentes()
         config = ConfigCorrida(
             comando.texto_semilla, comando.agentes, comando.rondas, comando.semilla, comando.regla
         )
