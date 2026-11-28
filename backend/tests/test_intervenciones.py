@@ -513,3 +513,32 @@ def test_api_intervenir_en_vivo_y_gemela(tmp_path: Path) -> None:
         assert not [m for m in gemela if m["type"] == "INTERVENTION_APPLIED"]
         datos = c.get(f"/api/simulaciones/{gemela[0]['run_id']}").json()
     assert datos["config"]["gemela_de"] == primeros[0]["run_id"]
+
+
+def test_selectores_con_filtro_de_postura() -> None:
+    from app.intervenciones import ErrorIntervencion, resolver_agente
+    from app.schemas import Origen, PerfilAgente
+
+    def perfil(i: str, sesgo: float) -> PerfilAgente:
+        return PerfilAgente(
+            id=i, nombre=i, rol="r", objetivo="", descripcion="", sesgo_inicial=sesgo,
+            susceptibilidad=0.5, terquedad=0.3, apertura=1, influencia=0.5 + sesgo / 4,
+            temperatura=0.7, origen=Origen.EXTRAIDO,
+        )  # fmt: skip
+
+    perfiles = [perfil("a01", 0.9), perfil("a02", -0.8), perfil("a03", -0.5), perfil("a04", 0.0)]
+    centralidad = {"a01": 0.9, "a02": 0.2, "a03": 0.6, "a04": 0.1}
+    assert resolver_agente("mas_central", perfiles, centralidad) == "a01"
+    assert resolver_agente("mas_central:en_contra", perfiles, centralidad) == "a03"
+    assert resolver_agente("menos_central:en_contra", perfiles, centralidad) == "a02"
+    assert resolver_agente("mas_influyente:en_contra", perfiles, centralidad) == "a03"
+    assert resolver_agente("mas_central:neutral", perfiles, centralidad) == "a04"
+    with pytest.raises(ErrorIntervencion, match="a_favor"):
+        resolver_agente("mas_central:a_favor", perfiles[1:], centralidad)
+    ADAPTADOR_INTERVENCION.validate_python(
+        {"tipo": "LIBERAR", "ronda": 1, "agente": "mas_central:en_contra"}
+    )
+    with pytest.raises(ValidationError):
+        ADAPTADOR_INTERVENCION.validate_python(
+            {"tipo": "LIBERAR", "ronda": 1, "agente": "mas_central:indeciso"}
+        )

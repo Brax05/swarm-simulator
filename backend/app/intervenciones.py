@@ -63,16 +63,21 @@ class Control:
 def resolver_agente(
     selector: str, perfiles: Sequence[PerfilAgente], centralidad: Mapping[str, float]
 ) -> str:
-    """Id del agente que indica `selector` (un id o `mas_central`, `menos_central`,
-    `mas_influyente`, `rol:<texto>`). Los empates se resuelven por id, para ser deterministas."""
+    """Id del agente que indica `selector`: un id, `mas_central`, `menos_central` o
+    `mas_influyente` (opcionalmente con `:a_favor`, `:en_contra` o `:neutral` para filtrar por
+    postura inicial), o `rol:<texto>`. Los empates se resuelven por id, para ser deterministas."""
     ids = [p.id for p in perfiles]
     if selector in ids:
         return selector
-    if selector in ("mas_central", "menos_central"):
-        signo = -1 if selector == "mas_central" else 1
-        return min(ids, key=lambda i: (signo * centralidad.get(i, 0.0), i))
-    if selector == "mas_influyente":
-        return min(perfiles, key=lambda p: (-p.influencia, p.id)).id
+    base, _, lado = selector.partition(":")
+    if base in ("mas_central", "menos_central", "mas_influyente"):
+        elegibles = [p for p in perfiles if not lado or _lado(p.sesgo_inicial) == lado]
+        if not elegibles:
+            raise ErrorIntervencion(f"Ningún agente empieza con postura {lado!r} ({selector})")
+        if base == "mas_influyente":
+            return min(elegibles, key=lambda p: (-p.influencia, p.id)).id
+        signo = -1 if base == "mas_central" else 1
+        return min(elegibles, key=lambda p: (signo * centralidad.get(p.id, 0.0), p.id)).id
     if selector.startswith("rol:"):
         buscado = selector.removeprefix("rol:").strip().casefold()
         candidatos = [p.id for p in perfiles if buscado in p.rol.casefold()]
@@ -80,6 +85,18 @@ def resolver_agente(
             return min(candidatos, key=lambda i: (-centralidad.get(i, 0.0), i))
         raise ErrorIntervencion(f"Ningún agente tiene un rol que contenga {buscado!r}")
     raise ErrorIntervencion(f"No existe el agente {selector!r}")
+
+
+UMBRAL_LADO = 0.33
+"""Mismo τ que la regla por defecto: |sesgo| menor es neutral."""
+
+
+def _lado(sesgo: float) -> str:
+    if sesgo >= UMBRAL_LADO:
+        return "a_favor"
+    if sesgo <= -UMBRAL_LADO:
+        return "en_contra"
+    return "neutral"
 
 
 def cargar_intervenciones(ruta: Path) -> list[Intervencion]:

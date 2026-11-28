@@ -4,6 +4,7 @@ Corre 4 experimentos cortos con el modelo real sobre *minera_valle* (12 agentes 
 
 - **guion:** el agente más central es títere y publica el rumor r1 en la ronda 2.
 - **directiva:** el agente más central recibe la agenda oculta de convencer de r1.
+- **directiva_compatible:** lo mismo, pero con el más central de los que empiezan en contra.
 - **fanatico:** el más influyente queda fijo en contra (x = −0,9) desde la ronda 1.
 - **implante:** al menos central se le implanta puntaje a favor y un recuerdo en la ronda 3.
 
@@ -70,6 +71,13 @@ EXPERIMENTOS: dict[str, list[dict[str, Any]]] = {
     "directiva": [
         {"tipo": "CREAR_RUMOR", "ronda": 2, "rumor": R1},
         {"tipo": "CONTROLAR", "ronda": 2, "agente": "mas_central", "modo": "DIRECTIVA",
+         "directiva": DIRECTIVA},
+    ],
+    # La primera corrida real eligió como "más central" a la propia empresa, que nunca difundió
+    # un rumor contra sí misma (adherencia 0/4): la agenda va a alguien compatible con el rumor.
+    "directiva_compatible": [
+        {"tipo": "CREAR_RUMOR", "ronda": 2, "rumor": R1},
+        {"tipo": "CONTROLAR", "ronda": 2, "agente": "mas_central:en_contra", "modo": "DIRECTIVA",
          "directiva": DIRECTIVA},
     ],
     "fanatico": [
@@ -179,7 +187,7 @@ async def correr(
         updates = [e.payload for e in eventos if isinstance(e.payload, RumorUpdate)]
 
         adherencia = None
-        if experimento == "directiva":
+        if experimento.startswith("directiva"):
             adherencia = {"si": 0, "parcial": 0, "no": 0}
             for a in propias:
                 if a.controlado and a.content:
