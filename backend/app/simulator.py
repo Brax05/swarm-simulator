@@ -43,6 +43,7 @@ from app.evaluation import (
     similitud_maxima,
 )
 from app.graph_builder import ErrorExtraccion, ResultadoGrafo, construir_grafo
+from app.intervenciones import Control, ErrorIntervencion, GestorIntervenciones
 from app.llm_client import ClienteLLM, LLMNoDisponible, resumir_errores
 from app.prompts_turno import EventoTurno, MensajeTurno
 from app.schemas import (
@@ -53,6 +54,8 @@ from app.schemas import (
     EstadoAgente,
     Evaluacion,
     FinalReport,
+    Intervencion,
+    ModoControl,
     PerfilAgente,
     Postura,
     decision_desde_turno,
@@ -109,6 +112,12 @@ class MemoriaAgente(Protocol):
 
     def texto(self) -> str: ...
 
+    def implantar(
+        self, ronda: int, accion: Accion, contenido: str, objetivo_nombre: str | None = None
+    ) -> None:
+        """Recuerdo falso que el agente verá como propio (M9B)."""
+        ...
+
 
 Seleccionar = Callable[
     [str, Sequence[str], Sequence[Publicacion], dict[str, float], int, random.Random],
@@ -164,6 +173,8 @@ class ConfigCorrida:
     opciones_poblacion: OpcionesPoblacion = field(default_factory=OpcionesPoblacion)
     eventos_programados: dict[int, list[EventoExterno]] = field(default_factory=dict)
     """Eventos que se activan al inicio de la ronda indicada (para experimentos)."""
+    intervenciones: list[Intervencion] = field(default_factory=list)
+    """Intervenciones programadas (M9B), cada una con su ronda."""
 
 
 @dataclass(frozen=True)
@@ -179,6 +190,7 @@ class ResultadoTurno:
     repetida: bool
     intentos_llm: list[int]
     validas_llm: list[bool]
+    controlado: ModoControl | None = None
 
 
 def validar_turno(valor: BaseModel) -> list[str]:
@@ -237,6 +249,8 @@ class Simulacion:
         self.estados: dict[str, EstadoAgente] = {}
         self.memorias: dict[str, MemoriaAgente] = {}
         self.publicaciones: dict[int, list[Publicacion]] = {}
+        self.intervenciones = GestorIntervenciones(config.intervenciones)
+        self._centralidad: dict[str, float] = {}
 
     # --- control externo ---------------------------------------------------
 
@@ -250,6 +264,17 @@ class Simulacion:
         )
         self._pendientes.append(evento)
         return evento.id
+
+    def intervenir(self, intervencion: Intervencion) -> str:
+        """Intervención en vivo: rige desde la ronda siguiente. Devuelve su id.
+
+        Lanza `ErrorIntervencion` si el agente no existe o la corrida aún no tiene población.
+        """
+        if self.poblacion is None:
+            raise ErrorIntervencion("La corrida todavía no tiene agentes")
+        return self.intervenciones.en_vivo(
+            intervencion, self.ronda_actual, self.poblacion.perfiles, self._centralidad
+        )
 
     def pausar(self) -> None:
         self.cliente.pausar()
@@ -281,8 +306,12 @@ class Simulacion:
                 await self._ronda(ronda)
             await self.bus.publicar(self.run_id, self._informe_final())
             await self.repo.actualizar_estado(self.run_id, "completada")
-        except (LLMNoDisponible, ErrorExtraccion) as error:
-            codigo = "LLM_NO_DISPONIBLE" if isinstance(error, LLMNoDisponible) else "EXTRACCION"
+        except (LLMNoDisponible, ErrorExtraccion, ErrorIntervencion) as error:
+            codigo = {
+                LLMNoDisponible: "LLM_NO_DISPONIBLE",
+                ErrorExtraccion: "EXTRACCION",
+                ErrorIntervencion: "INTERVENCION",
+            }[type(error)]
             logger.error("Corrida %s fallida: %s", self.run_id, error)
             await self.bus.publicar(
                 self.run_id, ErrorPayload(code=codigo, message=str(error), recoverable=False)
@@ -297,6 +326,8 @@ class Simulacion:
         )
         self.poblacion = crear_poblacion(self.grafo, cfg.semilla, cfg.regla, cfg.opciones_poblacion)
         self.estados = dict(self.poblacion.estados)
+        self._centralidad = self.grafo.centralidad()
+        self.intervenciones.validar(self.poblacion.perfiles, self._centralidad)
         self.memorias = {
             p.id: self.c.crear_memoria(self.settings.n_memoria) for p in self.poblacion.perfiles
         }
@@ -316,6 +347,12 @@ class Simulacion:
         assert self.poblacion is not None
         inicio = time.perf_counter()
         self.ronda_actual = ronda
+        aplicadas = self.intervenciones.aplicar(
+            ronda, self.poblacion.perfiles, self._centralidad, self.estados, self.memorias,
+            self.config.regla,
+        )  # fmt: skip
+        for aplicada in aplicadas:
+            await self.bus.publicar(self.run_id, aplicada)
         self._activar_eventos(ronda)
         instantanea = {k: v.model_copy() for k, v in self.estados.items()}
         orden = [p.id for p in self.poblacion.perfiles]
@@ -411,6 +448,9 @@ class Simulacion:
         estado = instantanea[agente]
         semilla = semilla_derivada(self.config.semilla, ronda, agente)
         regla = self.config.regla
+        control = self.intervenciones.control(agente)
+        if control is not None and control.modo is ModoControl.GUION:
+            return self._turno_guionado(agente, ronda, estado, control)
 
         elegidas = self.c.seleccionar(
             agente,
@@ -442,7 +482,7 @@ class Simulacion:
             rondas_totales=self.config.rondas,
             tau=regla.tau,
             umbral_confianza=regla.umbral_confianza,
-            directiva=None,
+            directiva=self.intervenciones.directiva_para(agente),
             num_ctx=self.perfil.num_ctx,
         )
         esquema = modelo_decision_turno(prompt.ids_mensajes)
@@ -511,20 +551,54 @@ class Simulacion:
         confianza = actualizar_confianza(
             estado.confianza, regla_resultado.x_nuevo, recibidos, regla.gamma, regla.tau
         )
+        x_nuevo = regla_resultado.x_nuevo
+        if control is not None and control.modo is ModoControl.FANATICO:
+            # La regla no se le aplica: conserva su puntaje fijo y su confianza.
+            x_nuevo, confianza = estado.puntaje, estado.confianza
         return ResultadoTurno(
             agente_id=agente,
             decision=decision,
-            x_nuevo=regla_resultado.x_nuevo,
+            x_nuevo=x_nuevo,
             confianza_nueva=confianza,
-            postura_nueva=discretizar(
-                regla_resultado.x_nuevo, confianza, regla.tau, regla.umbral_confianza
-            ),
+            postura_nueva=discretizar(x_nuevo, confianza, regla.tau, regla.umbral_confianza),
             eventos_en_contexto=[e.id for e in eventos_prompt],
             reintentos=sum(i - 1 for i in intentos),
             fallback=fallback,
             repetida=repetida,
             intentos_llm=intentos,
             validas_llm=validas,
+            controlado=control.modo if control else None,
+        )
+
+    def _turno_guionado(
+        self, agente: str, ronda: int, estado: EstadoAgente, control: Control
+    ) -> ResultadoTurno:
+        """Títere: publica el guion de la ronda (o observa si no hay), sin LLM y sin regla."""
+        guion = self.intervenciones.guion(ronda, agente)
+        if guion is None:
+            decision = Decision(
+                accion=Accion.OBSERVAR, pensamiento="(títere sin guion en esta ronda)",
+                contenido="", postura_declarada=estado.postura,
+            )  # fmt: skip
+        else:
+            decision = Decision(
+                accion=guion.accion, objetivo_id=guion.objetivo,
+                pensamiento="(guion del operador)", contenido=guion.contenido,
+                postura_declarada=estado.postura,
+            )  # fmt: skip
+        return ResultadoTurno(
+            agente_id=agente,
+            decision=decision,
+            x_nuevo=estado.puntaje,
+            confianza_nueva=estado.confianza,
+            postura_nueva=estado.postura,
+            eventos_en_contexto=[e.id for e, _ in self._activos],
+            reintentos=0,
+            fallback=False,
+            repetida=False,
+            intentos_llm=[],
+            validas_llm=[],
+            controlado=control.modo,
         )
 
     @staticmethod
@@ -565,6 +639,7 @@ class Simulacion:
             reintentos=r.reintentos,
             fallback=r.fallback,
             repetida=r.repetida,
+            controlado=r.controlado,
         )
 
     def _informe_final(self) -> FinalReport:

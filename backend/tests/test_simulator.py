@@ -95,6 +95,11 @@ class MemoriaSimple:
     def texto(self) -> str:
         return " | ".join(f"R{r} {a.value}: {c}" for r, a, c, _ in self.entradas[-3:])
 
+    def implantar(
+        self, ronda: int, accion: Accion, contenido: str, objetivo_nombre: str | None = None
+    ) -> None:
+        self.registrar(ronda, accion, contenido, objetivo_nombre)
+
 
 def seleccionar_simple(
     agente: str,
