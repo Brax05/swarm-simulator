@@ -52,9 +52,14 @@ Respondes solo con el JSON pedido.
 
 Se te da un RUMOR y una PUBLICACIÓN. Decide:
 - "menciona": true si la publicación se refiere a lo que afirma el rumor, aunque use otras \
-palabras o lo cuente a medias; false si habla de otra cosa.
-- "actitud" (solo si menciona): "afirma" si lo da por cierto o lo difunde, "duda" si lo plantea \
-como posible o pide aclararlo, "desmiente" si lo niega o lo contradice. Si no menciona, null."""
+palabras, lo cuente a medias o aluda a él de forma indirecta (por ejemplo, "el informe \
+mencionado"); false si habla de otra cosa, aunque el tema general sea parecido.
+- "actitud" (solo si menciona):
+  - "afirma": lo presenta como un hecho cierto ("la empresa ocultó…", "el informe oculto…").
+  - "duda": lo presenta como acusación, rumor o posibilidad; pide pruebas, dice que lo va a \
+verificar o revisar, o usa condicional ("habría", "posible", "se dice").
+  - "desmiente": lo niega o lo contradice.
+  Si no menciona, null."""
 
 
 def mensajes_juez(rumor: Rumor, publicacion: str) -> list[dict[str, str]]:

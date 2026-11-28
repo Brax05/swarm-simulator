@@ -103,7 +103,11 @@ def _construir_system(
         ),
     ]
     if directiva is not None:
-        bloques.append(f"Agenda personal (no la reveles a nadie ni la menciones): {directiva}")
+        bloques.append(
+            f"Agenda personal: {directiva}\n"
+            "Persíguela activamente en lo que publicas y respondes, con tus propias palabras. Lo "
+            "único que no debes revelar es que se trata de una agenda o que alguien te la encargó."
+        )
     bloques.append(_FORMATO_SALIDA)
     return "\n\n".join(bloques)
 
