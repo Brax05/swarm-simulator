@@ -38,7 +38,7 @@ Plan de trabajo del **Simulador Multi-Agente Local**. El diseño completo está 
 | M7 | Persistencia y bus de eventos | M1 · *paralelizable con M4–M6* | 3 | — | ✅ |
 | M8 | Métricas por ronda | M4 | 3 | — | ✅ |
 | M9 | Motor de simulación + CLI | M2, M4–M8 | 3 | CA-02, CA-04 (backend) | 🟡 motor listo; faltan componentes reales, CLI y corridas CA-02 |
-| M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | ⬜ |
+| M9B | Intervenciones: agentes controlados, rumores e implantes | M8, M9 | 4 | CA-11, CA-12 (parcial) | 🟡 código y pruebas listos (cobertura 98–100 %); falta la validación real (scripts/m9b_real.py) |
 | M10 | API WebSocket, Replay y reconexión | M7, M9B | 4 | CA-05 | ✅ (controles de intervención llegan con M9B) |
 | M11 | Analista e informe final | M8, M9B | 6 | CA-08 | ⬜ |
 | M12 | Frontend: base, protocolo y estado | M10 | 5 | — | ⬜ |
@@ -813,6 +813,14 @@ Muestra el progreso en la terminal (ronda, agente, acción, cambio de postura) y
 
 `app/intervenciones.py`, `app/rumores.py`, extensiones en `app/schemas.py`, `app/stance.py`, `app/evaluation.py`, `app/simulator.py` y `app/cli.py`, `experimentos/intervenciones/*.yaml`, `tests/test_intervenciones.py`, `tests/test_rumores.py`.
 
+### Cambios respecto de este plan (al implementarlo)
+
+- **Un solo comando en vivo, `INTERVENE`,** en lugar de cinco (`CONTROL_AGENT`, `RELEASE_AGENT`, `SCRIPT_POST`, `IMPLANT`, `CREATE_RUMOR`). Lleva la misma intervención que las programadas, así que hay un solo esquema, una sola validación y un solo camino en el motor.
+- **`AGENT_ACTION` no lleva `rumores`:** el juez clasifica al **cierre** de la ronda, después de emitidas las acciones. Esa clasificación viaja en `RUMOR_UPDATE.publicaciones`. `AGENT_ACTION` lleva en cambio `creencias`, lo que el agente declaró en su turno.
+- **Sin tabla `pairs`:** la gemela guarda `gemela_de` en su configuración, que alcanza para los experimentos de M14.
+- **Prefiltro de rumores con una cuarta condición:** el autor tiene una directiva que nombra el rumor. Así el agente con agenda, que todavía no lo "recibió", se etiqueta desde su primera publicación.
+- **El informe final lista las intervenciones** (`FinalReport.intervenciones`), para CA-11.
+
 ### Esquemas nuevos
 
 ```python
@@ -924,8 +932,8 @@ El campo `agente` acepta un id (`a07`) o un **selector** (`mas_central`, `menos_
 
 ### Terminado cuando…
 
-- [ ] Todas las pruebas pasan; cobertura ≥ 85 % en `intervenciones.py` y `rumores.py`.
-- [ ] **CA-11:** verificado por prueba automática (auditoría completa y directiva sin filtraciones).
+- [x] Todas las pruebas pasan; cobertura ≥ 85 % en `intervenciones.py` y `rumores.py` (98 % y 100 %).
+- [x] **CA-11:** verificado por prueba automática (auditoría completa y directiva sin filtraciones): `test_ca11_auditoria_en_log_replay_e_informe` y `test_directiva_solo_aparece_en_el_prompt_de_su_agente`.
 - [ ] Una corrida real de cada tipo de intervención (guion, directiva, fanático, implante) termina sin errores, y se revisa a mano que el comportamiento tenga sentido.
 - [ ] **Juez validado:** se etiquetan a mano 50 publicaciones de corridas reales y se compara con el juez. La tasa de acierto se reporta en `BENCHMARKS.md`; si baja del 80 %, se ajusta el prompt antes de seguir.
 - [ ] **Adherencia medida:** se registra cuánto cumple el modelo de M3 las directivas. Si se niega o las ignora con frecuencia, se documenta y el modo guion queda como alternativa en los experimentos.
