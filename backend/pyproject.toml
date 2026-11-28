@@ -43,6 +43,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+# Se mantiene TypeVar/Generic: la sintaxis genérica de 3.12 rompería requires-python >= 3.11.
+ignore = ["UP046", "UP047", "SIM905"]
 
 [tool.mypy]
 python_version = "3.12"
