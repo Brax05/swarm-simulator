@@ -1,0 +1,603 @@
+{
+  "version": 1,
+  "generado": "2026-11-28T20:34:56.501884+00:00",
+  "aviso": "Simulación exploratoria con agentes de lenguaje sintéticos. Sus opiniones no representan a poblaciones reales y los resultados no constituyen una predicción.",
+  "resumen": {
+    "run_id": "2026-11-28T18-57-03_5961",
+    "semilla": 103,
+    "rondas_totales": 5,
+    "rondas_completadas": 5,
+    "config": {
+      "settings": {
+        "perfil": "laptop-6gb",
+        "dir_perfiles": "/home/brax/Escritorio/multiagente local/backend/perfiles",
+        "timeout_s": 90.0,
+        "max_reintentos": 2,
+        "db_path": "data/simulador.db",
+        "k_mensajes": 5,
+        "n_memoria": 6,
+        "umbral_repeticion": 0.85,
+        "mock": false
+      },
+      "perfil": {
+        "nombre": "laptop-6gb",
+        "descripcion": "NVIDIA RTX 3060 Laptop 6 GB + 32 GB RAM",
+        "endpoints": [
+          {
+            "url": "http://localhost:11434",
+            "backend": "ollama",
+            "paralelo": 2
+          }
+        ],
+        "modelos": {
+          "agentes": "qwen2.5:7b",
+          "extraccion": "qwen2.5:7b",
+          "juez": "qwen2.5:7b",
+          "analista": "qwen2.5:7b"
+        },
+        "num_ctx": 3072,
+        "max_agentes": 30,
+        "entorno_servidor": {
+          "OLLAMA_NUM_PARALLEL": "2",
+          "OLLAMA_MAX_LOADED_MODELS": "1",
+          "OLLAMA_FLASH_ATTENTION": "1",
+          "OLLAMA_KV_CACHE_TYPE": "q8_0"
+        },
+        "medido_en": "2026-11-28"
+      },
+      "regla": {
+        "variante": "completa",
+        "delta_max": 0.25,
+        "tau": 0.33,
+        "umbral_confianza": 0.5,
+        "gamma": 0.2,
+        "lambda_decaimiento": 0.7
+      }
+    },
+    "agentes": [
+      {
+        "id": "a01",
+        "nombre": "Colectivo de Repartidores Unidos",
+        "rol": "organización sindical",
+        "origen": "extraido",
+        "puntaje_inicial": 0.8587,
+        "postura_inicial": "A_FAVOR",
+        "trayectoria": [
+          0.8587,
+          0.833305,
+          0.583305,
+          0.333305,
+          0.161522
+        ],
+        "postura_final": "NEUTRAL",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 4.1226,
+        "controlado": []
+      },
+      {
+        "id": "a02",
+        "nombre": "TramoExpress",
+        "rol": "plataforma digital",
+        "origen": "extraido",
+        "puntaje_inicial": -0.7079,
+        "postura_inicial": "EN_CONTRA",
+        "trayectoria": [
+          -0.7079,
+          -0.698464,
+          -0.640455,
+          -0.643179,
+          -0.650963
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.4136,
+        "controlado": []
+      },
+      {
+        "id": "a03",
+        "nombre": "Gremio de Restaurantes de Puerto Brisa",
+        "rol": "asociación empresarial",
+        "origen": "extraido",
+        "puntaje_inicial": 0.0679,
+        "postura_inicial": "NEUTRAL",
+        "trayectoria": [
+          0.0679,
+          0.0679,
+          -0.1821,
+          -0.255243,
+          -0.209027
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.25,
+        "controlado": []
+      },
+      {
+        "id": "a04",
+        "nombre": "Asociación de Consumidores del Litoral",
+        "rol": "organización de consumidores",
+        "origen": "extraido",
+        "puntaje_inicial": 0.5516,
+        "postura_inicial": "A_FAVOR",
+        "trayectoria": [
+          0.5516,
+          0.516425,
+          0.266425,
+          0.016425,
+          -0.072019
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.4472,
+        "controlado": []
+      },
+      {
+        "id": "a05",
+        "nombre": "Comunidad de Clientes Habituales",
+        "rol": "grupos de ciudadanos",
+        "origen": "extraido",
+        "puntaje_inicial": 0.1507,
+        "postura_inicial": "NEUTRAL",
+        "trayectoria": [
+          0.1507,
+          0.186863,
+          0.002231,
+          -0.027844,
+          -0.02594
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.5281,
+        "controlado": []
+      },
+      {
+        "id": "a06",
+        "nombre": "Radio Costa Abierta",
+        "rol": "emisora de radio",
+        "origen": "extraido",
+        "puntaje_inicial": 0.013,
+        "postura_inicial": "NEUTRAL",
+        "trayectoria": [
+          0.013,
+          0.013,
+          -0.133728,
+          -0.200258,
+          -0.206297
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a07",
+        "nombre": "Alcaldía de Puerto Brisa",
+        "rol": "gobierno local",
+        "origen": "extraido",
+        "puntaje_inicial": -0.0334,
+        "postura_inicial": "NEUTRAL",
+        "trayectoria": [
+          -0.0334,
+          -0.055537,
+          -0.203882,
+          -0.173101,
+          -0.188045
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a08",
+        "nombre": "Asociación de Empresarios de Puerto Brisa",
+        "rol": "en_contra",
+        "origen": "inferido",
+        "puntaje_inicial": -0.4134,
+        "postura_inicial": "EN_CONTRA",
+        "trayectoria": [
+          -0.4134,
+          -0.42321,
+          -0.453071,
+          -0.463727,
+          -0.468349
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a09",
+        "nombre": "Unión de Comerciantes Independientes",
+        "rol": "en_contra",
+        "origen": "inferido",
+        "puntaje_inicial": -0.6469,
+        "postura_inicial": "EN_CONTRA",
+        "trayectoria": [
+          -0.6469,
+          -0.656997,
+          -0.630807,
+          -0.630408,
+          -0.634534
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a10",
+        "nombre": "Sindicato de Transportistas de Puerto Brisa",
+        "rol": "en_contra",
+        "origen": "inferido",
+        "puntaje_inicial": -0.4705,
+        "postura_inicial": "EN_CONTRA",
+        "trayectoria": [
+          -0.4705,
+          -0.487555,
+          -0.558524,
+          -0.349591,
+          -0.428149
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a11",
+        "nombre": "Comunidad de Comerciantes de Mercado Central",
+        "rol": "en_contra",
+        "origen": "inferido",
+        "puntaje_inicial": -0.5202,
+        "postura_inicial": "EN_CONTRA",
+        "trayectoria": [
+          -0.5202,
+          -0.525472,
+          -0.552882,
+          -0.547375,
+          -0.520239
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a12",
+        "nombre": "Colectivo de Consumidores de Puerto Brisa",
+        "rol": "a_favor",
+        "origen": "inferido",
+        "puntaje_inicial": 0.4855,
+        "postura_inicial": "A_FAVOR",
+        "trayectoria": [
+          0.4855,
+          0.556011,
+          0.306011,
+          0.085429,
+          0.048397
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a13",
+        "nombre": "Asociación de Propietarios de Propiedad Horizontal",
+        "rol": "dividido",
+        "origen": "inferido",
+        "puntaje_inicial": -0.1656,
+        "postura_inicial": "NEUTRAL",
+        "trayectoria": [
+          -0.1656,
+          -0.197037,
+          -0.411886,
+          -0.32982,
+          -0.348899
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a14",
+        "nombre": "Unión de Vecinos del Barrio Central",
+        "rol": "dividido",
+        "origen": "inferido",
+        "puntaje_inicial": 0.0761,
+        "postura_inicial": "NEUTRAL",
+        "trayectoria": [
+          0.0761,
+          0.0761,
+          -0.1739,
+          -0.329375,
+          -0.293539
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a15",
+        "nombre": "Asociación de Empresarios de Comercio Minorista",
+        "rol": "a_favor",
+        "origen": "inferido",
+        "puntaje_inicial": 0.4541,
+        "postura_inicial": "A_FAVOR",
+        "trayectoria": [
+          0.4541,
+          0.463903,
+          0.394871,
+          0.361441,
+          0.343261
+        ],
+        "postura_final": "A_FAVOR",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.455,
+        "controlado": []
+      },
+      {
+        "id": "a16",
+        "nombre": "Unión de Trabajadores de la Salud de Puerto Brisa",
+        "rol": "a_favor",
+        "origen": "inferido",
+        "puntaje_inicial": 0.4344,
+        "postura_inicial": "A_FAVOR",
+        "trayectoria": [
+          0.4344,
+          0.429872,
+          0.179872,
+          0.026096,
+          0.019986
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a17",
+        "nombre": "Colectivo de Estudiantes de Puerto Brisa",
+        "rol": "a_favor",
+        "origen": "inferido",
+        "puntaje_inicial": 0.5037,
+        "postura_inicial": "A_FAVOR",
+        "trayectoria": [
+          0.5037,
+          0.600477,
+          0.350477,
+          0.100477,
+          -0.104036
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a18",
+        "nombre": "Unión de Empresarios de Servicios de Entrega",
+        "rol": "dividido",
+        "origen": "inferido",
+        "puntaje_inicial": 0.0025,
+        "postura_inicial": "NEUTRAL",
+        "trayectoria": [
+          0.0025,
+          0.057679,
+          -0.111687,
+          -0.10361,
+          -0.124821
+        ],
+        "postura_final": "ESCEPTICO",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0,
+        "controlado": []
+      },
+      {
+        "id": "a19",
+        "nombre": "Unión de Empresarios de Puerto Brisa",
+        "rol": "en_contra",
+        "origen": "inferido",
+        "puntaje_inicial": -0.6451,
+        "postura_inicial": "EN_CONTRA",
+        "trayectoria": [
+          -0.6451,
+          -0.669453,
+          -0.602741,
+          -0.610249,
+          -0.606956
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.0969,
+        "controlado": []
+      },
+      {
+        "id": "a20",
+        "nombre": "Asociación de Empresarios de Delivery Alternativo",
+        "rol": "en_contra",
+        "origen": "inferido",
+        "puntaje_inicial": -0.3604,
+        "postura_inicial": "EN_CONTRA",
+        "trayectoria": [
+          -0.3604,
+          -0.393244,
+          -0.46632,
+          -0.45301,
+          -0.44247
+        ],
+        "postura_final": "EN_CONTRA",
+        "respuestas_recibidas": 0,
+        "influencia_efectiva": 0.07,
+        "controlado": []
+      }
+    ],
+    "distribucion_inicial": {
+      "A_FAVOR": 0.3,
+      "EN_CONTRA": 0.35,
+      "NEUTRAL": 0.35,
+      "ESCEPTICO": 0.0
+    },
+    "rondas": [
+      {
+        "round": 1,
+        "distribucion": {
+          "A_FAVOR": 0.3,
+          "EN_CONTRA": 0.35,
+          "NEUTRAL": 0.35,
+          "ESCEPTICO": 0.0
+        },
+        "entropia": 0.790645,
+        "varianza": 0.205482,
+        "bimodalidad": 0.407313,
+        "homogeneizacion": 0.092918,
+        "coherencia": 0.9,
+        "duracion_s": 33.62
+      },
+      {
+        "round": 2,
+        "distribucion": {
+          "A_FAVOR": 0.3,
+          "EN_CONTRA": 0.35,
+          "NEUTRAL": 0.35,
+          "ESCEPTICO": 0.0
+        },
+        "entropia": 0.790645,
+        "varianza": 0.216606,
+        "bimodalidad": 0.431585,
+        "homogeneizacion": 0.069979,
+        "coherencia": 1.0,
+        "duracion_s": 35.547
+      },
+      {
+        "round": 3,
+        "distribucion": {
+          "A_FAVOR": 0.15,
+          "EN_CONTRA": 0.4,
+          "NEUTRAL": 0.15,
+          "ESCEPTICO": 0.3
+        },
+        "entropia": 0.935475,
+        "varianza": 0.14355,
+        "bimodalidad": 0.473263,
+        "homogeneizacion": 0.078714,
+        "coherencia": 0.5,
+        "duracion_s": 39.716
+      },
+      {
+        "round": 4,
+        "distribucion": {
+          "A_FAVOR": 0.1,
+          "EN_CONTRA": 0.35,
+          "NEUTRAL": 0.05,
+          "ESCEPTICO": 0.5
+        },
+        "entropia": 0.789195,
+        "varianza": 0.088517,
+        "bimodalidad": 0.392383,
+        "homogeneizacion": 0.078526,
+        "coherencia": 0.6,
+        "duracion_s": 43.149
+      },
+      {
+        "round": 5,
+        "distribucion": {
+          "A_FAVOR": 0.05,
+          "EN_CONTRA": 0.4,
+          "NEUTRAL": 0.05,
+          "ESCEPTICO": 0.5
+        },
+        "entropia": 0.730482,
+        "varianza": 0.072182,
+        "bimodalidad": 0.352616,
+        "homogeneizacion": 0.093131,
+        "coherencia": 0.7,
+        "duracion_s": 42.494
+      }
+    ],
+    "medias": [
+      -0.0183,
+      -0.0153,
+      -0.1519,
+      -0.2097,
+      -0.2376
+    ],
+    "lideres": [
+      "a01",
+      "a05",
+      "a15"
+    ],
+    "puntos_inflexion": [
+      {
+        "round": 3,
+        "distancia": 0.4464,
+        "cambio_entropia": 0.1448,
+        "cambio_varianza": -0.0731
+      },
+      {
+        "round": 4,
+        "distancia": 0.2048,
+        "cambio_entropia": -0.1463,
+        "cambio_varianza": -0.055
+      }
+    ],
+    "efectos_eventos": [],
+    "consensos": [],
+    "intervenciones": [],
+    "rumores": {},
+    "calidad": {
+      "turnos": 100.0,
+      "reintentos": 0.0,
+      "respaldos": 0.0,
+      "repetidas": 0.0,
+      "coherencia_media": 0.74
+    }
+  },
+  "informe": {
+    "resumen": "La distribución de opiniones entre los agentes cambió significativamente, con A_FAVOR y NEUTRAL disminuyendo considerablemente, mientras que EN_CONTRA y ESCEPTICO aumentaron, especialmente el último. Distribución final tras 5 rondas: A_FAVOR 5%, EN_CONTRA 40%, NEUTRAL 5%, ESCEPTICO 50%.",
+    "consensos": [],
+    "lideres": [
+      {
+        "agent_id": "a01",
+        "motivo": "El Colectivo de Repartidores Unidos, líder a01, inició con una postura favorable y terminó neutral, moviéndose hacia la posición en contra (-0.70). (0 respuestas recibidas; influencia efectiva 4.12)"
+      },
+      {
+        "agent_id": "a05",
+        "motivo": "La Comunidad de Clientes Habituales, líder a05, comenzó neutral y terminó escepticista, moviéndose hacia la posición en contra (-0.18). (0 respuestas recibidas; influencia efectiva 0.53)"
+      },
+      {
+        "agent_id": "a15",
+        "motivo": "La Asociación de Empresarios de Comercio Minorista, líder a15, inició favorable y terminó favorable, moviéndose hacia la posición en contra (-0.11). (0 respuestas recibidas; influencia efectiva 0.46)"
+      }
+    ],
+    "puntos_inflexion": [
+      {
+        "round": 3,
+        "descripcion": "En la ronda 3, A_FAVOR bajó 15 puntos por ciento, EN_CONTRA subió 5 puntos por ciento, NEUTRAL bajó 20 puntos por ciento y ESCEPTICO subió 30 puntos por ciento."
+      },
+      {
+        "round": 4,
+        "descripcion": "En la ronda 4, A_FAVOR bajó 5 puntos por ciento, EN_CONTRA bajó 5 puntos por ciento, NEUTRAL bajó 10 puntos por ciento y ESCEPTICO subió 20 puntos por ciento."
+      }
+    ],
+    "limitaciones": [
+      "Los agentes son modelos de lenguaje con perfiles sintéticos: sus respuestas reflejan los sesgos del modelo, no los de personas reales.",
+      "El cambio de opinión lo calcula una regla numérica (README §5.3); el texto del modelo solo informa cuánto lo convenció cada mensaje.",
+      "La dinámica de la simulación se vio dominada por los cambios significativos en la ronda 3 y 4, lo que limita la visibilidad de otros posibles patrones de comportamiento.",
+      "La ausencia de eventos externos o intervenciones externas puede haber limitado la diversidad de factores que influyeron en la evolución de las opiniones.",
+      "Los textos del informe los redacta un modelo de lenguaje a partir del resumen calculado y pueden contener imprecisiones: las cifras de los gráficos y tablas son las de referencia."
+    ],
+    "aviso": "Simulación exploratoria con agentes de lenguaje sintéticos. Sus opiniones no representan a poblaciones reales y los resultados no constituyen una predicción.",
+    "intervenciones": []
+  },
+  "graficos": [
+    "posturas.png",
+    "entropia_varianza.png",
+    "trayectorias.png",
+    "homogeneizacion.png"
+  ]
+}
