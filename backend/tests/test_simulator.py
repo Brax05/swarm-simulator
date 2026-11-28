@@ -502,3 +502,23 @@ async def test_responder_sin_texto_persistente_cae_en_respaldo_sin_detener_la_co
     assert eventos[-1].type == "FINAL_REPORT"
     ronda2 = [e.payload for e in eventos if e.type == "AGENT_ACTION" and e.payload.round == 2]
     assert ronda2 and all(a.fallback and a.action is Accion.OBSERVAR for a in ronda2)
+
+
+async def test_eventos_quedan_en_el_log_con_su_texto(tmp_path: Path) -> None:
+    evento = EventoExterno("ev1", "Se filtra un informe ficticio", -0.6, 0.8)
+    sim, repo, _ = await correr(tmp_path, n=8, rondas=4, eventos={3: [evento]})
+    eventos = await eventos_de(repo, sim.run_id)
+    await repo.cerrar()
+    registros = [e for e in eventos if e.type == "INTERVENTION_APPLIED"]
+    assert len(registros) == 1
+    p = registros[0].payload
+    assert (p.tipo, p.intervention_id, p.round, p.origen) == (
+        "EVENTO_EXTERNO",
+        "ev1",
+        3,
+        "programada",
+    )
+    assert "Se filtra un informe ficticio" in p.detalle
+    tipos = [(e.type, getattr(e.payload, "round", 0)) for e in eventos]
+    assert tipos.index(("INTERVENTION_APPLIED", 3)) < tipos.index(("AGENT_ACTION", 3))
+    assert eventos[-1].payload.intervenciones == [p]

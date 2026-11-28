@@ -1027,7 +1027,8 @@
             "LIBERAR",
             "PUBLICACION_GUIONADA",
             "IMPLANTE",
-            "CREAR_RUMOR"
+            "CREAR_RUMOR",
+            "EVENTO_EXTERNO"
           ],
           "title": "Tipo",
           "type": "string"

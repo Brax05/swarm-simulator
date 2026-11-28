@@ -520,7 +520,10 @@ class AgentAction(_Estricto):
 
 class InterventionApplied(_Estricto):
     intervention_id: str
-    tipo: Literal["CONTROLAR", "LIBERAR", "PUBLICACION_GUIONADA", "IMPLANTE", "CREAR_RUMOR"]
+    tipo: Literal[
+        "CONTROLAR", "LIBERAR", "PUBLICACION_GUIONADA", "IMPLANTE", "CREAR_RUMOR", "EVENTO_EXTERNO"
+    ]
+    """`EVENTO_EXTERNO`: un evento (§5.4) que empieza a regir; así su texto queda en el log."""
     agent_id: str | None = Field(default=None, pattern=ID_AGENTE)
     """El agente ya resuelto (si la intervención usaba un selector)."""
     round: int = Field(ge=1)

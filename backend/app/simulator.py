@@ -27,7 +27,7 @@ import random
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
@@ -56,6 +56,7 @@ from app.schemas import (
     Evaluacion,
     FinalReport,
     Intervencion,
+    InterventionApplied,
     ModoControl,
     PerfilAgente,
     Postura,
@@ -390,12 +391,13 @@ class Simulacion:
             ronda, self.poblacion.perfiles, self._centralidad, self.estados, self.memorias,
             self.config.regla,
         )  # fmt: skip
-        for aplicada in aplicadas:
+        eventos_nuevos = self._activar_eventos(ronda)
+        self.intervenciones.historial.extend(eventos_nuevos)
+        for aplicada in aplicadas + eventos_nuevos:
             await self.bus.publicar(self.run_id, aplicada)
         ids = [p.id for p in self.poblacion.perfiles]
         for rumor in self.intervenciones.rumores.values():
             self.rumores.registrar(rumor, ids)
-        self._activar_eventos(ronda)
         instantanea = {k: v.model_copy() for k, v in self.estados.items()}
         orden = [p.id for p in self.poblacion.perfiles]
         random.Random(semilla_derivada(self.config.semilla, "orden", ronda)).shuffle(orden)
@@ -449,14 +451,30 @@ class Simulacion:
         await self.repo.guardar_metricas(self.run_id, ronda, filas)
         await self.bus.publicar(self.run_id, resumen)
 
-    def _activar_eventos(self, ronda: int) -> None:
-        nuevos = self._pendientes + self.config.eventos_programados.get(ronda, [])
+    def _activar_eventos(self, ronda: int) -> list[InterventionApplied]:
+        """Activa los eventos de la ronda y los devuelve como registros para el log."""
+        origenes: list[tuple[EventoExterno, Literal["programada", "en_vivo"]]] = [
+            (e, "en_vivo") for e in self._pendientes
+        ] + [(e, "programada") for e in self.config.eventos_programados.get(ronda, [])]
         self._pendientes = []
-        for e in nuevos:
+        registros = []
+        for e, origen in origenes:
             activo = EventoActivo(
                 id=e.id, direccion=e.direccion, intensidad_inicial=e.intensidad, ronda_inicio=ronda
             )
             self._activos.append((e, activo))
+            registros.append(
+                InterventionApplied(
+                    intervention_id=e.id,
+                    tipo="EVENTO_EXTERNO",
+                    agent_id=None,
+                    round=ronda,
+                    origen=origen,
+                    detalle=f"Evento «{e.texto}» (dirección {e.direccion:+.2f}, "
+                    f"intensidad {e.intensidad:.2f})",
+                )  # fmt: skip
+            )
+        return registros
 
     def _cerrar_ronda(self, ronda: int, resultados: list[ResultadoTurno]) -> None:
         """Aplica todos los cambios a la vez y registra memorias y publicaciones."""
