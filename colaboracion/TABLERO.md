@@ -31,6 +31,7 @@ Mientras Gemini trabaja en su tarea, Claude avanza en paralelo con los módulos 
 | T-003 | Stopwords en español + textos de prueba para métricas y rumores | M8, M9B | Gemini | T-001 | `✅ INTEGRADA` |
 | T-004 | Esqueleto del frontend (Vite + React + TS + Tailwind) | M12 | Gemini | M0 ✅ | `✅ INTEGRADA` |
 | T-005 | Persistencia y bus de eventos (es el módulo M7) | M7 | Gemini | M1 ✅ | `✅ INTEGRADA` |
+| T-006 | Componentes de visualización: grafo, feed y termómetro (M13, parte 1) | M13 | Gemini | T-004 ✅, tipos ✅ | `ASIGNADA · Gemini` |
 | — | M0 · Entorno y esqueleto del repositorio | M0 | Claude | — | `✅ INTEGRADA` |
 | — | M1 · Configuración, perfiles de hardware y esquemas | M1 | Claude | M0 | `✅ INTEGRADA` |
 | — | M2 · Cliente LLM (multi-endpoint) y MockLLM | M2 | Claude | M1 | `✅ INTEGRADA` |
@@ -89,3 +90,4 @@ Es una propuesta que se ajusta según cómo resulten las primeras tareas. El cri
 | 2026-11-28 | T-004 aprobada e integrada (frontend base: Vite, React 19, TS estricto, Tailwind 4). Gemini sin tareas pendientes; Claude en M3 (benchmark en curso) |
 | 2026-11-28 | T-005 (módulo M7 completo) asignada a Gemini |
 | 2026-11-28 | M4 y M8 integrados. T-005 (M7) aprobada e integrada, con una corrección de rollback. M5 y M6 programados, a la espera de la prueba real cuando termine el benchmark |
+| 2026-11-28 | Tipos TypeScript del protocolo en main (adelanto de M12). T-006 asignada a Gemini |
