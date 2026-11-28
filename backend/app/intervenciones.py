@@ -12,10 +12,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Protocol
+from pathlib import Path
+from typing import Any, Protocol
+
+import yaml
+from pydantic import ValidationError
 
 from app.config import ParametrosRegla
 from app.schemas import (
+    ADAPTADOR_INTERVENCION,
     Accion,
     ControlarAgente,
     CrearRumor,
@@ -75,6 +80,37 @@ def resolver_agente(
             return min(candidatos, key=lambda i: (-centralidad.get(i, 0.0), i))
         raise ErrorIntervencion(f"Ningún agente tiene un rol que contenga {buscado!r}")
     raise ErrorIntervencion(f"No existe el agente {selector!r}")
+
+
+def cargar_intervenciones(ruta: Path) -> list[Intervencion]:
+    """Lee un archivo de experimento (YAML) con `rumores` e `intervenciones`.
+
+    En `CREAR_RUMOR`, `rumor` puede ser el id de un rumor de la lista `rumores`. Ejemplo en
+    `experimentos/intervenciones/rumor_central.yaml`.
+    """
+    try:
+        datos: Any = yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as error:
+        raise ErrorIntervencion(f"No se pudo leer {ruta}: {error}") from error
+    if not isinstance(datos, dict):
+        raise ErrorIntervencion(f"{ruta}: se esperaba un mapa con 'rumores' e 'intervenciones'")
+    rumores = {r.get("id"): r for r in datos.get("rumores") or [] if isinstance(r, dict)}
+    resultado: list[Intervencion] = []
+    for n, crudo in enumerate(datos.get("intervenciones") or [], start=1):
+        entrada = dict(crudo) if isinstance(crudo, dict) else {}
+        if entrada.get("tipo") == "CREAR_RUMOR" and isinstance(entrada.get("rumor"), str):
+            if entrada["rumor"] not in rumores:
+                raise ErrorIntervencion(f"{ruta}, intervención {n}: no existe el rumor "
+                                        f"{entrada['rumor']!r} en 'rumores'")  # fmt: skip
+            entrada["rumor"] = rumores[entrada["rumor"]]
+        try:
+            resultado.append(ADAPTADOR_INTERVENCION.validate_python(entrada))
+        except ValidationError as error:
+            detalle = "; ".join(
+                f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors()
+            )
+            raise ErrorIntervencion(f"{ruta}, intervención {n}: {detalle}") from error
+    return resultado
 
 
 def _agente_de(intervencion: Intervencion) -> str | None:

@@ -305,9 +305,9 @@ El backend expone `ws://localhost:8000/ws`. Todos los mensajes comparten esta en
 | `FINAL_REPORT` | Al terminar todas las rondas | Síntesis: consensos, líderes emergentes, puntos de inflexión, limitaciones |
 | `ERROR` | Ante un fallo recuperable o fatal | `code`, `message`, `agent_id` opcional, `recoverable` |
 | `INTERVENTION_APPLIED` | Al aplicar cualquier intervención (§5.6) | `intervention_id`, `tipo`, `agent_id`, `ronda`, `detalle`, `origen` (`programada` o `en_vivo`). El nodo afectado muestra su marca de intervención |
-| `RUMOR_UPDATE` | Al cierre de cada ronda con rumores activos | `rumor_id`, conteo de agentes por estado y aristas nuevas de la cascada. Colorea las aristas por donde se propagó |
+| `RUMOR_UPDATE` | Al cierre de cada ronda con rumores activos | `rumor_id`, conteo de agentes por estado, publicaciones de la ronda que lo mencionan (con su actitud) y aristas nuevas de la cascada. Colorea las aristas por donde se propagó |
 
-`AGENT_ACTION` suma dos campos opcionales (compatibles con v1): `controlado` (el modo de control, o `null`) y `rumores` (lista de `{rumor_id, actitud}` detectados en la publicación).
+`AGENT_ACTION` suma dos campos opcionales (compatibles con v1): `controlado` (el modo de control, o `null`) y `creencias` (lista de `{rumor_id, actitud}` con lo que el agente declaró creer, dudar o rechazar de los rumores que recibió). Lo que una publicación hace con un rumor (afirmarlo, dudarlo o desmentirlo) lo decide el juez al **cierre** de la ronda, después de emitidas las acciones, así que viaja en `RUMOR_UPDATE.publicaciones`.
 
 ### 6.2 Comandos del frontend al backend
 
@@ -318,11 +318,7 @@ El backend expone `ws://localhost:8000/ws`. Todos los mensajes comparten esta en
 | `PAUSE_RESUME` | Pausa o reanuda entre turnos sin perder el estado |
 | `REPLAY` | Reproduce una sesión guardada a velocidad configurable, leyendo solo el log |
 | `RESUME_FROM_SEQ` | Reconexión: el cliente pide los eventos posteriores a su último `seq` |
-| `CONTROL_AGENT` | Toma el control de un agente: `modo` (`GUION`, `DIRECTIVA` o `FANATICO`), `directiva` y `x_fijo` según el modo |
-| `RELEASE_AGENT` | Devuelve un agente controlado a su comportamiento normal |
-| `SCRIPT_POST` | Publicación guionada de un agente en modo `GUION`: `accion`, `objetivo_id`, `contenido` y `rumor_id` opcional |
-| `IMPLANT` | Modifica a un agente normal: `puntaje` y/o `recuerdo` |
-| `CREATE_RUMOR` | Registra un rumor (texto, veracidad, dirección, fuerza) para seguir su propagación |
+| `INTERVENE` | Una intervención en vivo (§5.6), que rige desde la ronda siguiente. Lleva la misma estructura que las programadas en `START_SIMULATION`, distinguida por `tipo`: `CONTROLAR` (`modo` `GUION`, `DIRECTIVA` o `FANATICO`, con `directiva` o `x_fijo` según el modo), `LIBERAR`, `PUBLICACION_GUIONADA` (`accion`, `objetivo`, `contenido` y `rumor_id` opcional), `IMPLANTE` (`puntaje` y/o `recuerdo`) y `CREAR_RUMOR` (texto, veracidad, dirección y fuerza). El agente se indica con un id o un selector: `mas_central`, `menos_central`, `mas_influyente` o `rol:<texto>`. Si no se puede aplicar, el servidor responde `COMMAND_ERROR` con `INTERVENCION_INVALIDA` |
 
 ### 6.3 Mensajes de control y recepción en vivo
 

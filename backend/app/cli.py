@@ -4,7 +4,8 @@ Uso (desde backend/):
 
     uv run python -m app.cli simular --escenario escenarios/minera_valle.md \\
         --agentes 20 --rondas 5 --semilla 42 [--variante completa|minima|solo_prompt] \\
-        [--evento "3:Se filtra una auditoría ambiental:-0.6:0.8"] [--mock]
+        [--evento "3:Se filtra una auditoría ambiental:-0.6:0.8"] [--mock] \\
+        [--intervenciones ../experimentos/intervenciones/rumor_central.yaml] [--gemela]
     uv run python -m app.cli listar
     uv run python -m app.cli eventos RUN_ID [--desde 0] [--json]
 
@@ -26,8 +27,9 @@ from app.bus import BusEventos
 from app.componentes import componentes_por_defecto
 from app.config import ParametrosRegla, Settings
 from app.database import Repositorio
+from app.intervenciones import ErrorIntervencion, cargar_intervenciones
 from app.llm_client import crear_cliente
-from app.schemas import Envoltura, Postura
+from app.schemas import Envoltura, EstadoRumor, Intervencion, Postura
 from app.simulator import ConfigCorrida, EventoExterno, Simulacion
 
 ORDEN_POSTURAS = (Postura.A_FAVOR, Postura.NEUTRAL, Postura.ESCEPTICO, Postura.EN_CONTRA)
@@ -111,6 +113,14 @@ def formatear(evento: Envoltura, nombres: dict[str, str]) -> str | None:
             f"── Ronda {p.round} ({p.duracion_s:.1f} s): {_porcentajes(p.distribucion)}\n"
             f"   {' · '.join(extras)}"
         )
+    if evento.type == "INTERVENTION_APPLIED":
+        return f"  ⚑ R{p.round} intervención {p.intervention_id} ({p.origen}): {p.detalle}"
+    if evento.type == "RUMOR_UPDATE":
+        estados = " · ".join(
+            f"{e.value.lower()} {p.estados[e]}" for e in EstadoRumor if p.estados.get(e)
+        )
+        cascada = f" · contagios nuevos: {len(p.aristas_nuevas)}" if p.aristas_nuevas else ""
+        return f"   rumor {p.rumor_id} (R{p.round}): {estados}{cascada}"
     if evento.type == "FINAL_REPORT":
         return f"\nInforme: {p.resumen}\n{p.aviso}"
     if evento.type == "ERROR":
@@ -142,13 +152,34 @@ def resumen_metricas(filas: Sequence[dict[str, Any]]) -> str:
     return "\n".join(lineas)
 
 
-async def simular(args: argparse.Namespace, texto: str) -> int:
+async def _mostrar(sim: Simulacion, suscripcion: Any) -> bool:
+    """Ejecuta `sim` mostrando su progreso. Devuelve si hubo un ERROR."""
+    nombres: dict[str, str] = {}
+    hubo_error = False
+    tarea = asyncio.create_task(sim.ejecutar())
+    while not (tarea.done() and suscripcion.cola.empty()):
+        try:
+            evento = await asyncio.wait_for(suscripcion.cola.get(), timeout=0.5)
+        except TimeoutError:
+            continue
+        hubo_error |= evento.type == "ERROR"
+        linea = formatear(evento, nombres)
+        if linea:
+            print(linea, flush=True)
+    await tarea
+    return hubo_error
+
+
+async def simular(
+    args: argparse.Namespace, texto: str, intervenciones: list[Intervencion] | None = None
+) -> int:
     settings = Settings(mock=True) if args.mock else Settings()
     perfil = settings.cargar_perfil()
     config = ConfigCorrida(
         texto, args.agentes, args.rondas, args.semilla,
         ParametrosRegla(variante=args.variante),
         eventos_programados=eventos_programados(args.evento),
+        intervenciones=intervenciones or [],
     )  # fmt: skip
     cliente = crear_cliente(settings, perfil)
     repo = await Repositorio.abrir(settings.db_path)
@@ -158,22 +189,16 @@ async def simular(args: argparse.Namespace, texto: str) -> int:
         config, cliente=cliente, bus=bus, repositorio=repo, settings=settings, perfil=perfil,
         componentes=componentes_por_defecto(),
     )  # fmt: skip
-    nombres: dict[str, str] = {}
-    hubo_error = False
     try:
-        tarea = asyncio.create_task(sim.ejecutar())
-        while not (tarea.done() and suscripcion.cola.empty()):
-            try:
-                evento = await asyncio.wait_for(suscripcion.cola.get(), timeout=0.5)
-            except TimeoutError:
-                continue
-            hubo_error |= evento.type == "ERROR"
-            linea = formatear(evento, nombres)
-            if linea:
-                print(linea, flush=True)
-        await tarea
+        hubo_error = await _mostrar(sim, suscripcion)
         print("\n" + resumen_metricas(await repo.metricas(sim.run_id)))
         print(f"Ver de nuevo sin LLM: uv run python -m app.cli eventos {sim.run_id}")
+        if args.gemela and not hubo_error:
+            gemela = sim.gemela()
+            print(f"\n=== Gemela de {sim.run_id} (misma población, sin intervenciones) ===")
+            hubo_error = await _mostrar(gemela, suscripcion)
+            print("\n" + resumen_metricas(await repo.metricas(gemela.run_id)))
+            print(f"Par: intervenida {sim.run_id} · gemela {gemela.run_id}")
     finally:
         bus.desuscribir(suscripcion)
         await cliente.cerrar()
@@ -228,6 +253,10 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--variante", choices=["completa", "minima", "solo_prompt"], default="completa")
     s.add_argument("--evento", action="append", default=[], help="ronda:texto:dirección:intensidad")
     s.add_argument("--mock", action="store_true", help="usar MockLLM en vez de Ollama")
+    s.add_argument("--intervenciones", type=Path, help="archivo YAML de experimento (M9B)")
+    s.add_argument(
+        "--gemela", action="store_true", help="correr después la gemela sin intervenciones"
+    )
     sub.add_parser("listar", help="lista las simulaciones guardadas")
     e = sub.add_parser("eventos", help="muestra los eventos guardados de una corrida (sin LLM)")
     e.add_argument("run_id")
@@ -241,11 +270,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.comando == "simular":
             texto = Path(args.escenario).read_text(encoding="utf-8")
-            return asyncio.run(simular(args, texto))
+            intervenciones = (
+                cargar_intervenciones(args.intervenciones) if args.intervenciones else []
+            )
+            return asyncio.run(simular(args, texto, intervenciones))
         if args.comando == "listar":
             return asyncio.run(listar(Settings()))
         return asyncio.run(eventos(Settings(), args.run_id, args.desde, args.json))
-    except ErrorArgumento as error:
+    except (ErrorArgumento, ErrorIntervencion) as error:
         print(error, file=sys.stderr)
         return 2
 

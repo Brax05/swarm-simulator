@@ -782,6 +782,13 @@
           "title": "Consensos",
           "type": "array"
         },
+        "intervenciones": {
+          "items": {
+            "$ref": "#/$defs/InterventionApplied"
+          },
+          "title": "Intervenciones",
+          "type": "array"
+        },
         "lideres": {
           "items": {
             "$ref": "#/$defs/LiderEmergente"

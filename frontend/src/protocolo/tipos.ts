@@ -186,12 +186,19 @@ export type Type10 = "ROUND_SUMMARY";
 export type V4 = 1;
 export type Aviso = string;
 export type Consensos = string[];
-export type AgentId2 = string;
+export type AgentId2 = string | null;
+export type Detalle = string;
+export type InterventionId = string;
+export type Origen7 = "programada" | "en_vivo";
+export type Round2 = number;
+export type Tipo5 = "CONTROLAR" | "LIBERAR" | "PUBLICACION_GUIONADA" | "IMPLANTE" | "CREAR_RUMOR";
+export type Intervenciones1 = InterventionApplied[];
+export type AgentId3 = string;
 export type Motivo = string;
 export type Lideres = LiderEmergente[];
 export type Limitaciones = string[];
 export type Descripcion = string;
-export type Round2 = number;
+export type Round3 = number;
 export type PuntosInflexion = PuntoInflexion[];
 export type Resumen = string;
 export type RunId6 = string;
@@ -204,12 +211,6 @@ export type Seq5 = number;
 export type Ts4 = number;
 export type Type12 = "ERROR";
 export type V6 = 1;
-export type AgentId3 = string | null;
-export type Detalle = string;
-export type InterventionId = string;
-export type Origen7 = "programada" | "en_vivo";
-export type Round3 = number;
-export type Tipo5 = "CONTROLAR" | "LIBERAR" | "PUBLICACION_GUIONADA" | "IMPLANTE" | "CREAR_RUMOR";
 export type RunId8 = string;
 export type Seq6 = number;
 export type Ts5 = number;
@@ -598,6 +599,7 @@ export interface EnvFinalReport {
 export interface FinalReport {
   aviso: Aviso;
   consensos?: Consensos;
+  intervenciones?: Intervenciones1;
   lideres?: Lideres;
   limitaciones?: Limitaciones;
   puntos_inflexion?: PuntosInflexion;
@@ -605,10 +607,22 @@ export interface FinalReport {
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
+ * via the `definition` "InterventionApplied".
+ */
+export interface InterventionApplied {
+  agent_id?: AgentId2;
+  detalle: Detalle;
+  intervention_id: InterventionId;
+  origen: Origen7;
+  round: Round2;
+  tipo: Tipo5;
+}
+/**
+ * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
  * via the `definition` "LiderEmergente".
  */
 export interface LiderEmergente {
-  agent_id: AgentId2;
+  agent_id: AgentId3;
   motivo: Motivo;
 }
 /**
@@ -617,7 +631,7 @@ export interface LiderEmergente {
  */
 export interface PuntoInflexion {
   descripcion: Descripcion;
-  round: Round2;
+  round: Round3;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
@@ -642,18 +656,6 @@ export interface EnvInterventionApplied {
   ts: Ts5;
   type?: Type13;
   v?: V7;
-}
-/**
- * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema
- * via the `definition` "InterventionApplied".
- */
-export interface InterventionApplied {
-  agent_id?: AgentId3;
-  detalle: Detalle;
-  intervention_id: InterventionId;
-  origen: Origen7;
-  round: Round3;
-  tipo: Tipo5;
 }
 /**
  * This interface was referenced by `ProtocoloSimulador`'s JSON-Schema

@@ -26,7 +26,7 @@ import logging
 import random
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from pydantic import BaseModel, ValidationError
@@ -166,6 +166,14 @@ class EventoExterno:
     intensidad: float
 
 
+@dataclass(frozen=True)
+class BaseCorrida:
+    """Grafo y población ya construidos: la gemela los reutiliza en vez de volver a extraer."""
+
+    grafo: ResultadoGrafo
+    poblacion: Poblacion
+
+
 @dataclass
 class ConfigCorrida:
     texto_semilla: str
@@ -178,6 +186,10 @@ class ConfigCorrida:
     """Eventos que se activan al inicio de la ronda indicada (para experimentos)."""
     intervenciones: list[Intervencion] = field(default_factory=list)
     """Intervenciones programadas (M9B), cada una con su ronda."""
+    base: BaseCorrida | None = None
+    """Si se indica, no se extrae el grafo ni se crea la población (corrida gemela)."""
+    gemela_de: str | None = None
+    """`run_id` de la corrida intervenida de la que esta es la gemela (README §5.7)."""
 
 
 @dataclass(frozen=True)
@@ -282,6 +294,20 @@ class Simulacion:
             intervencion, self.ronda_actual, self.poblacion.perfiles, self._centralidad
         )
 
+    def gemela(self) -> Simulacion:
+        """La corrida contrafactual: misma semilla, grafo, población y configuración, sin
+        intervenciones (README §5.7). Se llama después de `ejecutar()`."""
+        if self.grafo is None or self.poblacion is None:
+            raise RuntimeError("La gemela se crea después de ejecutar la corrida intervenida")
+        config = replace(
+            self.config, intervenciones=[], base=BaseCorrida(self.grafo, self.poblacion),
+            gemela_de=self.run_id,
+        )  # fmt: skip
+        return Simulacion(
+            config, cliente=self.cliente, bus=self.bus, repositorio=self.repo,
+            settings=self.settings, perfil=self.perfil, componentes=self.c,
+        )  # fmt: skip
+
     def pausar(self) -> None:
         self.cliente.pausar()
 
@@ -301,7 +327,9 @@ class Simulacion:
             cfg.texto_semilla,
             cfg.semilla,
             configuracion_corrida(self.settings, self.perfil, cfg.regla)
-            | {"n_agentes": cfg.n_agentes, "rondas": cfg.rondas},
+            | {"n_agentes": cfg.n_agentes, "rondas": cfg.rondas}
+            | {"intervenciones": [i.model_dump(mode="json") for i in cfg.intervenciones]}
+            | ({"gemela_de": cfg.gemela_de} if cfg.gemela_de else {}),
         )
         try:
             await self._iniciar()
@@ -327,10 +355,15 @@ class Simulacion:
 
     async def _iniciar(self) -> None:
         cfg = self.config
-        self.grafo = await construir_grafo(
-            cfg.texto_semilla, cfg.n_agentes, self.cliente, cfg.semilla
-        )
-        self.poblacion = crear_poblacion(self.grafo, cfg.semilla, cfg.regla, cfg.opciones_poblacion)
+        if cfg.base is not None:
+            self.grafo, self.poblacion = cfg.base.grafo, cfg.base.poblacion
+        else:
+            self.grafo = await construir_grafo(
+                cfg.texto_semilla, cfg.n_agentes, self.cliente, cfg.semilla
+            )
+            self.poblacion = crear_poblacion(
+                self.grafo, cfg.semilla, cfg.regla, cfg.opciones_poblacion
+            )
         self.estados = dict(self.poblacion.estados)
         self._centralidad = self.grafo.centralidad()
         self.intervenciones.validar(self.poblacion.perfiles, self._centralidad)
@@ -708,4 +741,5 @@ class Simulacion:
             consensos=consensos,
             limitaciones=["Informe preliminar: el análisis completo se implementa en M11."],
             aviso=AVISO,
+            intervenciones=list(self.intervenciones.historial),
         )

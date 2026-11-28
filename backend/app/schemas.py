@@ -578,6 +578,9 @@ class FinalReport(_Estricto):
     limitaciones: list[str] = Field(default_factory=list)
     aviso: str = Field(min_length=1)
     """Aviso de simulación (README §16). Lo agrega el código, nunca el LLM."""
+    intervenciones: list[InterventionApplied] = Field(default_factory=list)
+    """Todas las intervenciones aplicadas en la corrida (auditoría, README §5.6). Las agrega el
+    código, nunca el LLM."""
 
 
 class ErrorPayload(_Estricto):

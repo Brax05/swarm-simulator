@@ -369,3 +369,147 @@ def test_resolver_selectores() -> None:
     assert resolver_agente("rol:MUNICIPIO", perfiles, centralidad) == "a01"  # el más central
     with pytest.raises(ErrorIntervencion, match="rol"):
         resolver_agente("rol:prensa", perfiles, centralidad)
+
+
+# --- Gemela, auditoría (CA-11), archivo de experimento, CLI y API ---------------------------
+
+import json  # noqa: E402
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.cli import main as cli_main  # noqa: E402
+from app.intervenciones import ErrorIntervencion, cargar_intervenciones  # noqa: E402
+from app.main import crear_app  # noqa: E402
+from app.replay import reproducir  # noqa: E402
+from tests.test_api import inicio, recibir_hasta  # noqa: E402
+
+EXPERIMENTO = Path(__file__).resolve().parents[2] / "experimentos" / "intervenciones"
+
+
+def _huella(eventos: list[Envoltura], hasta_ronda: int) -> list[Any]:
+    """Eventos comparables entre corridas (sin run_id, ts ni duraciones)."""
+    salida = []
+    for e in eventos:
+        datos = e.payload.model_dump(mode="json")
+        if datos.get("round", 0) > hasta_ronda or e.type == "FINAL_REPORT":
+            break
+        datos.pop("duracion_s", None)
+        datos.pop("config", None)
+        salida.append((e.type, datos))
+    return salida
+
+
+async def test_gemela_igual_hasta_la_intervencion_y_distinta_despues(tmp_path: Path) -> None:
+    mock = MockLLM(PERFIL, guion=_turno("mucho"))
+    repo = await abrir(tmp_path / "g.db")
+    implante = {"tipo": "IMPLANTE", "ronda": 3, "agente": "mas_central", "puntaje": -1.0}
+    config = ConfigCorrida(
+        TEXTO, N, RONDAS, 5, intervenciones=[ADAPTADOR_INTERVENCION.validate_python(implante)]
+    )
+    sim = Simulacion(config, cliente=mock, bus=BusEventos(repo), repositorio=repo,
+                     settings=Settings(mock=True), perfil=PERFIL,
+                     componentes=componentes_por_defecto())  # fmt: skip
+    await sim.ejecutar()
+    extracciones = len(mock.prompts_de("extraccion"))
+    gemela = sim.gemela()
+    await gemela.ejecutar()
+    assert len(mock.prompts_de("extraccion")) == extracciones  # la gemela no vuelve a extraer
+    intervenida = await eventos_de(repo, sim.run_id)
+    contrafactual = await eventos_de(repo, gemela.run_id)
+    assert _huella(intervenida, 2) == _huella(contrafactual, 2)
+    sin_aplicadas = [e for e in intervenida if e.type != "INTERVENTION_APPLIED"]
+    assert _huella(sin_aplicadas, 4) != _huella(contrafactual, 4)
+    assert not [e for e in contrafactual if e.type == "INTERVENTION_APPLIED"]
+    datos = await repo.obtener_simulacion(gemela.run_id)
+    assert datos is not None and datos["config"]["gemela_de"] == sim.run_id
+    assert datos["config"]["intervenciones"] == []
+
+
+async def test_ca11_auditoria_en_log_replay_e_informe(tmp_path: Path) -> None:
+    repo = await abrir(tmp_path / "a.db")
+    intervenciones = cargar_intervenciones(EXPERIMENTO / "rumor_central.yaml")
+    sim = Simulacion(ConfigCorrida(TEXTO, N, RONDAS, 5, intervenciones=intervenciones),
+                     cliente=MockLLM(PERFIL, guion=_turno()), bus=BusEventos(repo),
+                     repositorio=repo, settings=Settings(mock=True), perfil=PERFIL,
+                     componentes=componentes_por_defecto())  # fmt: skip
+    await sim.ejecutar()
+    eventos = await eventos_de(repo, sim.run_id)
+    en_log = _aplicadas(eventos)
+    assert [a.tipo for a in en_log] == ["CREAR_RUMOR", "CONTROLAR", "IMPLANTE"]
+    informe = eventos[-1].payload
+    assert eventos[-1].type == "FINAL_REPORT" and informe.intervenciones == en_log
+    enviados: list[str] = []
+
+    async def enviar(texto: str) -> None:
+        enviados.append(texto)
+
+    async def sin_espera(_: float) -> None:
+        return None
+
+    await reproducir(repo, sim.run_id, 10.0, enviar, dormir=sin_espera)
+    reproducidos = [json.loads(t) for t in enviados]
+    assert [m["payload"]["intervention_id"] for m in reproducidos
+            if m["type"] == "INTERVENTION_APPLIED"] == ["i1", "i2", "i3"]  # fmt: skip
+
+
+def test_archivo_de_experimento_invalido(tmp_path: Path) -> None:
+    casos = {
+        "lista.yaml": "- a\n- b\n",
+        "sin_rumor.yaml": "intervenciones:\n  - {ronda: 1, tipo: CREAR_RUMOR, rumor: r9}\n",
+        "mal.yaml": "intervenciones:\n  - {ronda: 1, tipo: IMPLANTE, agente: a01}\n",
+        "roto.yaml": "intervenciones: [\n",
+    }
+    for nombre, contenido in casos.items():
+        (tmp_path / nombre).write_text(contenido, encoding="utf-8")
+        with pytest.raises(ErrorIntervencion, match=nombre):
+            cargar_intervenciones(tmp_path / nombre)
+    assert cargar_intervenciones(_vacio(tmp_path)) == []
+
+
+def _vacio(tmp_path: Path) -> Path:
+    ruta = tmp_path / "vacio.yaml"
+    ruta.write_text("", encoding="utf-8")
+    return ruta
+
+
+def test_cli_con_intervenciones_y_gemela(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("SIM_DB_PATH", str(tmp_path / "cli.db"))
+    escenario = Path(__file__).resolve().parents[1] / "escenarios" / "minera_valle.md"
+    codigo = cli_main(["simular", "--escenario", str(escenario), "--agentes", "6", "--rondas",
+                       "4", "--mock", "--intervenciones", str(EXPERIMENTO / "rumor_central.yaml"),
+                       "--gemela"])  # fmt: skip
+    salida = capsys.readouterr().out
+    assert codigo == 0
+    assert "⚑ R2 intervención i1 (programada): Rumor r1" in salida
+    assert "rumor r1 (R2):" in salida and "=== Gemela de" in salida and "Par: intervenida" in salida
+    (tmp_path / "malo.yaml").write_text("intervenciones: [1]\n", encoding="utf-8")
+    assert cli_main(["simular", "--escenario", str(escenario), "--mock",
+                     "--intervenciones", str(tmp_path / "malo.yaml")]) == 2  # fmt: skip
+
+
+def test_api_intervenir_en_vivo_y_gemela(tmp_path: Path) -> None:
+    app = crear_app(Settings(db_path=tmp_path / "api.db", mock=True),
+                    cliente=MockLLM(PERFIL, guion=_turno()),
+                    fabrica_componentes=componentes_por_defecto)  # fmt: skip
+    implante = {"tipo": "IMPLANTE", "ronda": 1, "agente": "a01", "puntaje": 0.5}
+    with TestClient(app) as c, c.websocket_connect("/ws") as ws:
+        ws.send_text(json.dumps({"type": "INTERVENE", "intervencion": implante}))
+        assert ws.receive_json()["payload"]["code"] == "SIN_SIMULACION"
+        fanatico = {"tipo": "CONTROLAR", "ronda": 2, "agente": "mas_central", "modo": "FANATICO"}
+        ws.send_text(inicio(agentes=8, rondas=3, gemela=True, intervenciones=[fanatico]))
+        primeros = recibir_hasta(ws, "AGENT_ACTION")
+        ws.send_text(json.dumps({"type": "INTERVENE",
+                                 "intervencion": implante | {"agente": "a99"}}))  # fmt: skip
+        resto = recibir_hasta(ws, "FINAL_REPORT")
+        errores = [m for m in resto if m["type"] == "COMMAND_ERROR"]
+        assert errores and errores[0]["payload"]["code"] == "INTERVENCION_INVALIDA"
+        aplicadas = [m for m in primeros + resto if m["type"] == "INTERVENTION_APPLIED"]
+        assert [a["payload"]["tipo"] for a in aplicadas] == ["CONTROLAR"]
+        gemela = recibir_hasta(ws, "FINAL_REPORT")  # la gemela llega a continuación
+        assert gemela[0]["type"] == "SIMULATION_INIT"
+        assert gemela[0]["run_id"] != primeros[0]["run_id"]
+        assert not [m for m in gemela if m["type"] == "INTERVENTION_APPLIED"]
+        datos = c.get(f"/api/simulaciones/{gemela[0]['run_id']}").json()
+    assert datos["config"]["gemela_de"] == primeros[0]["run_id"]
