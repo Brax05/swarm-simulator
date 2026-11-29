@@ -74,6 +74,35 @@ También hay una CLI: `cd backend && uv run python -m app.cli simular --help`.
 
 Con otro hardware se usa otro **perfil** (`backend/perfiles/*.yaml`), sin tocar el código: otra GPU, varios servidores de la red local o un backend compatible con OpenAI, como vLLM. Ver [§11.6](docs/ARQUITECTURA.md#116-escalar-a-hardware-más-potente).
 
+## Instalación en un PC nuevo (Linux)
+
+Desde un equipo sin nada instalado:
+
+```bash
+# 1. Driver de NVIDIA: debe responder con la GPU y su VRAM
+nvidia-smi
+
+# 2. Herramientas
+sudo apt install -y git curl
+curl -LsSf https://astral.sh/uv/install.sh | sh         # uv (Python y dependencias del backend)
+curl -fsSL https://ollama.com/install.sh | sh           # Ollama
+# Node.js 22 o superior: https://nodejs.org/en/download (solo para la interfaz)
+
+# 3. Repositorio, dependencias y modelo
+git clone https://github.com/Brax05/swarm-simulator.git && cd swarm-simulator
+(cd backend && uv sync)
+ollama pull qwen2.5:7b
+
+# 4. Ollama queda como servicio y arranca solo; detenlo para que iniciar.sh
+#    y make bateria lo levanten con las variables del perfil
+sudo systemctl stop ollama
+
+# 5. Probar
+./iniciar.sh
+```
+
+Para seguir la batería de experimentos en otro PC sin perder lo ya corrido, ver [docs/experimentos/CONTINUAR_EN_OTRO_PC.md](docs/experimentos/CONTINUAR_EN_OTRO_PC.md).
+
 ## La interfaz
 
 Capturas de una corrida real con 12 agentes y 5 rondas, en la que un títere sembró en la ronda 2 un rumor ficticio contra la empresa minera.
