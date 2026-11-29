@@ -74,7 +74,33 @@ También hay una CLI: `cd backend && uv run python -m app.cli simular --help`.
 
 Con otro hardware se usa otro **perfil** (`backend/perfiles/*.yaml`), sin tocar el código: otra GPU, varios servidores de la red local o un backend compatible con OpenAI, como vLLM. Ver [§11.6](docs/ARQUITECTURA.md#116-escalar-a-hardware-más-potente).
 
-![Interfaz con un rumor en propagación: estados por agente, cascada y panel de rumores](frontend/docs/capturas/t014-1280-claro-rumor.png)
+## La interfaz
+
+Capturas de una corrida real con 12 agentes y 5 rondas, en la que un títere sembró en la ronda 2 un rumor ficticio contra la empresa minera.
+
+**Grafo y termómetro.** Arriba, la distribución de posturas al cierre de la ronda y su historial. En el grafo, cada nodo es un agente: el color de relleno indica su estado frente al rumor y el borde, su postura. Las flechas naranjas muestran por dónde se propagó el rumor, y el anillo morado marca al agente controlado.
+
+![Grafo de agentes con la cascada del rumor y el termómetro de posturas por ronda](frontend/docs/capturas/secciones/grafo-rumor.png)
+
+**Panel de rumores.** Cuántos agentes ignoran, creen, difunden, dudan o rechazan el rumor en cada ronda, y la curva de adopción.
+
+![Panel del rumor r1: estados por ronda y adopción de 58 %](frontend/docs/capturas/secciones/panel-rumores.png)
+
+**Feed en vivo.** Las publicaciones y respuestas de cada agente a medida que el modelo las genera, con su rol, ronda y postura. Se puede filtrar por agente y por tipo de acción.
+
+<img src="frontend/docs/capturas/secciones/feed.png" alt="Feed en vivo con publicaciones de los agentes" width="390"/>
+
+**Métricas por ronda.** Entropía, varianza, bimodalidad y homogeneización del lenguaje, con una marca en cada ronda donde hubo una intervención.
+
+![Gráficos de entropía, varianza, bimodalidad y homogeneización por ronda](frontend/docs/capturas/secciones/metricas.png)
+
+**Informe final.** El código calcula las cifras y el analista (el mismo LLM) las redacta: síntesis, líderes, puntos de inflexión y limitaciones.
+
+![Informe final con síntesis narrativa, líderes emergentes, puntos de inflexión y limitaciones](frontend/docs/capturas/secciones/informe.png)
+
+**Consola de control.** Inicia una simulación, inyecta eventos externos durante la corrida, interviene agentes o reproduce una corrida guardada.
+
+![Consola de control con la configuración de la simulación y el formulario de eventos externos](frontend/docs/capturas/secciones/consola.png)
 
 ## Arquitectura
 
