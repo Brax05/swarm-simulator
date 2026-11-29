@@ -1,0 +1,17 @@
+experimento,condicion,escenario,semilla,run_id,es_gemela,ronda,A_FAVOR,EN_CONTRA,NEUTRAL,ESCEPTICO,entropia,varianza,homogeneizacion,media_x
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,1,0.35,0.3,0.35,0.0,0.790645,0.252841,0.077452,-0.0188
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,2,0.35,0.3,0.35,0.0,0.790645,0.255656,0.078312,-0.0088
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,3,0.25,0.3,0.2,0.25,0.992738,0.223362,0.05587,-0.0921
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,4,0.25,0.3,0.1,0.35,0.941692,0.20911,0.054732,-0.1261
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,5,0.1,0.4,0.2,0.3,0.92322,0.181056,0.053182,-0.1886
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,6,0.15,0.35,0.15,0.35,0.940645,0.163508,0.081392,-0.1406
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,7,0.15,0.35,0.3,0.2,0.96306,0.163987,0.073825,-0.1112
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-07-59_a7b0,0,8,0.15,0.3,0.45,0.1,0.891114,0.16862,0.069722,-0.0892
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,1,0.35,0.3,0.35,0.0,0.790645,0.252841,0.067104,-0.0188
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,2,0.3,0.3,0.4,0.0,0.785475,0.251869,0.081852,-0.0268
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,3,0.3,0.3,0.1,0.3,0.947731,0.247985,0.073808,-0.0299
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,4,0.2,0.3,0.2,0.3,0.985475,0.236296,0.092354,-0.0495
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,5,0.2,0.3,0.1,0.4,0.92322,0.227558,0.078689,-0.0662
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,6,0.2,0.3,0.1,0.4,0.92322,0.225459,0.114368,-0.0625
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,7,0.2,0.3,0.1,0.4,0.92322,0.215606,0.088437,-0.0783
+e6_posicion_minera_valle,difusor_central,minera_valle,1,2026-11-29T03-14-13_c523,1,8,0.2,0.3,0.1,0.4,0.92322,0.206529,0.105742,-0.0772

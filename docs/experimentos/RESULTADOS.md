@@ -23,6 +23,34 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 - Entropía final: U de Mann-Whitney p = 0.002; δ de Cliff = +0.88 (grande).
 - Varianza final: U de Mann-Whitney p = 0.000; δ de Cliff = +1.00 (grande).
 
+## e2_repeticion
+
+12 corridas completadas.
+
+| Métrica | con_penalizacion | sin_penalizacion |
+|---|---|---|
+| Entropía final | 0.825 ± 0.085 (n=6) | 0.842 ± 0.072 (n=6) |
+| Varianza final | 0.217 ± 0.028 (n=6) | 0.219 ± 0.024 (n=6) |
+| Bimodalidad final | 0.398 ± 0.039 (n=6) | 0.395 ± 0.049 (n=6) |
+| Homogeneización media | 0.082 ± 0.008 (n=6) | 0.084 ± 0.007 (n=6) |
+| Coherencia LLM–motor | 0.793 ± 0.059 (n=6) | 0.767 ± 0.087 (n=6) |
+| Media de x final | -0.007 ± 0.052 (n=6) | 0.001 ± 0.052 (n=6) |
+| % final a favor | 29% ± 6 pp (n=6) | 27% ± 7 pp (n=6) |
+
+## e3_modelo
+
+12 corridas completadas.
+
+| Métrica | modelo_7b | modelo_3b |
+|---|---|---|
+| Entropía final | 0.851 ± 0.066 (n=6) | 0.871 ± 0.049 (n=6) |
+| Varianza final | 0.209 ± 0.032 (n=6) | 0.219 ± 0.040 (n=6) |
+| Bimodalidad final | 0.380 ± 0.036 (n=6) | 0.404 ± 0.032 (n=6) |
+| Homogeneización media | 0.082 ± 0.006 (n=6) | 0.106 ± 0.012 (n=6) |
+| Coherencia LLM–motor | 0.770 ± 0.072 (n=6) | 0.718 ± 0.071 (n=6) |
+| Media de x final | 0.005 ± 0.065 (n=6) | -0.000 ± 0.037 (n=6) |
+| % final a favor | 27% ± 5 pp (n=6) | 28% ± 5 pp (n=6) |
+
 ## e4_reproducibilidad
 
 5 corridas completadas.
