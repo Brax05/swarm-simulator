@@ -634,7 +634,7 @@ El orden cambia respecto a v1.1: el backend completo y el Replay se terminan ant
 | 5 | Evaluación, experimentos comparativos y analista | CA-06, CA-08, CA-09 y CA-10 |
 | 6 | Documentación, GIF de demo, README final y registro de decisiones | CA-07; publicación de la versión 1.0 |
 
-Con las intervenciones (§5.6) y los perfiles de hardware (§11.6), el plan pasa a **~7 semanas**. El detalle por módulo, con tareas, pruebas y condiciones de término, está en [PLAN_MODULOS.md](../PLAN_MODULOS.md).
+Con las intervenciones (§5.6) y los perfiles de hardware (§11.6), el plan pasa a **~7 semanas**.
 
 **Mínimo para mostrar** (si el tiempo no alcanza): backend + regla + métricas + benchmark medido + Replay + un frontend con el grafo.
 

@@ -123,7 +123,7 @@ flowchart LR
 - **Eventos inmutables con secuencia:** permiten Replay determinista, reconectar sin perder eventos y auditar cada intervención.
 - **El LLM opina, el código decide:** la postura sale de la regla (§5.3), y la coherencia entre lo que el agente dice y lo que el motor calcula se mide en cada ronda.
 
-Especificación completa en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Las decisiones de diseño y sus motivos están en [docs/DECISIONES.md](docs/DECISIONES.md). El plan módulo por módulo está en [PLAN_MODULOS.md](PLAN_MODULOS.md).
+Especificación completa en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Las decisiones de diseño y sus motivos están en [docs/DECISIONES.md](docs/DECISIONES.md).
 
 ## Calidad
 

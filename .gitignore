@@ -34,3 +34,8 @@ frontend/playwright-report/
 .~lock*
 *.swp
 .idea/
+
+# Coordinación interna del desarrollo (plan de módulos y trabajo con Gemini): solo local
+GEMINI.md
+PLAN_MODULOS.md
+colaboracion/

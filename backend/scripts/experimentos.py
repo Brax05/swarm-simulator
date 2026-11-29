@@ -1,6 +1,6 @@
 """Runner de experimentos (M14, T-013): grilla de condiciones × escenarios × semillas.
 
-Lee un experimento en YAML (formato en `colaboracion/tareas/T-013.md`; ejemplos en
+Lee un experimento en YAML (formato en el modelo `Experimento` de este archivo; ejemplos en
 `experimentos/`), ejecuta cada corrida con el motor directamente (sin WebSocket) y escribe en
 `experimentos/resultados/<nombre>/`:
 

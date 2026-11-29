@@ -50,7 +50,7 @@ ARCHIVO_BENCHMARKS = RAIZ / "docs" / "BENCHMARKS.md"
 MARCA_INICIO = "<!-- benchmark-inferencia:inicio -->"
 MARCA_FIN = "<!-- benchmark-inferencia:fin -->"
 
-# Regla de decisión (PLAN_MODULOS.md, M3)
+# Regla de decisión del benchmark (M3; resultado en docs/DECISIONES.md, ADR-002)
 LIMITE_VRAM_MIB = 5700
 LIMITE_P95_S = 15.0
 FRACCION_PREFERIR_7B = 0.6

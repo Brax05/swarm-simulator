@@ -6,4 +6,4 @@ Estos tres archivos simulan la carga real de entrada que el motor de simulación
 - `turno_medio.json` (ronda 3): memoria reciente de 3 acciones y 5 mensajes de vecinos (~1100–1400 tokens).
 - `turno_final.json` (ronda 5): evento externo activo, resumen comprimido más 6 acciones literales y 5 mensajes de vecinos, incluido uno dirigido al agente (~1700–2000 tokens).
 
-El campo `tokens_estimados` se calculó con la misma regla del presupuesto de contexto del motor (`PLAN_MODULOS.md` §M9): suma total de caracteres de `messages[*].content` dividida por `3.5` y redondeada al entero más cercano.
+El campo `tokens_estimados` se calculó con la misma regla del presupuesto de contexto del motor (`app/prompts_turno.py`): suma total de caracteres de `messages[*].content` dividida por `3.5` y redondeada al entero más cercano.
