@@ -1,0 +1,12 @@
+# E2 · Penalización de repetición. ¿Reduce la homogeneización del texto sin dañar la coherencia?
+# Desactivarla = umbral de similitud imposible de superar (1,01).
+nombre: e2_repeticion
+descripcion: "Penalización de repetición activada vs. desactivada"
+agentes: 20
+rondas: 5
+escenarios: [minera_valle, reforma_universidad, huelga_reparto]
+semillas: [1, 2]
+condiciones:
+  - id: con_penalizacion
+  - id: sin_penalizacion
+    settings: { umbral_repeticion: 1.01 }

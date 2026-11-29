@@ -4,6 +4,25 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 
 > Simulación exploratoria con agentes sintéticos: los efectos describen a esta población de modelos de lenguaje, no a personas reales.
 
+## e1_regla
+
+27 corridas completadas.
+
+| Métrica | completa | minima | solo_prompt |
+|---|---|---|---|
+| Entropía final | 0.828 ± 0.068 (n=9) | 0.616 ± 0.153 (n=9) | 0.812 ± 0.063 (n=9) |
+| Varianza final | 0.235 ± 0.026 (n=9) | 0.057 ± 0.014 (n=9) | 0.288 ± 0.018 (n=9) |
+| Bimodalidad final | 0.447 ± 0.050 (n=9) | 0.347 ± 0.141 (n=9) | 0.526 ± 0.036 (n=9) |
+| Homogeneización media | 0.083 ± 0.012 (n=9) | 0.087 ± 0.018 (n=9) | 0.084 ± 0.012 (n=9) |
+| Coherencia LLM–motor | 0.847 ± 0.039 (n=9) | 0.603 ± 0.053 (n=9) | 0.876 ± 0.043 (n=9) |
+| Media de x final | -0.029 ± 0.052 (n=9) | 0.054 ± 0.129 (n=9) | -0.037 ± 0.063 (n=9) |
+| % final a favor | 28% ± 5 pp (n=9) | 12% ± 11 pp (n=9) | 31% ± 5 pp (n=9) |
+
+**Regla completa vs. mínima (CA-09):**
+
+- Entropía final: U de Mann-Whitney p = 0.002; δ de Cliff = +0.88 (grande).
+- Varianza final: U de Mann-Whitney p = 0.000; δ de Cliff = +1.00 (grande).
+
 ## e4_reproducibilidad
 
 5 corridas completadas.
@@ -31,3 +50,17 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | rep3 | 35% | 40% (10% + 30%) | 25% |
 | rep4 | 35% | 40% (0% + 40%) | 25% |
 | rep5 | 35% | 40% (30% + 10%) | 25% |
+
+## e5_sensibilidad
+
+18 corridas completadas.
+
+| Métrica | sin_evento | evento_en_contra | evento_a_favor |
+|---|---|---|---|
+| Entropía final | 0.815 ± 0.059 (n=6) | 0.767 ± 0.141 (n=6) | 0.736 ± 0.144 (n=6) |
+| Varianza final | 0.219 ± 0.048 (n=6) | 0.120 ± 0.039 (n=6) | 0.136 ± 0.042 (n=6) |
+| Bimodalidad final | 0.416 ± 0.041 (n=6) | 0.370 ± 0.051 (n=6) | 0.408 ± 0.092 (n=6) |
+| Homogeneización media | 0.088 ± 0.010 (n=6) | 0.080 ± 0.013 (n=6) | 0.082 ± 0.008 (n=6) |
+| Coherencia LLM–motor | 0.763 ± 0.048 (n=6) | 0.705 ± 0.059 (n=6) | 0.727 ± 0.076 (n=6) |
+| Media de x final | -0.003 ± 0.041 (n=6) | -0.173 ± 0.055 (n=6) | 0.176 ± 0.049 (n=6) |
+| % final a favor | 28% ± 6 pp (n=6) | 6% ± 5 pp (n=6) | 38% ± 3 pp (n=6) |
