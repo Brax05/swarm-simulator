@@ -1,0 +1,13 @@
+experimento,condicion,escenario,semilla,run_id,estado,duracion_s,rondas_completadas,final_A_FAVOR,final_EN_CONTRA,final_NEUTRAL,final_ESCEPTICO,entropia_final,varianza_final,bimodalidad_final,homogeneizacion_media,coherencia_media,media_x_final,llamadas_llm,reintentos,respaldos,rumor_alcance,rumor_adopcion_final,rumor_profundidad,gemela_run_id,efecto_media_x_final,efecto_distancia_final,divergencia_previa,ronda_primera_intervencion
+e8_minoria_huelga_reparto,fanaticos_0,huelga_reparto,1,2026-11-30T03-30-31_4fd1,completada,659.4,8,0.1,0.25,0.05,0.6,0.7452,0.1051,0.407821,0.0874,0.7438,-0.0587,162,1,0,,,,,,,,
+e8_minoria_huelga_reparto,fanaticos_0,huelga_reparto,2,2026-11-30T03-41-31_79cc,completada,626.9,8,0.35,0.35,0.0,0.3,0.7906,0.2848,0.453128,0.0871,0.8,-0.0175,161,1,0,,,,,,,,
+e8_minoria_huelga_reparto,fanaticos_1,huelga_reparto,1,2026-11-30T03-51-58_f993,completada,635.5,8,0.3,0.2,0.0,0.5,0.7427,0.1625,0.275268,0.0738,0.7438,0.0319,161,0,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_1,huelga_reparto,2,2026-11-30T04-02-33_2530,completada,625.2,8,0.4,0.3,0.0,0.3,0.7855,0.3176,0.461914,0.0902,0.7937,0.0656,164,4,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_2,huelga_reparto,1,2026-11-30T04-12-58_118b,completada,639.5,8,0.3,0.25,0.0,0.45,0.7697,0.2154,0.32561,0.0804,0.825,0.0789,165,0,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_2,huelga_reparto,2,2026-11-30T04-23-38_2aa2,completada,593.1,8,0.45,0.3,0.0,0.25,0.7697,0.3499,0.488518,0.0703,0.8375,0.0978,163,2,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_3,huelga_reparto,1,2026-11-30T04-33-31_f687,completada,630.2,8,0.35,0.25,0.0,0.4,0.7794,0.2455,0.34839,0.0761,0.825,0.1096,166,2,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_3,huelga_reparto,2,2026-11-30T04-44-01_ffb9,completada,641.3,8,0.5,0.3,0.0,0.2,0.7427,0.3805,0.529504,0.096,0.825,0.1419,163,5,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_4,huelga_reparto,1,2026-11-30T04-54-42_a6b8,completada,618.6,8,0.45,0.15,0.0,0.4,0.7289,0.2427,0.346871,0.0685,0.7312,0.2067,168,2,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_4,huelga_reparto,2,2026-11-30T05-05-01_9dbd,completada,617.6,8,0.5,0.3,0.0,0.2,0.7427,0.3942,0.540667,0.0688,0.8562,0.1737,163,5,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_6,huelga_reparto,1,2026-11-30T05-15-19_58f1,completada,623.8,8,0.55,0.15,0.0,0.3,0.703,0.2772,0.435957,0.0788,0.8125,0.3044,164,0,0,,,,,,,,1
+e8_minoria_huelga_reparto,fanaticos_6,huelga_reparto,2,2026-11-30T05-25-42_97bd,completada,591.3,8,0.55,0.25,0.0,0.2,0.7194,0.3961,0.58041,0.0819,0.825,0.27,163,2,0,,,,,,,,1

@@ -1,0 +1,21 @@
+# Perfil conservador para RTX 3070 Ti de 8 GB. Copia los parámetros de la batería
+# de 6 GB para conservar la comparabilidad; todavía no se ha medido en este equipo.
+nombre: rtx-3070ti-8gb-bateria
+descripcion: NVIDIA GeForce RTX 3070 Ti 8 GB + 16 GB RAM
+endpoints:
+- url: http://localhost:11434
+  backend: ollama
+  paralelo: 2
+modelos:
+  agentes: qwen2.5:7b
+  extraccion: qwen2.5:7b
+  juez: qwen2.5:7b
+  analista: qwen2.5:7b
+num_ctx: 3072
+max_agentes: 30
+entorno_servidor:
+  OLLAMA_NUM_PARALLEL: '2'
+  OLLAMA_MAX_LOADED_MODELS: '1'
+  OLLAMA_FLASH_ATTENTION: '1'
+  OLLAMA_KV_CACHE_TYPE: q8_0
+medido_en: null

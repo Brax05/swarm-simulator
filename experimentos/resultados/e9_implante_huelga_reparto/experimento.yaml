@@ -1,0 +1,18 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e9_implante en huelga_reparto. Rumor ficticio y falso.
+nombre: e9_implante_huelga_reparto
+descripcion: Implante privado vs. rumor público del mismo texto (huelga_reparto)
+agentes: 20
+rondas: 8
+escenarios:
+- huelga_reparto
+semillas:
+- 1
+- 2
+- 3
+gemela: true
+condiciones:
+- id: implante_privado
+  intervenciones: intervenciones/e9_implante/huelga_reparto_implante_privado.yaml
+- id: rumor_publico
+  intervenciones: intervenciones/e9_implante/huelga_reparto_rumor_publico.yaml

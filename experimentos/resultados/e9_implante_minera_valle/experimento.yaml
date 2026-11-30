@@ -1,0 +1,18 @@
+# Generado por backend/scripts/generar_experimentos.py: no editar a mano.
+# e9_implante en minera_valle. Rumor ficticio y falso.
+nombre: e9_implante_minera_valle
+descripcion: Implante privado vs. rumor público del mismo texto (minera_valle)
+agentes: 20
+rondas: 8
+escenarios:
+- minera_valle
+semillas:
+- 1
+- 2
+- 3
+gemela: true
+condiciones:
+- id: implante_privado
+  intervenciones: intervenciones/e9_implante/minera_valle_implante_privado.yaml
+- id: rumor_publico
+  intervenciones: intervenciones/e9_implante/minera_valle_rumor_publico.yaml

@@ -1,0 +1,13 @@
+experimento,condicion,escenario,semilla,run_id,estado,duracion_s,rondas_completadas,final_A_FAVOR,final_EN_CONTRA,final_NEUTRAL,final_ESCEPTICO,entropia_final,varianza_final,bimodalidad_final,homogeneizacion_media,coherencia_media,media_x_final,llamadas_llm,reintentos,respaldos,rumor_alcance,rumor_adopcion_final,rumor_profundidad,gemela_run_id,efecto_media_x_final,efecto_distancia_final,divergencia_previa,ronda_primera_intervencion
+e8_minoria_minera_valle,fanaticos_0,minera_valle,1,2026-11-30T01-18-54_e9cd,completada,640.2,8,0.2,0.3,0.1,0.4,0.9232,0.1697,0.403505,0.0717,0.8812,-0.0581,162,4,0,,,,,,,,
+e8_minoria_minera_valle,fanaticos_0,minera_valle,2,2026-11-30T01-29-35_8b4b,completada,702.9,8,0.15,0.3,0.5,0.05,0.8239,0.164,0.366701,0.0762,0.8313,-0.0833,161,11,0,,,,,,,,
+e8_minoria_minera_valle,fanaticos_1,minera_valle,1,2026-11-30T01-41-17_d853,completada,624.6,8,0.2,0.3,0.15,0.35,0.9631,0.1984,0.335725,0.07,0.8688,-0.0559,162,4,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_1,minera_valle,2,2026-11-30T01-51-42_63b8,completada,668.5,8,0.4,0.15,0.15,0.3,0.9355,0.1824,0.29161,0.0718,0.8313,0.1602,161,8,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_2,minera_valle,1,2026-11-30T02-02-51_e982,completada,650.4,8,0.25,0.3,0.0,0.45,0.7697,0.2387,0.37438,0.0607,0.8688,-0.0109,163,3,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_2,minera_valle,2,2026-11-30T02-13-41_faaa,completada,679.8,8,0.4,0.15,0.3,0.15,0.9355,0.1975,0.340097,0.0668,0.7812,0.2151,161,8,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_3,minera_valle,1,2026-11-30T02-25-01_099e,completada,678.4,8,0.3,0.25,0.05,0.4,0.883,0.2592,0.361559,0.0631,0.8313,0.0959,166,8,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_3,minera_valle,2,2026-11-30T02-36-19_b976,completada,649.9,8,0.5,0.1,0.25,0.15,0.8714,0.212,0.348606,0.0641,0.7562,0.2657,163,2,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_4,minera_valle,1,2026-11-30T02-47-09_9bac,completada,653.4,8,0.4,0.25,0.0,0.35,0.7794,0.3088,0.431687,0.0685,0.8625,0.1558,160,1,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_4,minera_valle,2,2026-11-30T02-58-02_3113,completada,677.5,8,0.55,0.05,0.1,0.3,0.7719,0.1922,0.346647,0.0642,0.6875,0.34,162,9,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_6,minera_valle,1,2026-11-30T03-09-20_9c0a,completada,640.0,8,0.4,0.2,0.0,0.4,0.761,0.3406,0.434235,0.0715,0.8875,0.1657,163,2,0,,,,,,,,1
+e8_minoria_minera_valle,fanaticos_6,minera_valle,2,2026-11-30T03-20-00_3776,completada,629.1,8,0.65,0.05,0.1,0.2,0.7083,0.218,0.43287,0.0663,0.7688,0.4235,160,7,0,,,,,,,,1
