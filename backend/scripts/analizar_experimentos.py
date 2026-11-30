@@ -5,7 +5,7 @@ Lee `experimentos/resultados/<experimento>/corridas.csv` y escribe
 
 - **Todos:** media ± desviación estándar por condición de las métricas finales.
 - **E1 (regla):** Mann-Whitney U y delta de Cliff de `completa` vs. `minima` en entropía y
-  varianza finales (CA-09).
+  varianza finales (CA-09), con el n de cada grupo.
 - **E4 (reproducibilidad):** desviación estándar del % final de cada postura entre corridas
   idénticas; CA-06 exige ≤ 10 pp. Se informa también por **zonas** (a favor / centro / en
   contra, ADR-008), que es el resultado principal. Fija la **dispersión base**: la mayor
@@ -15,8 +15,10 @@ Lee `experimentos/resultados/<experimento>/corridas.csv` y escribe
   sobre la media de `x` y la distancia final. Se excluyen los pares cuya divergencia previa a la
   intervención (por zonas, desde `rondas.csv`) supera la dispersión base (ARQUITECTURA §5.7), y se
   cuentan. Sin `rondas.csv` se usa la columna del runner, por posturas: más estricta.
-- **E8 (minoría):** % final a favor según la cantidad de fanáticos.
-- **Con rumor:** alcance, adopción y profundidad por condición (E10: eficacia de la corrección).
+- **E8 (minoría):** % final a favor según la cantidad de fanáticos y diferencia frente a
+  `fanaticos_0` (sin gemela: se comparan condiciones; bootstrap de grupos independientes).
+- **Con rumor:** alcance, adopción y profundidad por condición. **E10:** reducción de la adopción
+  final frente a `sin_correccion`.
 
 Se informa con honestidad, aunque los resultados no confirmen lo esperado: no hay umbrales
 que "aprueben" un efecto, solo intervalos.
@@ -168,6 +170,43 @@ def bootstrap(datos: Sequence[float], semilla: int = 0) -> tuple[float, float, f
         medias[int(0.025 * REMUESTREOS)],
         medias[int(0.975 * REMUESTREOS) - 1],
     )
+
+
+def bootstrap_diferencia(
+    a: Sequence[float], b: Sequence[float], semilla: int = 0
+) -> tuple[float, float, float]:
+    """Diferencia de medias `a − b` entre dos grupos independientes e intervalo del 95 %.
+
+    Remuestrea cada grupo por separado, con el mismo método y semilla fija que `bootstrap`
+    (percentiles 2,5 y 97,5 de `REMUESTREOS` diferencias). NaN si falta algún grupo.
+    """
+    if not a or not b:
+        return math.nan, math.nan, math.nan
+    rng = random.Random(semilla)
+    difs = sorted(
+        statistics.fmean(rng.choices(a, k=len(a))) - statistics.fmean(rng.choices(b, k=len(b)))
+        for _ in range(REMUESTREOS)
+    )
+    return (
+        statistics.fmean(a) - statistics.fmean(b),
+        difs[int(0.025 * REMUESTREOS)],
+        difs[int(0.975 * REMUESTREOS) - 1],
+    )
+
+
+def identificador(nombre: str) -> str:
+    """Identificador exacto del experimento: `e10_correccion_minera_valle` → `e10`.
+
+    Se compara por igualdad, no por prefijo: `startswith("e1")` también coincide con `e10`.
+    """
+    return nombre.split("_", 1)[0]
+
+
+def formatear_p(p: float) -> str:
+    """`p = 0,012`; los valores muy pequeños se informan como `p < 0,001`."""
+    if math.isnan(p):
+        return "p = — (sin datos)"
+    return "p < 0,001" if p < 0.001 else f"p = {p:.3f}".replace(".", ",")
 
 
 def distribucion_final(f: Fila) -> dict[Postura, float]:
@@ -364,21 +403,30 @@ def seccion(
     partes += ["", tabla_condiciones(filas), ""]
     grupos = por_condicion(filas)
 
-    if nombre.startswith("e1"):
-        a, b = grupos.get("completa", []), grupos.get("minima", [])
-        partes.append("**Regla completa vs. mínima (CA-09):**")
-        partes.append("")
-        for columna, etiqueta in (
-            ("entropia_final", "Entropía final"),
-            ("varianza_final", "Varianza final"),
-        ):
-            xa, xb = valores(a, columna), valores(b, columna)
-            d = delta_cliff(xa, xb)
-            partes.append(f"- {etiqueta}: U de Mann-Whitney p = {mann_whitney(xa, xb):.3f}; "
-                          f"δ de Cliff = {d:+.2f} ({magnitud_cliff(d)}).")  # fmt: skip
-        partes.append("")
+    if identificador(nombre) == "e1":
+        partes += [
+            "**Regla completa vs. mínima (CA-09):** prueba U de Mann-Whitney bilateral y delta "
+            "de Cliff (δ > 0: la regla completa da valores mayores). "
+            + " ".join(f"n {c} = {len(grupos.get(c, []))}." for c in ("completa", "minima"))
+            + " Cada corrida (escenario × semilla) cuenta como una observación.",
+            "",
+        ]
+        for otra, titulo in (("minima", "mínima"), ("solo_prompt", "solo prompt")):
+            a, b = grupos.get("completa", []), grupos.get(otra, [])
+            if otra != "minima":
+                partes += [f"Como referencia, completa vs. {titulo} "
+                           f"(n = {len(a)} y {len(b)}):", ""]  # fmt: skip
+            for columna, etiqueta in (
+                ("entropia_final", "Entropía final"),
+                ("varianza_final", "Varianza final"),
+            ):
+                xa, xb = valores(a, columna), valores(b, columna)
+                d = delta_cliff(xa, xb)
+                partes.append(f"- {etiqueta}: {formatear_p(mann_whitney(xa, xb))}; "
+                              f"δ de Cliff = {d:+.2f} ({magnitud_cliff(d)}).")  # fmt: skip
+            partes.append("")
 
-    if nombre.startswith("e4"):
+    if identificador(nombre) == "e4":
         r = reproducibilidad(filas)
         detalle = ", ".join(f"{p.value} {d * 100:.1f} pp" for p, d in r.desviaciones.items())
         detalle_zona = ", ".join(f"{z} {d * 100:.1f} pp" for z, d in r.desviaciones_zona.items())
@@ -431,13 +479,99 @@ def seccion(
             )
         partes.append("")
 
-    if nombre.startswith("e8"):
-        partes += ["**Minoría comprometida:** % final a favor según la cantidad de fanáticos.", ""]
-        for condicion, g in sorted(grupos.items(), key=lambda kv: _cantidad(kv[0])):
-            partes.append(f"- {_cantidad(condicion)} fanáticos: "
-                          f"{describir(valores(g, 'final_A_FAVOR')).texto(True)}")  # fmt: skip
-        partes.append("")
+    if identificador(nombre) == "e8":
+        partes += _seccion_e8(grupos)
+    if identificador(nombre) == "e10":
+        partes += _seccion_e10(grupos)
     return "\n".join(partes)
+
+
+def comparar_con_control(
+    grupos: dict[str, list[Fila]], control: str, columna: str
+) -> list[tuple[str, int, int, tuple[float, float, float]]]:
+    """Por condición distinta del control: (condición, n propio, n control, `cond − control`)."""
+    base = valores(grupos.get(control, []), columna)
+    resultado = []
+    for condicion, g in grupos.items():
+        if condicion != control:
+            propios = valores(g, columna)
+            resultado.append((condicion, len(propios), len(base),
+                              bootstrap_diferencia(propios, base)))  # fmt: skip
+    return resultado
+
+
+def _pp(t: tuple[float, float, float]) -> str:
+    media, lo, hi = t
+    if math.isnan(media):
+        return "—"
+    return f"{media * 100:+.0f} pp [{lo * 100:+.0f}, {hi * 100:+.0f}]"
+
+
+def _seccion_e8(grupos: dict[str, list[Fila]]) -> list[str]:
+    """Curva de % final a favor contra % de fanáticos y comparación con el control (0 fanáticos).
+
+    Los fanáticos cuentan como `A_FAVOR` (x fijo en 0,9): con k fanáticos de 20 el piso es k/20.
+    """
+    control = "fanaticos_0"
+    ordenados = sorted(grupos.items(), key=lambda kv: _cantidad(kv[0]))
+    n_agentes = 20
+    partes = [
+        "**Minoría comprometida:** % final a favor según la cantidad de fanáticos "
+        f"(de {n_agentes} agentes). Los fanáticos cuentan como a favor: con k fanáticos el piso "
+        "es k/20. La diferencia es `condición − fanaticos_0` (media e intervalo bootstrap del "
+        "95 %, grupos independientes, semilla fija).",
+        "",
+        "| Fanáticos | % de agentes | % final a favor (media ± sd) | n | Piso | "
+        "Δ frente a 0 fanáticos (n vs. n control) |",
+        "|---|---|---|---|---|---|",
+    ]
+    comparacion = {c: (n, nc, t) for c, n, nc, t in
+                   comparar_con_control(grupos, control, "final_A_FAVOR")}  # fmt: skip
+    for condicion, g in ordenados:
+        k = _cantidad(condicion)
+        d = describir(valores(g, "final_A_FAVOR"))
+        if condicion in comparacion:
+            n, nc, t = comparacion[condicion]
+            delta = f"{_pp(t)} ({n} vs. {nc})"
+        else:
+            delta = "control"
+        media_sd = f"{d.media:.0%} ± {d.desviacion * 100:.0f} pp" if d.n else "—"
+        partes.append(f"| {k} | {k / n_agentes:.0%} | {media_sd} | {d.n} | "
+                      f"{k / n_agentes:.0%} | {delta} |")  # fmt: skip
+    medias = [(_cantidad(c), statistics.fmean(valores(g, "final_A_FAVOR")))
+              for c, g in ordenados if valores(g, "final_A_FAVOR")]  # fmt: skip
+    saltos = [(k1, k2, (m2 - m1) * 100) for (k1, m1), (k2, m2) in itertools.pairwise(medias)]
+    if saltos:
+        k1, k2, mayor = max(saltos, key=lambda s: s[2])
+        detalle = ", ".join(f"{a}→{b}: {v:+.0f} pp" for a, b, v in saltos)
+        partes += [
+            "",
+            f"Incrementos de la media entre niveles consecutivos: {detalle}. El mayor es de "
+            f"{k1} a {k2} fanáticos ({mayor:+.0f} pp). Referencias de ARQUITECTURA §17: ~10 % "
+            "de agentes (2 de 20) en un modelo teórico (Xie et al., 2011) y ~25 % (5 de 20) en "
+            "un experimento con personas (Centola et al., 2018).",
+        ]
+    partes.append("")
+    return partes
+
+
+def _seccion_e10(grupos: dict[str, list[Fila]]) -> list[str]:
+    """Reducción de la adopción final del rumor frente a `sin_correccion`."""
+    control = "sin_correccion"
+    partes = [
+        "**Eficacia de la corrección:** reducción de la adopción final del rumor "
+        "(`sin_correccion − condición`, media e intervalo bootstrap del 95 %, grupos "
+        "independientes, semilla fija; positivo = la corrección reduce la adopción).",
+        "",
+        "| Condición | n | n control | Reducción de la adopción final |",
+        "|---|---|---|---|",
+    ]
+    for condicion, n, nc, (media, lo, hi) in comparar_con_control(
+        grupos, control, "rumor_adopcion_final"
+    ):
+        partes.append(f"| {condicion} | {n} | {nc} | {_pp((-media, -hi, -lo))} |")
+    partes.append("")
+    return partes
 
 
 def _cantidad(condicion: str) -> int:
@@ -450,7 +584,7 @@ def _cantidad(condicion: str) -> int:
 def analizar(resultados: Path) -> str:
     carpetas = sorted(p.parent for p in resultados.glob("*/corridas.csv"))
     base = None
-    e4 = next((c for c in carpetas if c.name.startswith("e4")), None)
+    e4 = next((c for c in carpetas if identificador(c.name) == "e4"), None)
     if e4 is not None:
         base = reproducibilidad(completadas(leer_corridas(e4 / "corridas.csv")))
     partes = [
