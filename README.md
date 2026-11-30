@@ -40,7 +40,12 @@ Medidos en una RTX 3060 Laptop de 6 GB. El detalle completo está en [docs/BENCH
 
 ![Distribución de posturas por ronda en una corrida real (huelga_reparto)](docs/ejemplos/informe_huelga_reparto/posturas.png)
 
-Los experimentos E1–E10 (regla completa contra regla mínima, posición del difusor, credibilidad de la fuente, minoría comprometida, implantes y corrección de rumores) se publican en [docs/experimentos/RESULTADOS.md](docs/experimentos/RESULTADOS.md) a medida que terminan.
+**Experimentos E1–E10** (batería completa: 152 corridas con `qwen2.5:7b`, exploratorias y con pocas semillas; detalle y amenazas a la validez en [BENCHMARKS.md](docs/BENCHMARKS.md#experimentos-m14) y [RESULTADOS.md](docs/experimentos/RESULTADOS.md)):
+
+- **La regla de opinión importa (E1):** frente a la regla mínima (DeGroot), la regla completa conserva más dispersión (varianza final 0,235 vs. 0,057, p < 0,001; entropía p = 0,002) y más coherencia LLM–motor (0,847 vs. 0,603).
+- **La credibilidad del emisor importa (E7):** un rumor desde un rol institucional llega al 98–100 % y mueve la opinión media +0,204 [+0,184, +0,216] (huelga_reparto) y −0,139 [−0,248, −0,071] (minera_valle) frente a su gemela; desde un actor de baja influencia no se propaga y su efecto no se distingue de 0.
+- **Minoría comprometida (E8):** el % final a favor sube de forma gradual con los fanáticos (de 22 % con 0 a 55 % con 6 de 20 en huelga_reparto; de 18 % a 52 % en minera_valle), no se observa el vuelco del ~10 % (modelo teórico) ni el punto de inflexión del ~25 % (experimento con personas) citados en la literatura, pero con 2 corridas por nivel el diseño no puede descartarlos.
+- **Corregir un rumor (E10):** solo la corrección tardía en huelga_reparto redujo la adopción de forma distinguible de 0 (+22 pp [+7, +32]); corregir antes no mostró ventaja.
 
 ## Inicio rápido
 
