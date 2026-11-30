@@ -70,3 +70,8 @@ markers = ["gpu: requiere GPU y Ollama en ejecución (excluida del CI)"]
 [tool.coverage.run]
 source = ["app"]
 branch = true
+
+[tool.coverage.report]
+# CA-07: el CI falla si la cobertura (con ramas) baja del 70 %. Medida el 2026-11-30: 98 %,
+# con todos los módulos centrales entre 98 y 100 % (T-016).
+fail_under = 70

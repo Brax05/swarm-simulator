@@ -18,11 +18,6 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | Media de x final | 0.028 ± 0.046 (n=3) | -0.042 ± 0.047 (n=3) | -0.022 ± 0.097 (n=3) |
 | % final a favor | 32% ± 3 pp (n=3) | 27% ± 3 pp (n=3) | 25% ± 5 pp (n=3) |
 
-**Regla completa vs. mínima (CA-09):**
-
-- Entropía final: U de Mann-Whitney p = nan; δ de Cliff = +nan (sin datos).
-- Varianza final: U de Mann-Whitney p = nan; δ de Cliff = +nan (sin datos).
-
 **Rumor:**
 
 | Condición | Alcance | Adopción final | Profundidad |
@@ -30,6 +25,13 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | correccion_temprana | 98% ± 3 pp (n=3) | 20% ± 5 pp (n=3) | 1.000 ± 0.000 (n=3) |
 | correccion_tardia | 98% ± 3 pp (n=3) | 8% ± 3 pp (n=3) | 1.000 ± 0.000 (n=3) |
 | sin_correccion | 95% ± 5 pp (n=3) | 30% ± 13 pp (n=3) | 1.333 ± 0.577 (n=3) |
+
+**Eficacia de la corrección:** reducción de la adopción final del rumor (`sin_correccion − condición`, media e intervalo bootstrap del 95 %, grupos independientes, semilla fija; positivo = la corrección reduce la adopción).
+
+| Condición | n | n control | Reducción de la adopción final |
+|---|---|---|---|
+| correccion_temprana | 3 | 3 | +10 pp [-5, +22] |
+| correccion_tardia | 3 | 3 | +22 pp [+7, +32] |
 
 ## e10_correccion_minera_valle
 
@@ -45,11 +47,6 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | Media de x final | -0.097 ± 0.068 (n=3) | -0.129 ± 0.074 (n=3) | -0.092 ± 0.080 (n=3) |
 | % final a favor | 20% ± 10 pp (n=3) | 18% ± 6 pp (n=3) | 25% ± 10 pp (n=3) |
 
-**Regla completa vs. mínima (CA-09):**
-
-- Entropía final: U de Mann-Whitney p = nan; δ de Cliff = +nan (sin datos).
-- Varianza final: U de Mann-Whitney p = nan; δ de Cliff = +nan (sin datos).
-
 **Rumor:**
 
 | Condición | Alcance | Adopción final | Profundidad |
@@ -57,6 +54,13 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | correccion_temprana | 98% ± 3 pp (n=3) | 10% ± 5 pp (n=3) | 1.000 ± 0.000 (n=3) |
 | correccion_tardia | 97% ± 3 pp (n=3) | 18% ± 13 pp (n=3) | 1.000 ± 1.000 (n=3) |
 | sin_correccion | 33% ± 45 pp (n=3) | 15% ± 13 pp (n=3) | 1.000 ± 1.000 (n=3) |
+
+**Eficacia de la corrección:** reducción de la adopción final del rumor (`sin_correccion − condición`, media e intervalo bootstrap del 95 %, grupos independientes, semilla fija; positivo = la corrección reduce la adopción).
+
+| Condición | n | n control | Reducción de la adopción final |
+|---|---|---|---|
+| correccion_temprana | 3 | 3 | +5 pp [-7, +20] |
+| correccion_tardia | 3 | 3 | -3 pp [-20, +13] |
 
 ## e1_regla
 
@@ -72,10 +76,15 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | Media de x final | -0.029 ± 0.052 (n=9) | 0.054 ± 0.129 (n=9) | -0.037 ± 0.063 (n=9) |
 | % final a favor | 28% ± 5 pp (n=9) | 12% ± 11 pp (n=9) | 31% ± 5 pp (n=9) |
 
-**Regla completa vs. mínima (CA-09):**
+**Regla completa vs. mínima (CA-09):** prueba U de Mann-Whitney bilateral y delta de Cliff (δ > 0: la regla completa da valores mayores). n completa = 9. n minima = 9. Cada corrida (escenario × semilla) cuenta como una observación.
 
-- Entropía final: U de Mann-Whitney p = 0.002; δ de Cliff = +0.88 (grande).
-- Varianza final: U de Mann-Whitney p = 0.000; δ de Cliff = +1.00 (grande).
+- Entropía final: p = 0.002; δ de Cliff = +0.88 (grande).
+- Varianza final: p < 0.001; δ de Cliff = +1.00 (grande).
+
+Como referencia, completa vs. solo prompt (n = 9 y 9):
+
+- Entropía final: p = 0.892; δ de Cliff = +0.05 (despreciable).
+- Varianza final: p = 0.003; δ de Cliff = -0.85 (grande).
 
 ## e2_repeticion
 
@@ -273,14 +282,18 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | Media de x final | -0.038 ± 0.029 (n=2) | 0.049 ± 0.024 (n=2) | 0.088 ± 0.013 (n=2) | 0.126 ± 0.023 (n=2) | 0.190 ± 0.023 (n=2) | 0.287 ± 0.024 (n=2) |
 | % final a favor | 22% ± 18 pp (n=2) | 35% ± 7 pp (n=2) | 38% ± 11 pp (n=2) | 42% ± 11 pp (n=2) | 48% ± 4 pp (n=2) | 55% ± 0 pp (n=2) |
 
-**Minoría comprometida:** % final a favor según la cantidad de fanáticos.
+**Minoría comprometida:** % final a favor según la cantidad de fanáticos (de 20 agentes). Los fanáticos cuentan como a favor: con k fanáticos el piso es k/20. La diferencia es `condición − fanaticos_0` (media e intervalo bootstrap del 95 %, grupos independientes, semilla fija).
 
-- 0 fanáticos: 22% ± 18 pp (n=2)
-- 1 fanáticos: 35% ± 7 pp (n=2)
-- 2 fanáticos: 38% ± 11 pp (n=2)
-- 3 fanáticos: 42% ± 11 pp (n=2)
-- 4 fanáticos: 48% ± 4 pp (n=2)
-- 6 fanáticos: 55% ± 0 pp (n=2)
+| Fanáticos | % de agentes | % final a favor (media ± sd) | n | Piso | Δ frente a 0 fanáticos (n vs. n control) |
+|---|---|---|---|---|---|
+| 0 | 0% | 22% ± 18 pp | 2 | 0% | control |
+| 1 | 5% | 35% ± 7 pp | 2 | 5% | +12 pp [-5, +30] (2 vs. 2) |
+| 2 | 10% | 38% ± 11 pp | 2 | 10% | +15 pp [-5, +35] (2 vs. 2) |
+| 3 | 15% | 42% ± 11 pp | 2 | 15% | +20 pp [+0, +40] (2 vs. 2) |
+| 4 | 20% | 48% ± 4 pp | 2 | 20% | +25 pp [+10, +40] (2 vs. 2) |
+| 6 | 30% | 55% ± 0 pp | 2 | 30% | +33 pp [+20, +45] (2 vs. 2) |
+
+Incrementos de la media entre niveles consecutivos: 0→1: +12 pp, 1→2: +3 pp, 2→3: +5 pp, 3→4: +5 pp, 4→6: +8 pp. El mayor es de 0 a 1 fanáticos (+12 pp). Referencias de ARQUITECTURA §17: ~10 % de agentes (2 de 20) en un modelo teórico (Xie et al., 2011) y ~25 % (5 de 20) en un experimento con personas (Centola et al., 2018).
 
 ## e8_minoria_minera_valle
 
@@ -296,14 +309,18 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 | Media de x final | -0.071 ± 0.018 (n=2) | 0.052 ± 0.153 (n=2) | 0.102 ± 0.160 (n=2) | 0.181 ± 0.120 (n=2) | 0.248 ± 0.130 (n=2) | 0.295 ± 0.182 (n=2) |
 | % final a favor | 18% ± 4 pp (n=2) | 30% ± 14 pp (n=2) | 32% ± 11 pp (n=2) | 40% ± 14 pp (n=2) | 48% ± 11 pp (n=2) | 52% ± 18 pp (n=2) |
 
-**Minoría comprometida:** % final a favor según la cantidad de fanáticos.
+**Minoría comprometida:** % final a favor según la cantidad de fanáticos (de 20 agentes). Los fanáticos cuentan como a favor: con k fanáticos el piso es k/20. La diferencia es `condición − fanaticos_0` (media e intervalo bootstrap del 95 %, grupos independientes, semilla fija).
 
-- 0 fanáticos: 18% ± 4 pp (n=2)
-- 1 fanáticos: 30% ± 14 pp (n=2)
-- 2 fanáticos: 32% ± 11 pp (n=2)
-- 3 fanáticos: 40% ± 14 pp (n=2)
-- 4 fanáticos: 48% ± 11 pp (n=2)
-- 6 fanáticos: 52% ± 18 pp (n=2)
+| Fanáticos | % de agentes | % final a favor (media ± sd) | n | Piso | Δ frente a 0 fanáticos (n vs. n control) |
+|---|---|---|---|---|---|
+| 0 | 0% | 18% ± 4 pp | 2 | 0% | control |
+| 1 | 5% | 30% ± 14 pp | 2 | 5% | +13 pp [+0, +25] (2 vs. 2) |
+| 2 | 10% | 32% ± 11 pp | 2 | 10% | +15 pp [+5, +25] (2 vs. 2) |
+| 3 | 15% | 40% ± 14 pp | 2 | 15% | +23 pp [+10, +35] (2 vs. 2) |
+| 4 | 20% | 48% ± 11 pp | 2 | 20% | +30 pp [+20, +40] (2 vs. 2) |
+| 6 | 30% | 52% ± 18 pp | 2 | 30% | +35 pp [+20, +50] (2 vs. 2) |
+
+Incrementos de la media entre niveles consecutivos: 0→1: +13 pp, 1→2: +2 pp, 2→3: +8 pp, 3→4: +8 pp, 4→6: +5 pp. El mayor es de 0 a 1 fanáticos (+13 pp). Referencias de ARQUITECTURA §17: ~10 % de agentes (2 de 20) en un modelo teórico (Xie et al., 2011) y ~25 % (5 de 20) en un experimento con personas (Centola et al., 2018).
 
 ## e9_implante_huelga_reparto
 

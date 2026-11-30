@@ -12,9 +12,12 @@ import pytest
 from scripts.analizar_experimentos import (
     analizar,
     bootstrap,
+    bootstrap_diferencia,
     delta_cliff,
     divergencias_previas_zona,
     efectos_gemela,
+    formatear_p,
+    identificador,
     leer_corridas,
     magnitud_cliff,
     reproducibilidad,
@@ -169,6 +172,50 @@ def test_informe_completo(tmp_path: Path) -> None:
     assert "**CA-06:** ✔ cumple" in texto and "**Dispersión base:**" in texto
     assert "**Por zonas (resultado principal, ADR-008):** estables" in texto
     assert "| rep0 | 30% | 40% (40% + 0%) | 30% |" in texto
-    assert "- 6 fanáticos: 60%" in texto
+    assert "| 6 | 30% | 60% ± 0 pp | 1 | 30% |" in texto
     assert "| correccion_temprana | 50% ± 0 pp (n=1) | 10% ± 0 pp (n=1)" in texto
     assert texto.index("## e10") < texto.index("## e1_regla") < texto.index("## e4")
+
+
+def test_identificador_compara_el_experimento_exacto() -> None:
+    assert identificador("e10_correccion_minera_valle") == "e10"
+    assert identificador("e1_regla") == "e1"
+    assert identificador("e4_reproducibilidad") == "e4"
+
+
+def test_e10_no_recibe_el_bloque_de_e1(tmp_path: Path) -> None:
+    # Regresión: `startswith("e1")` también coincidía con `e10_*` y dejaba "p = nan".
+    resultados = tmp_path / "resultados"
+    escribir(resultados / "e10_correccion_minera_valle",
+             [fila("sin_correccion", s, rumor_alcance=0.9, rumor_adopcion_final=0.5)
+              for s in (1, 2)]
+             + [fila("correccion_temprana", s, rumor_alcance=0.9, rumor_adopcion_final=0.1)
+                for s in (1, 2)])  # fmt: skip
+    texto = analizar(resultados)
+    assert "CA-09" not in texto and "nan" not in texto and "sin datos" not in texto
+    assert "| correccion_temprana | 2 | 2 | +40 pp [+40, +40] |" in texto
+
+
+def test_formato_de_p_valores() -> None:
+    assert formatear_p(0.00004) == "p < 0.001"
+    assert formatear_p(0.0024) == "p = 0.002"
+    assert formatear_p(math.nan) == "p = — (sin datos)"
+
+
+def test_bootstrap_de_diferencia_es_determinista() -> None:
+    a, b = [0.5, 0.6, 0.7], [0.1, 0.2, 0.3]
+    media, lo, hi = bootstrap_diferencia(a, b)
+    assert media == pytest.approx(0.4) and lo <= media <= hi and lo > 0
+    assert bootstrap_diferencia(a, b) == (media, lo, hi)
+    assert all(math.isnan(v) for v in bootstrap_diferencia([], b))
+
+
+def test_e8_compara_con_el_control(tmp_path: Path) -> None:
+    resultados = tmp_path / "resultados"
+    escribir(resultados / "e8_minoria_minera_valle",
+             [fila(f"fanaticos_{k}", s, final_A_FAVOR=0.2 + 0.05 * k)
+              for k in (0, 2, 6) for s in (1, 2)])  # fmt: skip
+    texto = analizar(resultados)
+    assert "| 6 | 30% | 50% ± 0 pp | 2 | 30% | +30 pp [+30, +30] (2 vs. 2) |" in texto
+    assert "| 0 | 0% | 20% ± 0 pp | 2 | 0% | control |" in texto
+    assert "Xie et al., 2011" in texto
