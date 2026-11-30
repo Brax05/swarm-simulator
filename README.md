@@ -47,6 +47,8 @@ Medidos en una RTX 3060 Laptop de 6 GB. El detalle completo está en [docs/BENCH
 - **Minoría comprometida (E8):** el % final a favor sube de forma gradual con los fanáticos (de 22 % con 0 a 55 % con 6 de 20 en huelga_reparto; de 18 % a 52 % en minera_valle), no se observa el vuelco del ~10 % (modelo teórico) ni el punto de inflexión del ~25 % (experimento con personas) citados en la literatura, pero con 2 corridas por nivel el diseño no puede descartarlos.
 - **Corregir un rumor (E10):** solo la corrección tardía en huelga_reparto redujo la adopción de forma distinguible de 0 (+22 pp [+7, +32]); corregir antes no mostró ventaja.
 
+![E7: trayectorias medias de posturas con el rumor de un emisor institucional o de baja influencia, frente a su gemela sin intervención (huelga_reparto)](docs/img/experimentos/e7_credibilidad_huelga_reparto-trayectorias.png)
+
 ## Inicio rápido
 
 **Sin GPU: Replay de una corrida real incluida**
@@ -54,10 +56,17 @@ Medidos en una RTX 3060 Laptop de 6 GB. El detalle completo está en [docs/BENCH
 ```bash
 git clone https://github.com/Brax05/swarm-simulator.git && cd swarm-simulator
 ./iniciar.sh demo
-# abre http://localhost:5173 → pestaña Replay → Reproducir
+# abre http://localhost:5173 → en la consola, pestaña Replay → marca la corrida de la lista → Reproducir
 ```
 
-`http://localhost:5173/?demo` muestra la interfaz con datos de ejemplo animados, sin backend.
+Solo necesita `git`, [uv](https://docs.astral.sh/uv/) y Node.js 22: ni GPU ni Ollama. El backend queda en `http://localhost:8000`; para comprobar que responde y que la corrida de ejemplo está cargada:
+
+```bash
+curl http://localhost:8000/api/salud
+curl http://localhost:8000/api/simulaciones
+```
+
+No confundir con `http://localhost:5173/?demo`: es otra cosa, una animación con datos de ejemplo que funciona sin backend y no usa la corrida cargada por `./iniciar.sh demo`.
 
 **Con GPU: simulación real**
 
@@ -74,7 +83,7 @@ También hay una CLI: `cd backend && uv run python -m app.cli simular --help`.
 | | Mínimo probado |
 |---|---|
 | GPU | NVIDIA con 6 GB de VRAM (RTX 3060 Laptop). Solo para la simulación real; la demo no la usa |
-| Software | [uv](https://docs.astral.sh/uv/), Node.js 22, [Ollama](https://ollama.com) (probado con 0.40.15) |
+| Software | [uv](https://docs.astral.sh/uv/) y Node.js 22 (para todo, también la demo); [Ollama](https://ollama.com) solo para la simulación real (probado con 0.40.15) |
 | Modelo | `qwen2.5:7b` (Q4_K_M, ~4,7 GB) |
 
 Con otro hardware se usa otro **perfil** (`backend/perfiles/*.yaml`), sin tocar el código: otra GPU, varios servidores de la red local o un backend compatible con OpenAI, como vLLM. Ver [§11.6](docs/ARQUITECTURA.md#116-escalar-a-hardware-más-potente).

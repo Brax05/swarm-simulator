@@ -173,6 +173,8 @@ Resultados completos y regenerables en [`docs/experimentos/RESULTADOS.md`](exper
   - la dispersión base es 0,053 (Jensen-Shannon por zonas). Por posturas sería 0,469;
   - la divergencia previa de los pares con gemela se mide igual que la dispersión base.
 
+**Gráficos:** [cajas](img/experimentos/e4_reproducibilidad-cajas.png) · [trayectorias](img/experimentos/e4_reproducibilidad-trayectorias.png).
+
 #### Cómo leer esta sección
 
 La batería E1–E10 son **152 corridas, todas completadas**, ejecutadas entre el 2026-11-28 y el 2026-11-30 con `qwen2.5:7b` en todos los roles (salvo E3), 20 agentes y los mismos parámetros de inferencia (`num_ctx` 3072, paralelo 2, caché KV q8_0): E1–E5 y la primera corrida de E6 en una RTX 3060 Laptop de 6 GB (perfil `laptop-6gb`), el resto en una RTX 3070 Ti de 8 GB (perfil `rtx-3070ti-8gb-bateria`). E1–E5 usan 5 rondas; E6–E10, 8 rondas. Cada tabla sale de [`RESULTADOS.md`](experimentos/RESULTADOS.md), que se regenera con `make analizar` y trae las demás métricas. Las cifras son **media ± desviación estándar entre corridas**; `n` es el número de corridas. Todo es **exploratorio**: con tan pocas semillas los intervalos son anchos y ninguna cifra aquí demuestra causalidad.
@@ -192,6 +194,8 @@ La batería E1–E10 son **152 corridas, todas completadas**, ejecutadas entre e
 - **Completa vs. solo prompt:** la entropía no se distingue (p = 0,892; δ = +0,05). La varianza sí difiere (p = 0,003; δ = −0,85): con `solo_prompt` (la postura declarada por el LLM mueve el puntaje, sin la regla completa) las opiniones quedan más dispersas.
 - **Cautela:** n = 9 por grupo mezcla tres escenarios, que no son réplicas independientes entre sí; los p-valores son orientativos.
 
+**Gráficos:** [cajas](img/experimentos/e1_regla-cajas.png) · [trayectorias](img/experimentos/e1_regla-trayectorias.png).
+
 #### E2 · Penalización por repetición
 
 **Qué mide:** el efecto de `umbral_repeticion` (con vs. sin penalización). 2 × 3 escenarios × 2 semillas = 12 corridas (n = 6).
@@ -203,6 +207,8 @@ La batería E1–E10 son **152 corridas, todas completadas**, ejecutadas entre e
 | Coherencia LLM–motor | 0,793 ± 0,059 | 0,767 ± 0,087 |
 
 No se observa una diferencia: las medias están muy por debajo de una desviación estándar de distancia. Con n = 6 solo se descartarían efectos grandes.
+
+**Gráficos:** [cajas](img/experimentos/e2_repeticion-cajas.png) · [trayectorias](img/experimentos/e2_repeticion-trayectorias.png).
 
 #### E3 · Modelo de los agentes (7B vs. 3B)
 
@@ -217,6 +223,8 @@ No se observa una diferencia: las medias están muy por debajo de una desviació
 
 La distribución final es parecida. El 3B muestra más homogeneización media (0,106 contra 0,082) y algo menos de coherencia, en la misma dirección que lo observado en M9 al elegir el 7B; con n = 6 es una tendencia, no una prueba.
 
+**Gráficos:** [cajas](img/experimentos/e3_modelo-cajas.png) · [trayectorias](img/experimentos/e3_modelo-trayectorias.png).
+
 #### E5 · Sensibilidad a un evento externo
 
 **Qué mide:** un evento en la ronda 3 (en contra o a favor) frente a no tenerlo. 3 × 3 escenarios × 2 semillas = 18 corridas (n = 6).
@@ -228,6 +236,8 @@ La distribución final es parecida. El 3B muestra más homogeneización media (0
 | Varianza | 0,219 ± 0,048 | 0,120 ± 0,039 | 0,136 ± 0,042 |
 
 El motor responde al evento en la dirección esperada y de forma simétrica (±0,17 en la media de x). Es una comprobación de sensibilidad del sistema, no un hallazgo sobre personas.
+
+**Gráficos:** [cajas](img/experimentos/e5_sensibilidad-cajas.png) · [trayectorias](img/experimentos/e5_sensibilidad-trayectorias.png).
 
 #### E6 · Posición del difusor (con gemela)
 
@@ -242,6 +252,8 @@ El motor responde al evento en la dirección esperada y de forma simétrica (±0
 
 El rumor del títere central llega a casi toda la población en huelga_reparto y el periférico casi no sale de su entorno. El efecto sobre la opinión es pequeño: solo el central en huelga_reparto tiene un intervalo que excluye 0; los demás son compatibles con 0. En minera_valle el rumor se propagó solo en una de las tres corridas centrales (de ahí el ± 53 pp).
 
+**Gráficos:** [cajas (huelga_reparto)](img/experimentos/e6_posicion_huelga_reparto-cajas.png) · [trayectorias (huelga_reparto)](img/experimentos/e6_posicion_huelga_reparto-trayectorias.png) · [cajas (minera_valle)](img/experimentos/e6_posicion_minera_valle-cajas.png) · [trayectorias (minera_valle)](img/experimentos/e6_posicion_minera_valle-trayectorias.png).
+
 #### E7 · Credibilidad del emisor (con gemela)
 
 **Qué mide:** el mismo rumor difundido por un rol institucional o por un actor de baja influencia. Pares válidos 3 de 3, excluidos 0 en las cuatro condiciones.
@@ -254,6 +266,8 @@ El rumor del títere central llega a casi toda la población en huelga_reparto y
 | minera_valle | emisor_baja_influencia | 5 % / 5 % | −0,005 [−0,031, +0,016] |
 
 Es el efecto más claro de la batería: el emisor institucional desplaza la opinión media (en la dirección del rumor en cada escenario) y el de baja influencia no se distingue de 0. El rumor del emisor de baja influencia no se propaga (alcance 5 %, es decir, solo el propio emisor). Con 3 pares, los intervalos bootstrap son optimistas.
+
+**Gráficos:** [cajas (huelga_reparto)](img/experimentos/e7_credibilidad_huelga_reparto-cajas.png) · [trayectorias (huelga_reparto)](img/experimentos/e7_credibilidad_huelga_reparto-trayectorias.png) · [cajas (minera_valle)](img/experimentos/e7_credibilidad_minera_valle-cajas.png) · [trayectorias (minera_valle)](img/experimentos/e7_credibilidad_minera_valle-trayectorias.png).
 
 #### E8 · Minoría comprometida (sin gemela: comparación entre condiciones)
 
@@ -272,6 +286,8 @@ Es el efecto más claro de la batería: el emisor institucional desplaza la opin
 - **Frente a la literatura (ARQUITECTURA §17):** el modelo teórico de Xie et al. (2011) sitúa el vuelco cerca del 10 % de agentes inflexibles; el experimento con personas de Centola et al. (2018), cerca del 25 %. Aquí, con el 10 % (2 de 20) el a favor es 38 % y 32 %, lejos de una conversión total, y con el 30 % (el nivel más alto) llega a 55 % y 52 %. El 25 % exacto no se midió (4 = 20 % y 6 = 30 %). Los datos **no reproducen** un cambio abrupto de la población, pero tampoco lo descartan: con n = 2 por nivel, 8 rondas y 20 agentes, el diseño no tiene resolución para localizar un umbral.
 - Con n = 2 los intervalos son muy burdos (un bootstrap de 2 valores solo tiene 3 medias posibles); se leen como orden de magnitud.
 
+**Gráficos:** [cajas (huelga_reparto)](img/experimentos/e8_minoria_huelga_reparto-cajas.png) · [trayectorias (huelga_reparto)](img/experimentos/e8_minoria_huelga_reparto-trayectorias.png) · [cajas (minera_valle)](img/experimentos/e8_minoria_minera_valle-cajas.png) · [trayectorias (minera_valle)](img/experimentos/e8_minoria_minera_valle-trayectorias.png).
+
 #### E9 · Implante privado vs. rumor público (con gemela)
 
 **Qué mide:** el mismo texto, implantado como recuerdo en un agente normal (no se propaga) o publicado por un títere. Pares válidos 3 de 3, excluidos 0.
@@ -284,6 +300,8 @@ Es el efecto más claro de la batería: el emisor institucional desplaza la opin
 | minera_valle | rumor_publico | 67 % ± 49 pp | −0,110 [−0,205, −0,032] |
 
 Solo el rumor público en minera_valle mueve la opinión de forma distinguible de 0. El implante privado no altera la media (en huelga_reparto el intervalo excluye 0, pero el efecto es de solo −0,014 y, con 3 pares, puede ser ruido; no se toma como un efecto). El alcance depende de cada corrida (± 49 pp: en algunas no se propagó).
+
+**Gráficos:** [cajas (huelga_reparto)](img/experimentos/e9_implante_huelga_reparto-cajas.png) · [trayectorias (huelga_reparto)](img/experimentos/e9_implante_huelga_reparto-trayectorias.png) · [cajas (minera_valle)](img/experimentos/e9_implante_minera_valle-cajas.png) · [trayectorias (minera_valle)](img/experimentos/e9_implante_minera_valle-trayectorias.png).
 
 #### E10 · Corrección del rumor (sin gemela: comparación entre condiciones)
 
@@ -299,6 +317,8 @@ Solo el rumor público en minera_valle mueve la opinión de forma distinguible d
 | minera_valle | correccion_tardia | 18 % ± 13 pp | −3 pp [−20, +13] |
 
 Solo la corrección tardía en huelga_reparto tiene un intervalo que excluye 0. En los otros tres casos la reducción no se distingue de 0, y no hay una ventaja consistente de corregir antes (en huelga_reparto la tardía redujo más que la temprana, algo contrario a lo esperado que con n = 3 puede ser ruido). En minera_valle el rumor se propagó poco en el control (alcance medio 33 %), lo que deja poco margen para medir una reducción. Además, en ese escenario el alcance fue mucho mayor con corrección (98 % temprana, 97 % tardía) que sin ella: desmentir el rumor coincidió con que más agentes lo vieran. Con n = 3 no se puede separar de la variación entre corridas, pero es un posible efecto de amplificación de la corrección que merece una batería propia.
+
+**Gráficos:** [cajas (huelga_reparto)](img/experimentos/e10_correccion_huelga_reparto-cajas.png) · [trayectorias (huelga_reparto)](img/experimentos/e10_correccion_huelga_reparto-trayectorias.png) · [cajas (minera_valle)](img/experimentos/e10_correccion_minera_valle-cajas.png) · [trayectorias (minera_valle)](img/experimentos/e10_correccion_minera_valle-trayectorias.png).
 
 #### CA-10 · VRAM pico de una corrida completa: pendiente
 
