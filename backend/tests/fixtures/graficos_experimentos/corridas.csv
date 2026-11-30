@@ -1,0 +1,8 @@
+experimento,condicion,escenario,semilla,run_id,estado,duracion_s,rondas_completadas,final_A_FAVOR,final_EN_CONTRA,final_NEUTRAL,final_ESCEPTICO,entropia_final,varianza_final,bimodalidad_final,homogeneizacion_media,coherencia_media,media_x_final,llamadas_llm,reintentos,respaldos,rumor_alcance,rumor_adopcion_final,rumor_profundidad,gemela_run_id,efecto_media_x_final,efecto_distancia_final,divergencia_previa,ronda_primera_intervencion
+exp_ejemplo,con_intervencion,minera_valle,1,ci_1,completada,120.0,3,0.60,0.20,0.10,0.10,0.80,0.20,0.40,0.08,0.85,0.25,60,0,0,0.50,0.20,1,gem_1,0.30,0.35,0.0,2
+exp_ejemplo,con_intervencion,minera_valle,2,ci_2,completada,122.0,3,0.70,0.15,0.10,0.05,0.85,0.25,0.42,0.09,0.86,0.35,60,1,0,0.60,0.25,1,gem_2,0.32,0.38,0.0,2
+exp_ejemplo,con_intervencion,minera_valle,3,ci_3,completada,118.0,3,0.80,0.10,0.05,0.05,0.90,0.30,0.44,0.07,0.88,0.45,60,0,0,0.70,0.30,2,gem_3,0.35,0.40,0.0,2
+exp_ejemplo,con_intervencion,minera_valle,4,ci_fallida,fallida,15.0,1,1.00,0.00,0.00,0.00,0.10,0.99,0.10,0.01,0.50,0.99,10,5,0,,,,gem_fallida,,,,2
+exp_ejemplo,control,minera_valle,1,ct_1,completada,115.0,3,0.30,0.30,0.25,0.15,0.70,0.15,0.35,0.07,0.84,0.00,60,0,0,,,,,,,,
+exp_ejemplo,control,minera_valle,2,ct_2,completada,117.0,3,0.40,0.25,0.20,0.15,0.75,0.18,0.37,0.08,0.85,0.08,60,0,0,,,,,,,,
+exp_ejemplo,control,minera_valle,3,ct_3,completada,119.0,3,0.50,0.20,0.15,0.15,0.80,0.21,0.39,0.08,0.87,0.16,60,0,0,,,,,,,,
