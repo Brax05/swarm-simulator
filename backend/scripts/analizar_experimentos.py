@@ -203,10 +203,13 @@ def identificador(nombre: str) -> str:
 
 
 def formatear_p(p: float) -> str:
-    """`p = 0,012`; los valores muy pequeños se informan como `p < 0,001`."""
+    """`p = 0.012`; los valores muy pequeños se informan como `p < 0.001`.
+
+    Usa punto decimal, como el resto de RESULTADOS.md (BENCHMARKS.md, en prosa, usa coma).
+    """
     if math.isnan(p):
         return "p = — (sin datos)"
-    return "p < 0,001" if p < 0.001 else f"p = {p:.3f}".replace(".", ",")
+    return "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
 
 
 def distribucion_final(f: Fila) -> dict[Postura, float]:

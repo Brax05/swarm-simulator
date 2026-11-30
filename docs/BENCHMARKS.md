@@ -175,7 +175,7 @@ Resultados completos y regenerables en [`docs/experimentos/RESULTADOS.md`](exper
 
 #### Cómo leer esta sección
 
-La batería E1–E10 son **152 corridas, todas completadas**, ejecutadas entre el 2026-11-28 y el 2026-11-30 con `qwen2.5:7b` en todos los roles (salvo E3), 20 agentes y el perfil `laptop-6gb`. E1–E5 usan 5 rondas; E6–E10, 8 rondas. Cada tabla sale de [`RESULTADOS.md`](experimentos/RESULTADOS.md), que se regenera con `make analizar` y trae las demás métricas. Las cifras son **media ± desviación estándar entre corridas**; `n` es el número de corridas. Todo es **exploratorio**: con tan pocas semillas los intervalos son anchos y ninguna cifra aquí demuestra causalidad.
+La batería E1–E10 son **152 corridas, todas completadas**, ejecutadas entre el 2026-11-28 y el 2026-11-30 con `qwen2.5:7b` en todos los roles (salvo E3), 20 agentes y los mismos parámetros de inferencia (`num_ctx` 3072, paralelo 2, caché KV q8_0): E1–E5 y la primera corrida de E6 en una RTX 3060 Laptop de 6 GB (perfil `laptop-6gb`), el resto en una RTX 3070 Ti de 8 GB (perfil `rtx-3070ti-8gb-bateria`). E1–E5 usan 5 rondas; E6–E10, 8 rondas. Cada tabla sale de [`RESULTADOS.md`](experimentos/RESULTADOS.md), que se regenera con `make analizar` y trae las demás métricas. Las cifras son **media ± desviación estándar entre corridas**; `n` es el número de corridas. Todo es **exploratorio**: con tan pocas semillas los intervalos son anchos y ninguna cifra aquí demuestra causalidad.
 
 #### E1 · Regla de opinión (CA-09)
 
@@ -283,7 +283,7 @@ Es el efecto más claro de la batería: el emisor institucional desplaza la opin
 | minera_valle | implante_privado | 0 % | −0,002 [−0,021, +0,011] |
 | minera_valle | rumor_publico | 67 % ± 49 pp | −0,110 [−0,205, −0,032] |
 
-Solo el rumor público en minera_valle mueve la opinión de forma distinguible de 0. El implante privado no altera la media (en huelga_reparto el intervalo excluye 0, pero el efecto es de solo −0,014 y, con 3 pares, no lo interpreto como un efecto real). El alcance depende de cada corrida (± 49 pp: en algunas no se propagó).
+Solo el rumor público en minera_valle mueve la opinión de forma distinguible de 0. El implante privado no altera la media (en huelga_reparto el intervalo excluye 0, pero el efecto es de solo −0,014 y, con 3 pares, puede ser ruido; no se toma como un efecto). El alcance depende de cada corrida (± 49 pp: en algunas no se propagó).
 
 #### E10 · Corrección del rumor (sin gemela: comparación entre condiciones)
 
@@ -298,11 +298,11 @@ Solo el rumor público en minera_valle mueve la opinión de forma distinguible d
 | minera_valle | correccion_temprana | 10 % ± 5 pp | +5 pp [−7, +20] |
 | minera_valle | correccion_tardia | 18 % ± 13 pp | −3 pp [−20, +13] |
 
-Solo la corrección tardía en huelga_reparto tiene un intervalo que excluye 0. En los otros tres casos la reducción no se distingue de 0, y no hay una ventaja consistente de corregir antes (en huelga_reparto la tardía redujo más que la temprana, algo contrario a lo esperado que con n = 3 puede ser ruido). En minera_valle el rumor casi no se propagó en el control (alcance medio 33 %), lo que deja poco margen para medir una reducción.
+Solo la corrección tardía en huelga_reparto tiene un intervalo que excluye 0. En los otros tres casos la reducción no se distingue de 0, y no hay una ventaja consistente de corregir antes (en huelga_reparto la tardía redujo más que la temprana, algo contrario a lo esperado que con n = 3 puede ser ruido). En minera_valle el rumor se propagó poco en el control (alcance medio 33 %), lo que deja poco margen para medir una reducción. Además, en ese escenario el alcance fue mucho mayor con corrección (98 % temprana, 97 % tardía) que sin ella: desmentir el rumor coincidió con que más agentes lo vieran. Con n = 3 no se puede separar de la variación entre corridas, pero es un posible efecto de amplificación de la corrección que merece una batería propia.
 
 #### CA-10 · VRAM pico de una corrida completa: pendiente
 
-**CA-10 no está verificado con esta batería.** El runner no registra la VRAM ni el porcentaje de GPU durante las corridas, así que no hay una cifra de VRAM pico de una corrida completa de E1–E10. La única medición de VRAM es la de inferencia (M3: 4683 MiB pico con el 7B a `num_ctx` 2048, KV q8_0, 100 % GPU, con peticiones sueltas) Falta medir una corrida completa con `nvidia-smi` y anotarla aquí.
+**CA-10 no está verificado con esta batería.** El runner no registra la VRAM ni el porcentaje de GPU durante las corridas, así que no hay una cifra de VRAM pico de una corrida completa de E1–E10. La única medición de VRAM es la de inferencia (M3: 4683 MiB pico con el 7B a `num_ctx` 2048, KV q8_0, 100 % GPU, con peticiones sueltas). Falta medir una corrida completa con `nvidia-smi` y anotarla aquí.
 
 #### Amenazas a la validez
 

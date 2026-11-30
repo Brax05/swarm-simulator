@@ -78,13 +78,13 @@ Generado por `backend/scripts/analizar_experimentos.py` a partir de `experimento
 
 **Regla completa vs. mínima (CA-09):** prueba U de Mann-Whitney bilateral y delta de Cliff (δ > 0: la regla completa da valores mayores). n completa = 9. n minima = 9. Cada corrida (escenario × semilla) cuenta como una observación.
 
-- Entropía final: p = 0,002; δ de Cliff = +0.88 (grande).
-- Varianza final: p < 0,001; δ de Cliff = +1.00 (grande).
+- Entropía final: p = 0.002; δ de Cliff = +0.88 (grande).
+- Varianza final: p < 0.001; δ de Cliff = +1.00 (grande).
 
 Como referencia, completa vs. solo prompt (n = 9 y 9):
 
-- Entropía final: p = 0,892; δ de Cliff = +0.05 (despreciable).
-- Varianza final: p = 0,003; δ de Cliff = -0.85 (grande).
+- Entropía final: p = 0.892; δ de Cliff = +0.05 (despreciable).
+- Varianza final: p = 0.003; δ de Cliff = -0.85 (grande).
 
 ## e2_repeticion
 

@@ -197,8 +197,8 @@ def test_e10_no_recibe_el_bloque_de_e1(tmp_path: Path) -> None:
 
 
 def test_formato_de_p_valores() -> None:
-    assert formatear_p(0.00004) == "p < 0,001"
-    assert formatear_p(0.0024) == "p = 0,002"
+    assert formatear_p(0.00004) == "p < 0.001"
+    assert formatear_p(0.0024) == "p = 0.002"
     assert formatear_p(math.nan) == "p = — (sin datos)"
 
 
